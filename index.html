@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crónicas del LCG</title>
+<meta name="description" content="Registro de campañas y partidas para El Señor de los Anillos: El Juego de Cartas (LCG). Listas cerradas de escenarios oficiales y de cartas de ayuda (boons) y carga (burdens), fichas de escenario con nombre en español, resumen, cartas de encuentro, sombras, amenaza media y dificultad, mazos con enlace a RingsDB, contador de turno con las fases, música propia por fase y ventanas de acción y la amenaza de cada jugador, calculadora de puntuación (amenaza final, héroes muertos, daño, rondas y puntos de victoria), cartas de ayuda y carga de campaña y estadísticas. Diseño oscuro en verde bosque con títulos de estilo épico, como un diario de campaña o campaign log.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#06120c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crónicas LCG">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7ece3,#0b1610);--ink:light-dark(#13201a,#e8eee4);--card:light-dark(#fbfcf9,#132219);--deep:#10281c;--moss:light-dark(#3f6b3a,#9cc48a);--ember:#d2512a;--gold:light-dark(#9a6a12,#f0b35a);--line:light-dark(#cbd5c4,#26402f);--mut:light-dark(#4f6256,#a3b6a8);--soft:light-dark(#dde6d6,#1c3326)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) linear-gradient(180deg,light-dark(#d9e3d3,#0e1d15),var(--bg) 420px) no-repeat;color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+.pri{background:linear-gradient(180deg,#e0662f,#c2461f);border-color:#a93c1a;color:#fff;box-shadow:0 2px 0 #8d3214}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.mut{color:var(--mut);font-size:15px}
+a{color:var(--moss)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#06120c;color:#eef3ea;position:relative;overflow:hidden}
+header .scene{position:absolute;inset:0;width:100%;height:100%}
+header .wrap{position:relative;padding-top:calc(30px + env(safe-area-inset-top,0px))}
+header h1{font-size:clamp(32px,7vw,52px);letter-spacing:.01em;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+header h1 em{font-style:normal;color:#f0b35a}
+header p{margin:6px 0 64px;color:#d3dfd0;font-size:16px;max-width:min(30em,74%);text-shadow:0 1px 6px rgba(0,0,0,.7)}
+@media(min-width:700px){header p{margin-bottom:90px}}
+nav{display:flex;gap:2px;position:relative;overflow-x:auto}
+nav button{border:0;border-radius:12px 12px 0 0;background:rgba(6,18,12,.55);color:#e2ebdf;backdrop-filter:none;padding:0 8px;flex:none;font-size:14px}
+@media(min-width:480px){nav button{padding:0 12px;font-size:16px}}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+#status{font-size:13px;color:#d3dfd0;position:relative;margin:-56px 0 40px;text-shadow:0 1px 4px #000}
+@media(min-width:700px){#status{margin:-82px 0 66px}}
+</style>
+<header>
+<svg class="scene" viewBox="0 0 1200 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06120c"/><stop offset=".75" stop-color="#173528"/><stop offset="1" stop-color="#3b3a26"/></linearGradient>
+<radialGradient id="glow" cx=".92" cy=".5" r=".3"><stop offset="0" stop-color="#e0662f" stop-opacity=".55"/><stop offset="1" stop-color="#e0662f" stop-opacity="0"/></radialGradient>
+<linearGradient id="mtn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#26493a"/><stop offset="1" stop-color="#1c3a2d"/></linearGradient></defs>
+<rect width="1200" height="300" fill="url(#sky)"/><rect width="1200" height="300" fill="url(#glow)"/>
+<g fill="#eef3ea"><circle cx="663" cy="23" r="1.6" opacity="0.4"/><circle cx="148" cy="109" r="0.8" opacity="0.8"/><circle cx="1193" cy="11" r="1" opacity="0.4"/><circle cx="176" cy="59" r="1.6" opacity="0.4"/><circle cx="492" cy="15" r="1.6" opacity="0.4"/><circle cx="1158" cy="19" r="1" opacity="0.4"/><circle cx="1181" cy="78" r="1.6" opacity="0.4"/><circle cx="452" cy="9" r="1" opacity="0.8"/><circle cx="858" cy="22" r="0.8" opacity="0.8"/><circle cx="1147" cy="108" r="1" opacity="0.4"/><circle cx="1191" cy="77" r="1" opacity="0.8"/><circle cx="199" cy="74" r="0.8" opacity="0.4"/><circle cx="421" cy="67" r="1.6" opacity="0.8"/><circle cx="953" cy="78" r="1.6" opacity="0.8"/><circle cx="613" cy="35" r="1" opacity="0.6"/><circle cx="167" cy="77" r="1.2" opacity="1"/><circle cx="703" cy="97" r="1.6" opacity="0.8"/><circle cx="149" cy="19" r="1.6" opacity="0.6"/><circle cx="700" cy="23" r="1.6" opacity="1"/><circle cx="80" cy="89" r="0.8" opacity="0.8"/><circle cx="696" cy="92" r="1.2" opacity="1"/><circle cx="1187" cy="106" r="1.6" opacity="0.4"/><circle cx="191" cy="38" r="1.6" opacity="0.4"/><circle cx="124" cy="97" r="1.2" opacity="1"/><circle cx="582" cy="95" r="1.6" opacity="0.8"/><circle cx="46" cy="63" r="1.2" opacity="0.6"/><circle cx="239" cy="67" r="0.8" opacity="0.6"/><circle cx="588" cy="20" r="1" opacity="1"/><circle cx="800" cy="115" r="1.6" opacity="0.4"/><circle cx="340" cy="61" r="1.6" opacity="0.8"/><circle cx="280" cy="108" r="1.6" opacity="0.8"/><circle cx="850" cy="49" r="1.6" opacity="0.6"/><circle cx="309" cy="14" r="1" opacity="0.6"/><circle cx="475" cy="88" r="1" opacity="0.4"/><circle cx="993" cy="110" r="1" opacity="0.8"/><circle cx="577" cy="4" r="1" opacity="1"/><circle cx="1094" cy="51" r="1.2" opacity="0.6"/><circle cx="1055" cy="83" r="0.8" opacity="1"/><circle cx="1145" cy="54" r="1.6" opacity="1"/><circle cx="807" cy="17" r="1.6" opacity="1"/><circle cx="127" cy="28" r="0.8" opacity="0.6"/><circle cx="902" cy="24" r="0.8" opacity="0.8"/><circle cx="107" cy="17" r="0.8" opacity="0.6"/><circle cx="1098" cy="16" r="1.2" opacity="0.4"/><circle cx="144" cy="115" r="1" opacity="1"/><circle cx="304" cy="85" r="1.2" opacity="0.8"/><circle cx="745" cy="64" r="0.8" opacity="0.4"/><circle cx="999" cy="63" r="1.6" opacity="1"/><circle cx="638" cy="14" r="1" opacity="0.4"/><circle cx="701" cy="98" r="1.2" opacity="1"/><circle cx="330" cy="70" r="0.8" opacity="0.6"/><circle cx="1081" cy="50" r="1" opacity="0.4"/><circle cx="1081" cy="42" r="0.8" opacity="0.8"/><circle cx="1061" cy="50" r="1" opacity="0.8"/><circle cx="456" cy="72" r="1.2" opacity="0.6"/><circle cx="399" cy="107" r="1" opacity="1"/><circle cx="464" cy="29" r="1.6" opacity="0.8"/><circle cx="59" cy="7" r="1.2" opacity="1"/><circle cx="530" cy="28" r="1.2" opacity="1"/><circle cx="715" cy="50" r="0.8" opacity="0.6"/><circle cx="209" cy="33" r="1.6" opacity="0.6"/><circle cx="691" cy="30" r="1.6" opacity="0.4"/><circle cx="981" cy="120" r="1.2" opacity="0.4"/><circle cx="245" cy="120" r="1.6" opacity="0.6"/><circle cx="979" cy="117" r="1" opacity="1"/><circle cx="680" cy="15" r="1.6" opacity="1"/><circle cx="822" cy="99" r="0.8" opacity="0.6"/><circle cx="348" cy="20" r="0.8" opacity="0.6"/><circle cx="953" cy="107" r="1" opacity="1"/><circle cx="717" cy="23" r="1" opacity="0.4"/></g>
+<path d="M1158 22a18 18 0 1 0 15 28a14.5 14.5 0 1 1 -15 -28z" fill="#f2ecd0"/>
+<path fill="#2a4d3d" opacity=".75" d="M0 230 L90 170 L150 196 L240 120 L300 168 L360 140 L430 190 L520 132 L600 178 L680 150 L760 196 L860 140 L940 182 L1030 128 L1110 170 L1200 140 L1200 300 L0 300Z"/>
+<path fill="#e6ece2" opacity=".55" d="M240 120 L258 140 L246 136 L232 146Z M520 132 L536 150 L524 147 L510 156Z M1030 128 L1047 147 L1034 143 L1020 152Z"/>
+<path fill="url(#mtn)" d="M0 260 L120 214 L210 236 L330 186 L420 230 L560 198 L640 226 L760 236 L900 226 L1090 150 L1110 146 L1130 150 L1200 196 L1200 300 L0 300Z"/>
+<path fill="#122a1f" d="M1090 150 L1110 146 L1130 150 L1200 196 L1200 236 L1115 168Z"/>
+<path fill="#e0662f" d="M1094 150 L1110 146 L1126 150 L1116 160 L1110 154 L1104 160Z"/>
+<path fill="#2b3b33" opacity=".5" d="M1110 146 C1090 120 1130 100 1106 74 C1140 96 1110 118 1136 138Z"/>
+<ellipse cx="420" cy="250" rx="420" ry="16" fill="#cfe0d2" opacity=".12"/><ellipse cx="980" cy="258" rx="320" ry="12" fill="#cfe0d2" opacity=".1"/>
+<path fill="#0e2218" d="M-20 282 L-12 242 L-3 282Z M-17 268.0 L-12 250.0 L-6 268.0Z M-6 282 L7 219 L20 282Z M-1 259.95 L7 231.6 L16 259.95Z M15 282 L26 226 L38 282Z M19 262.4 L26 237.2 L34 262.4Z M34 282 L43 238 L52 282Z M37 266.6 L43 246.8 L49 266.6Z M47 282 L61 215 L75 282Z M52 258.55 L61 228.4 L70 258.55Z M64 282 L78 215 L92 282Z M69 258.55 L78 228.4 L87 258.55Z M82 282 L92 234 L102 282Z M85 265.2 L92 243.6 L98 265.2Z M94 282 L106 226 L118 282Z M98 262.4 L106 237.2 L113 262.4Z M109 282 L121 224 L133 282Z M113 261.7 L121 235.6 L129 261.7Z M125 282 L137 225 L149 282Z M130 262.05 L137 236.4 L145 262.05Z M142 282 L151 238 L160 282Z M145 266.6 L151 246.8 L157 266.6Z M152 282 L166 219 L179 282Z M157 259.95 L166 231.6 L174 259.95Z M170 282 L182 228 L193 282Z M174 263.1 L182 238.8 L189 263.1Z M188 282 L202 216 L216 282Z M193 258.9 L202 229.2 L211 258.9Z M212 282 L223 229 L234 282Z M216 263.45 L223 239.6 L230 263.45Z M231 282 L245 214 L259 282Z M236 258.2 L245 227.6 L254 258.2Z M251 282 L263 225 L275 282Z M256 262.05 L263 236.4 L271 262.05Z M266 282 L278 226 L289 282Z M270 262.4 L278 237.2 L285 262.4Z M279 282 L290 228 L302 282Z M283 263.1 L290 238.8 L298 263.1Z M298 282 L310 223 L322 282Z M302 261.35 L310 234.8 L318 261.35Z M311 282 L325 217 L339 282Z M316 259.25 L325 230.0 L334 259.25Z M328 282 L337 238 L346 282Z M331 266.6 L337 246.8 L343 266.6Z M341 282 L354 219 L367 282Z M346 259.95 L354 231.6 L363 259.95Z M357 282 L365 241 L374 282Z M360 267.65 L365 249.2 L371 267.65Z M368 282 L380 226 L392 282Z M372 262.4 L380 237.2 L387 262.4Z M385 282 L397 227 L408 282Z M390 262.75 L397 238.0 L404 262.75Z M404 282 L413 239 L422 282Z M408 266.95 L413 247.6 L419 266.95Z M420 282 L429 241 L437 282Z M423 267.65 L429 249.2 L434 267.65Z M431 282 L441 234 L451 282Z M435 265.2 L441 243.6 L447 265.2Z M442 282 L451 239 L460 282Z M446 266.95 L451 247.6 L457 266.95Z M455 282 L467 225 L479 282Z M460 262.05 L467 236.4 L475 262.05Z M469 282 L483 214 L497 282Z M474 258.2 L483 227.6 L492 258.2Z M494 282 L505 228 L516 282Z M498 263.1 L505 238.8 L512 263.1Z M509 282 L520 226 L532 282Z M513 262.4 L520 237.2 L528 262.4Z M527 282 L536 236 L546 282Z M530 265.9 L536 245.2 L542 265.9Z M542 282 L553 228 L565 282Z M546 263.1 L553 238.8 L561 263.1Z M558 282 L572 217 L586 282Z M563 259.25 L572 230.0 L581 259.25Z M578 282 L593 212 L607 282Z M583 257.5 L593 226.0 L602 257.5Z M597 282 L609 226 L620 282Z M601 262.4 L609 237.2 L616 262.4Z M617 282 L632 212 L646 282Z M622 257.5 L632 226.0 L641 257.5Z M643 282 L657 213 L672 282Z M648 257.85 L657 226.8 L666 257.85Z M664 282 L679 212 L694 282Z M670 257.5 L679 226.0 L688 257.5Z M682 282 L694 228 L705 282Z M687 263.1 L694 238.8 L701 263.1Z M696 282 L705 239 L714 282Z M699 266.95 L705 247.6 L711 266.95Z M708 282 L719 232 L729 282Z M712 264.5 L719 242.0 L726 264.5Z M721 282 L730 235 L740 282Z M724 265.55 L730 244.4 L737 265.55Z M734 282 L744 236 L754 282Z M738 265.9 L744 245.2 L750 265.9Z M750 282 L763 217 L777 282Z M754 259.25 L763 230.0 L772 259.25Z M766 282 L779 218 L793 282Z M771 259.6 L779 230.8 L788 259.6Z M782 282 L795 220 L808 282Z M787 260.3 L795 232.4 L803 260.3Z M802 282 L813 231 L824 282Z M806 264.15 L813 241.2 L820 264.15Z M815 282 L829 214 L844 282Z M820 258.2 L829 227.6 L838 258.2Z M832 282 L843 228 L855 282Z M836 263.1 L843 238.8 L851 263.1Z M846 282 L861 212 L876 282Z M852 257.5 L861 226.0 L870 257.5Z M863 282 L878 214 L892 282Z M869 258.2 L878 227.6 L887 258.2Z M884 282 L897 221 L910 282Z M889 260.65 L897 233.2 L905 260.65Z M906 282 L915 237 L924 282Z M909 266.25 L915 246.0 L921 266.25Z M921 282 L932 226 L944 282Z M925 262.4 L932 237.2 L940 262.4Z M937 282 L948 229 L959 282Z M941 263.45 L948 239.6 L955 263.45Z M951 282 L961 232 L972 282Z M954 264.5 L961 242.0 L968 264.5Z M963 282 L974 231 L984 282Z M967 264.15 L974 241.2 L980 264.15Z M975 282 L987 225 L999 282Z M979 262.05 L987 236.4 L994 262.05Z M992 282 L1005 220 L1018 282Z M996 260.3 L1005 232.4 L1013 260.3Z M1006 282 L1017 232 L1027 282Z M1010 264.5 L1017 242.0 L1024 264.5Z M1022 282 L1032 233 L1042 282Z M1025 264.85 L1032 242.8 L1039 264.85Z M1037 282 L1045 240 L1054 282Z M1040 267.3 L1045 248.4 L1051 267.3Z M1047 282 L1062 213 L1076 282Z M1052 257.85 L1062 226.8 L1071 257.85Z M1071 282 L1085 214 L1100 282Z M1076 258.2 L1085 227.6 L1094 258.2Z M1088 282 L1098 234 L1108 282Z M1091 265.2 L1098 243.6 L1104 265.2Z M1101 282 L1115 214 L1129 282Z M1106 258.2 L1115 227.6 L1124 258.2Z M1124 282 L1134 234 L1144 282Z M1128 265.2 L1134 243.6 L1141 265.2Z M1141 282 L1155 216 L1168 282Z M1146 258.9 L1155 229.2 L1163 258.9Z M1160 282 L1174 213 L1189 282Z M1165 257.85 L1174 226.8 L1184 257.85Z M1183 282 L1198 212 L1212 282Z M1188 257.5 L1198 226.0 L1207 257.5Z M1202 282 L1211 238 L1220 282Z M1205 266.6 L1211 246.8 L1217 266.6Z M1215 282 L1227 226 L1239 282Z M1220 262.4 L1227 237.2 L1235 262.4Z"/>
+<path fill="#08160f" d="M-20 304 L-1 214 L18 304Z M-13 272.5 L-1 232.0 L11 272.5Z M5 304 L18 241 L32 304Z M10 281.95 L18 253.6 L27 281.95Z M20 304 L39 214 L58 304Z M27 272.5 L39 232.0 L51 272.5Z M43 304 L54 254 L64 304Z M47 286.5 L54 264.0 L61 286.5Z M57 304 L67 257 L77 304Z M60 287.55 L67 266.4 L73 287.55Z M72 304 L85 242 L98 304Z M77 282.3 L85 254.4 L94 282.3Z M87 304 L100 244 L112 304Z M92 283.0 L100 256.0 L108 283.0Z M102 304 L113 251 L124 304Z M106 285.45 L113 261.6 L120 285.45Z M117 304 L132 237 L146 304Z M123 280.55 L132 250.4 L141 280.55Z M143 304 L158 232 L173 304Z M148 278.8 L158 246.4 L168 278.8Z M169 304 L182 241 L196 304Z M174 281.95 L182 253.6 L191 281.95Z M190 304 L200 256 L210 304Z M193 287.2 L200 265.6 L206 287.2Z M204 304 L217 243 L230 304Z M209 282.65 L217 255.2 L225 282.65Z M227 304 L239 248 L250 304Z M231 284.4 L239 259.2 L246 284.4Z M242 304 L254 247 L266 304Z M246 284.05 L254 258.4 L262 284.05Z M257 304 L270 239 L284 304Z M262 281.25 L270 252.0 L279 281.25Z M278 304 L294 225 L311 304Z M284 276.35 L294 240.8 L305 276.35Z M305 304 L318 240 L332 304Z M310 281.6 L318 252.8 L327 281.6Z M324 304 L343 215 L361 304Z M331 272.85 L343 232.8 L354 272.85Z M347 304 L361 236 L375 304Z M352 280.2 L361 249.6 L370 280.2Z M370 304 L383 242 L397 304Z M375 282.3 L383 254.4 L392 282.3Z M385 304 L395 257 L405 304Z M389 287.55 L395 266.4 L401 287.55Z M401 304 L418 223 L435 304Z M407 275.65 L418 239.2 L429 275.65Z M431 304 L448 226 L464 304Z M437 276.7 L448 241.6 L458 276.7Z M455 304 L470 230 L486 304Z M460 278.1 L470 244.8 L480 278.1Z M473 304 L491 217 L510 304Z M480 273.55 L491 234.39999999999998 L503 273.55Z M499 304 L515 227 L531 304Z M505 277.05 L515 242.4 L525 277.05Z M523 304 L538 233 L553 304Z M528 279.15 L538 247.2 L547 279.15Z M549 304 L563 239 L577 304Z M554 281.25 L563 252.0 L572 281.25Z M571 304 L583 244 L596 304Z M575 283.0 L583 256.0 L591 283.0Z M588 304 L607 213 L626 304Z M595 272.15 L607 231.2 L619 272.15Z M618 304 L630 250 L641 304Z M623 285.1 L630 260.8 L637 285.1Z M634 304 L648 236 L663 304Z M639 280.2 L648 249.6 L658 280.2Z M660 304 L671 250 L682 304Z M664 285.1 L671 260.8 L678 285.1Z M672 304 L690 218 L708 304Z M679 273.9 L690 235.2 L702 273.9Z M702 304 L715 242 L728 304Z M706 282.3 L715 254.4 L723 282.3Z M720 304 L730 255 L740 304Z M723 286.85 L730 264.8 L737 286.85Z M732 304 L746 234 L761 304Z M737 279.5 L746 248.0 L756 279.5Z M757 304 L775 216 L794 304Z M763 273.2 L775 233.6 L787 273.2Z M790 304 L807 220 L825 304Z M796 274.6 L807 236.8 L819 274.6Z M812 304 L826 240 L839 304Z M817 281.6 L826 252.8 L834 281.6Z M827 304 L839 247 L851 304Z M832 284.05 L839 258.4 L847 284.05Z M842 304 L857 230 L873 304Z M847 278.1 L857 244.8 L867 278.1Z M859 304 L873 235 L888 304Z M864 279.85 L873 248.8 L883 279.85Z M885 304 L902 223 L919 304Z M891 275.65 L902 239.2 L913 275.65Z M907 304 L917 256 L927 304Z M911 287.2 L917 265.6 L924 287.2Z M925 304 L939 239 L952 304Z M930 281.25 L939 252.0 L947 281.25Z M942 304 L954 247 L966 304Z M946 284.05 L954 258.4 L962 284.05Z M955 304 L970 234 L985 304Z M961 279.5 L970 248.0 L979 279.5Z M972 304 L986 241 L999 304Z M977 281.95 L986 253.6 L994 281.95Z M992 304 L1004 246 L1016 304Z M996 283.7 L1004 257.6 L1012 283.7Z M1007 304 L1017 258 L1026 304Z M1011 287.9 L1017 267.2 L1023 287.9Z M1018 304 L1029 253 L1040 304Z M1022 286.15 L1029 263.2 L1036 286.15Z M1031 304 L1049 221 L1066 304Z M1037 274.95 L1049 237.6 L1060 274.95Z M1051 304 L1061 257 L1071 304Z M1054 287.55 L1061 266.4 L1067 287.55Z M1064 304 L1082 218 L1100 304Z M1070 273.9 L1082 235.2 L1093 273.9Z M1087 304 L1104 221 L1121 304Z M1093 274.95 L1104 237.6 L1115 274.95Z M1117 304 L1129 249 L1141 304Z M1122 284.75 L1129 260.0 L1136 284.75Z M1136 304 L1155 213 L1174 304Z M1142 272.15 L1155 231.2 L1167 272.15Z M1167 304 L1185 220 L1202 304Z M1173 274.6 L1185 236.8 L1196 274.6Z M1191 304 L1205 238 L1219 304Z M1196 280.9 L1205 251.2 L1214 280.9Z M1213 304 L1230 227 L1246 304Z M1219 277.05 L1230 242.4 L1240 277.05Z"/>
+</svg>
+<div class="wrap">
+<h1>Crónicas <em>del</em> LCG</h1>
+<p>Diario de campañas y partidas de El Señor de los Anillos: El Juego de Cartas</p>
+<div id="status">Cargando…</div>
+<nav role="tablist">
+<button role="tab" data-act="tab" data-v="camps" aria-selected="true">Campañas</button>
+<button role="tab" data-act="tab" data-v="games" aria-selected="false">Partidas</button>
+<button role="tab" data-act="tab" data-v="decks" aria-selected="false">Mazos</button>
+<button role="tab" data-act="tab" data-v="turn" aria-selected="false">Turno</button>
+<button role="tab" data-act="tab" data-v="stats" aria-selected="false">Resumen</button>
+</nav>
+</div>
+</header>
+
+<style>
+main{padding:20px 0 60px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.bar h2{font-size:24px;margin-right:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px light-dark(#e3e9de,#1d3326),0 6px 18px -12px rgba(0,0,0,.45)}
+.card.tap{transition:transform .15s}.card.tap:hover{transform:translateY(-2px)}
+.bar h2{position:relative;padding-left:22px}.bar h2::before{content:'';position:absolute;left:0;top:50%;width:12px;height:12px;margin-top:-6px;transform:rotate(45deg);background:var(--gold);border-radius:2px}
+.card.tap{cursor:pointer;text-align:left;display:block;width:100%;font-weight:400}
+.card h3{font-size:19px;margin-bottom:6px}
+.camp{position:relative;overflow:hidden;padding-top:22px}.camp .strip{position:absolute;left:0;right:0;top:0;height:6px}
+.heroes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{background:var(--soft);border-radius:99px;padding:2px 10px;font-size:15px;border-left:5px solid var(--sp,transparent)}
+.chip.dead{text-decoration:line-through;opacity:.65}
+.chip small{opacity:.75;margin-left:4px}
+.ccard{border-radius:8px;padding:4px 10px;font-size:15px;font-weight:700;color:#fff}
+.boon{background:#3f7a3a}.burden{background:#9c2f22}
+.win,.loss{display:inline-block;font-weight:700;font-size:14px;padding:1px 10px;border-radius:99px;color:#fff;background:#3f7a3a;vertical-align:2px}.loss{background:var(--ember)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.pts{font-family:Cinzel,serif;font-size:26px;text-align:right;line-height:1}
+.pts small{display:block;font:13px "Alegreya Sans",sans-serif;color:var(--mut)}
+.act{display:flex;gap:6px;grid-column:1/-1;flex-wrap:wrap}
+.act button{min-height:38px;font-size:15px;padding:0 12px}
+.pdeck{margin:6px 0;padding-left:10px;border-left:2px solid var(--line)}
+.big{font-family:Cinzel,serif;font-size:38px;line-height:1;color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.sec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:12px 0}
+.sec h4{margin:0 0 6px;font-size:15px;color:var(--mut);font-weight:700}
+.sec p{margin:0;white-space:pre-wrap}
+.clist{display:grid;gap:6px}
+.clist div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hb{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.5em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.hb i{display:block;height:14px;border-radius:7px;background:var(--moss)}
+.hb b{display:block;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.empty{text-align:center;padding:40px 16px}
+.empty h3{font-size:22px;margin-bottom:8px}
+.eic{width:64px;height:64px;color:var(--gold);margin-bottom:10px}
+.pend{border-style:dashed}
+.sinfo{background:var(--soft);border-radius:12px;padding:12px;margin-top:8px}
+.sinfo .es{margin:0;font-family:Cinzel,serif;font-size:17px;color:var(--gold)}.sinfo .res{margin:4px 0 10px;font-size:16px}
+.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}.sg span{display:block;font-size:13px;line-height:1.2}.sg b{font-family:Cinzel,serif;font-size:18px}
+.dr{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.2em;align-items:center;gap:8px;font-size:14px;margin:4px 0}.dr b{text-align:right}
+.sk{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--ember) var(--w),var(--line) var(--w))}
+.ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:12px}
+@media(min-width:620px){.ph{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.ph button{min-height:0;border:0;font-weight:500;font-size:12px;text-align:center;padding:6px 2px 5px;border-radius:10px;background:var(--soft);color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph .ic{display:block;width:20px;height:20px;margin:0 auto 2px}
+.step2{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 100% 100%,#24503a,#10281c 60%);color:#eef3ea;border-radius:18px;padding:18px 16px}
+.step2 .bgi{position:absolute;right:-24px;top:-10px;width:170px;height:170px;opacity:.12;stroke-width:1.2}
+.step2>*:not(.bgi){position:relative}.step2 .k{font-size:14px;opacity:.85}.step2 h3{font-size:clamp(28px,7vw,38px);margin:4px 0 12px;color:#f0b35a}
+.slist{display:grid;gap:6px}
+.srow{background:rgba(255,255,255,.07);border-radius:12px;padding:0 10px}
+.srow summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;font-weight:700;font-size:17px;list-style:none}
+.srow summary::-webkit-details-marker{display:none}.srow summary::after{content:'▾';margin-left:auto;opacity:.6}.srow[open] summary::after{content:'▴'}
+.srow p{margin:0 0 10px;font-size:16px;color:#d6e2d3}
+.srow.win{display:flex;align-items:center;gap:10px;min-height:40px;background:transparent;border:1px dashed rgba(240,179,90,.55);font-size:15px;color:#f0b35a}
+.srow.win .mut{color:#c9d6c6}
+.srow.ck{opacity:.55}
+.tick{flex:none;width:30px;height:30px;min-height:30px;padding:0;border-radius:8px;border:2px solid rgba(240,179,90,.8);background:transparent;color:#f0b35a;font-size:16px}
+.ord{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.ord span{border-left:5px solid var(--c);background:rgba(255,255,255,.1);border-radius:8px;padding:3px 8px;font-size:15px}.ord em{font-style:normal;opacity:.6}
+.tip{color:#f0b35a!important;font-weight:700}
+.big2{width:100%;min-height:60px;font-size:20px;margin-top:14px;font-family:Cinzel,serif}
+.mbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.mbar input[type=range]{flex:1 1 100px;min-height:44px;border:0;background:transparent;padding:0;accent-color:var(--ember)}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.mrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mfile{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer;margin:0}
+.mfile{position:relative;overflow:hidden}.mfile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+legend .ic{width:18px;height:18px;vertical-align:-3px}
+.step{position:relative;overflow:hidden}.step .bgi{position:absolute;right:-24px;bottom:-24px;width:190px;height:190px;opacity:.13;stroke-width:1.2}
+.step>*:not(.bgi){position:relative}
+.ph button.on{background:var(--deep);color:#f0b35a;font-weight:700;box-shadow:inset 0 -3px 0 #f0b35a}.ph button.done{color:var(--ink)}
+.step{display:block;width:100%;text-align:left;font-weight:400;background:radial-gradient(120% 90% at 100% 100%,#24503a,#10281c 60%);color:#eef3ea;border:0;border-radius:18px;padding:22px 20px;min-height:230px;cursor:pointer}
+.step.win{background:var(--card);color:var(--ink);border:3px solid var(--ember)}
+.step .k{font-size:14px;letter-spacing:.02em;opacity:.8}
+.step h3{font-size:clamp(26px,7vw,36px);margin:6px 0 10px;color:inherit}
+.step p{margin:0 0 8px;font-size:17px}
+.step .n{font-size:14px;opacity:.7;margin-top:12px}
+.who2{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:18px;background:rgba(255,255,255,.12);border-radius:10px;padding:8px 12px}.step.win .who2{background:var(--soft)}
+.who2 i{width:14px;height:14px;border-radius:7px;flex:none}
+.dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}.dots i{width:8px;height:8px;border-radius:4px;background:currentColor;opacity:.25}.dots i.on{opacity:1;width:20px}
+.nav2{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin:12px 0 18px}.nav2 button{min-height:56px;font-size:18px}
+.thr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+.tp{text-align:center}.tp .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dial{display:block;width:110px;height:110px;margin:6px auto}
+.tp .b{display:flex;gap:6px;justify-content:center}.tp .b button{min-width:52px;font-size:22px;padding:0}
+.rnd{display:flex;align-items:center;gap:8px}.rnd b{font-family:Cinzel,serif;font-size:26px;min-width:1.5em;text-align:center}.rnd button{min-width:44px;padding:0;font-size:20px}
+details.dl{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+details.dl summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.lt{margin:10px 0 2px;font-size:14px;color:var(--mut)}
+.lc{display:block;width:100%;text-align:left;min-height:40px;padding:7px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font-weight:400;font-size:16px}
+.cimg{text-align:center}.cimg img{max-width:100%;width:340px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.lc b{color:var(--ember);display:inline-block;min-width:2em}
+.lc:hover{background:var(--soft)}
+</style>
+<main><div class="wrap" id="main"></div></main>
+
+<style>
+#sheet{position:fixed;inset:0;background:rgba(5,12,8,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+#sheet[hidden]{display:none}
+#sheet form{background:var(--bg);width:min(720px,100%);max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 16px 0}
+@media(min-width:700px){#sheet{align-items:center}#sheet form{border-radius:18px}}
+label{display:block;font-size:15px;font-weight:700;margin:12px 0 4px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}
+.three label{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-width:0;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.dt{max-width:220px}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:4px 12px 12px;background:var(--card)}
+fieldset input,fieldset select{background:var(--bg)}
+legend{font-family:Cinzel,serif;font-weight:700;padding:0 6px;color:var(--gold)}
+.sub{font-size:14px;color:var(--mut);margin-top:6px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;margin-bottom:6px}
+.crow button{padding:0}
+.crow.b .who{grid-column:1/-1;font-size:15px}
+.crow.b{padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.scorebox .big{color:#f0b35a}
+.scorebox{display:flex;justify-content:space-between;align-items:center;gap:12px;background:radial-gradient(120% 120% at 100% 100%,#24503a,#10281c 60%);color:#eef3ea;border-radius:12px;padding:12px 16px;margin-top:14px}
+.scorebox .big{font-size:40px}
+.foot{display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:var(--bg);padding:12px 0 18px;margin-top:12px;border-top:1px solid var(--line)}
+</style>
+<div id="sheet" hidden><form id="f" novalidate></form></div>
+<datalist id="dl-hero"></datalist><datalist id="dl-name"></datalist><datalist id="dl-card"></datalist>
+
+<script>
+{
+const SCN=[
+["Core Set / Revised Core",["Passage Through Mirkwood","Journey Along the Anduin","Escape from Dol Guldur"]],
+["The Dark of Mirkwood",["The Oath","The Caves of Nibin-Dûm"]],
+["Shadows of Mirkwood",["The Hunt for Gollum","Conflict at the Carrock","A Journey to Rhosgobel","The Hills of Emyn Muil","The Dead Marshes","Return to Mirkwood"]],
+["Khazad-dûm",["Into the Pit","The Seventh Level","Flight from Moria"]],
+["Dwarrowdelf",["The Redhorn Gate","Road to Rivendell","The Watcher in the Water","The Long Dark","Foundations of Stone","Shadow and Flame"]],
+["Heirs of Númenor",["Peril in Pelargir","Into Ithilien","The Siege of Cair Andros"]],
+["Against the Shadow",["The Steward's Fear","The Drúadan Forest","Encounter at Amon Dîn","Assault on Osgiliath","The Blood of Gondor","The Morgul Vale"]],
+["The Voice of Isengard",["The Fords of Isen","To Catch an Orc","Into Fangorn"]],
+["The Ring-maker",["The Dunland Trap","The Three Trials","Trouble in Tharbad","The Nîn-in-Eilph","Celebrimbor's Secret","The Antlered Crown"]],
+["The Lost Realm",["Intruders in Chetwood","The Weather Hills","Deadmen's Dike"]],
+["Angmar Awakened",["The Wastes of Eriador","Escape from Mount Gram","Across the Ettenmoors","The Treachery of Rhudaur","The Battle of Carn Dûm","The Dread Realm"]],
+["The Grey Havens",["Voyage Across Belegaer","The Fate of Númenor","Raid on the Grey Havens"]],
+["Dream-chaser",["Flight of the Stormcaller","The Thing in the Depths","Temple of the Deceived","The Drowned Ruins","A Storm on Cobas Haven","The City of Corsairs"]],
+["The Sands of Harad",["Escape from Umbar","Desert Crossing","The Long Arm of Mordor"]],
+["Haradrim",["The Mûmakil","Race Across Harad","Beneath the Sands","The Black Serpent","The Dungeons of Cirith Gurat","The Crossings of Poros"]],
+["The Wilds of Rhovanion",["Journey Up the Anduin","Lost in Mirkwood","The King's Quest"]],
+["Ered Mithrin",["The Withered Heath","Roam Across Rhovanion","Fire in the Night","The Ghost of Framsburg","Mount Gundabad","The Fate of Wilderland"]],
+["A Shadow in the East",["The River Running","Danger in Dorwinion","The Temple of Doom"]],
+["Vengeance of Mordor",["Wrath and Ruin","The City of Ulfast","Challenge of the Wainriders","Under the Ash Mountains","The Land of Sorrow","The Fortress of Nurn"]],
+["Saga: The Hobbit",["We Must Away, Ere Break of Day","Over the Misty Mountains Grim","Dungeons Deep and Caverns Dim","Flies and Spiders","The Lonely Mountain","The Battle of Five Armies"]],
+["Saga: The Fellowship of the Ring",["A Shadow of the Past","A Knife in the Dark","Flight to the Ford","The Ring Goes South","Journey in the Dark","Breaking of the Fellowship"]],
+["Saga: The Two Towers",["The Uruk-hai","Helm's Deep","The Road to Isengard","The Passage of the Marshes","Journey to the Cross-roads","Shelob's Lair"]],
+["Saga: The Return of the King",["The Passing of the Grey Company","The Siege of Gondor","The Battle of the Pelennor Fields","The Tower of Cirith Ungol","The Black Gate Opens","Mount Doom"]],
+["Gen Con / Fellowship / Kits",["The Massing at Osgiliath","The Battle of Lake-town","The Stone of Erech","The Old Forest","The Ruins of Belegost","Fog on the Barrow-downs","Murder at the Prancing Pony","The Siege of Annúminas","Attack on Dol Guldur","The Wizard's Quest","The Woodland Realm","The Mines of Moria","Escape from Khazad-dûm","The Hunt for the Dreadnaught"]],
+["ALeP (fan): First Age / Doom Mastered",["Hunting of the Wolf","The Isle of Werewolves","The Seat of Morgoth","Trial Upon the Marches","Among the Outlaws","The Betrayal of Mîm","The Fall of Nargothrond"]],
+["ALeP (fan): Children of Eorl / Oaths of the Rohirrim",["Ambush at Erelas","The Battle for the Beacon","The Horse Lord's Ire","The Aldburg Plot","Fire on the Eastemnet","The Gap of Rohan","The Glittering Caves","Mustering of the Rohirrim","Blood in the Isen"]],
+["ALeP (fan): otros",["Pies for the Party","Sundown on the Shire","Secrets of the Old Forest","Strange News in Bree","Fangs in the Dark","The Scouring of the Shire","The Nine are Abroad","The Siege of Erebor","The Hobbit","Skirmish in the Shire","Down the Baranduin","Dwarf Lord Battle"]]
+];
+const CARDS={boon:{
+"Revised Core Set":["Mendor's Support","Valor","Appointed by Fate","Mendor"],
+"The Dark of Mirkwood":["The Fervor of Lore","The Might of Tactics","The Power of Spirit","The Secret of Leadership","No Time to Waste!","Ranger Sense"],
+"Angmar Awakened":["Iârion's Pendant","Cunning","Hardy","Resolute","Ruthless","Stalwart","Amarthiúl's Courage","Determination","Berelind","Chieftain's Brooch","Coruhaer","Laermuin","Mail of Eärnur","Silverthorn","Daechanar's Brand","Heirloom of Iârchon","Orders from Angmar","Elrond's Champion","Lore of Ancient Arnor","Raiment of the Second Age","Rivendell Skirmishers"],
+"Dream-chaser":["Armor Plating","Armor Plating (Upgraded)","Ballista","Ballista (Upgraded)","Enlarged Quarters","Enlarged Quarters (Upgraded)","Extra Sails","Extra Sails (Upgraded)","Spyglass","Spyglass (Upgraded)","Black Key","Black Key (Upgraded)","Galdor's Counsel (Leadership)","Galdor's Counsel (Tactics)","Galdor's Counsel (Spirit)","Galdor's Counsel (Lore)","Parrying Cutlass","Parrying Cutlass (Upgraded)","Throwing Axe","Throwing Axe (Upgraded)","Calaerion","Calaerion (Upgraded)","Come Together","Starla","Command (Leadership)","Command (Lore)","Command (Spirit)","Command (Tactics)","Círdan's Blessing (Leadership)","Círdan's Blessing (Tactics)","Círdan's Blessing (Spirit)","Círdan's Blessing (Lore)","Gavin","Send for Help (Leadership)","Send for Help (Tactics)","Send for Help (Spirit)","Send for Help (Lore)"],
+"Ered Mithrin":["Turayn","Melanwar","Isolde","Master of the Hunt","Unbroken","The Steadfast","Dragon-slayer","The Canny Huntsman","A Tale of Victories","Lay of Courage","Rhyme of the Slayer","Beldis","Ashen Brazier"],
+"The Fellowship of the Ring":["Mr. Underhill","Gildor Inglorion","Tireless Ranger","Skilled Healer","Valiant Warrior","Noble Hero","Sting","Mithril Shirt","Glamdring","Andúril","Phial of Galadriel","Three Golden Hairs","Lórien Rope","Leaf-wrapped Lembas"],
+"The Two Towers":["Intimidation","Hands of a Healer","Forewarned","Leader of Men","Beyond All Hope","Palantír of Orthanc","Brace of Coneys"],
+"The Return of the King":["Esquire of Rohan","Esquire of Gondor","Army of the Dead","Gwaihir"]},
+burden:{
+"Revised Core Set":["Ungoliant's Swarm","Lingering Venom","Scarred"],
+"The Dark of Mirkwood":["Stalking Goblin","Shiny Distraction","Guilty Conscience"],
+"Angmar Awakened":["Arnor Ravaged","Thaurdir's Legacy","Thaurdir's Majesty","Thaurdir's Spite","Losing Time"],
+"Dream-chaser":["Ominous Fate","Thunderstruck","Crowley","Revenant","Graxar","Black Key (Objective)","Black Key (Upgraded)","Sea Serpent (Menacing)","Sea Serpent (Enraged)","Recurring Nightmare","The Black Sword"],
+"Ered Mithrin":["A Growing Threat","The Threat to Wilderland","Dagnir's Spawn","Abandoned Ruin","Urdug's Cunning","Misplaced Trust","Gundabad Hunter","Gundabad Stalker","Dragon-sickness"],
+"The Fellowship of the Ring":["Gandalf's Delay","The Ring Draws Them","Weight of the Ring","Fear of Discovery","Eaten Alive!","Panicked","Overcome by Terror","Lust for the Ring","Shadow of Fear","Pursued by the Enemy","Overcome by Grief","Grievous Wound","Followed by Night","Ill Fate"],
+"The Two Towers":["Poisoned Counsels","Saruman's Voice","The Searching Eye","A Heavy Burden"],
+"The Return of the King":["Overcome by Fear","Wraith on Wings"]}};
+const sc=n=>SCN.find(s=>s[0]===n)[1];
+const ROUTES=[...SCN,
+["Campaña Angmar Awakened (Lost Realm + Angmar)",[...sc("The Lost Realm"),...sc("Angmar Awakened")]],
+["Campaña Dream-chaser (Grey Havens + Dream-chaser)",[...sc("The Grey Havens"),...sc("Dream-chaser")]],
+["Campaña Ered Mithrin (Wilds + Ered Mithrin)",[...sc("The Wilds of Rhovanion"),...sc("Ered Mithrin")]],
+["Saga completa: El Señor de los Anillos",[...sc("Saga: The Fellowship of the Ring"),...sc("Saga: The Two Towers"),...sc("Saga: The Return of the King")]]];
+const CMAP={"Core Set / Revised Core":["Revised Core Set"],"The Dark of Mirkwood":["The Dark of Mirkwood"],"The Lost Realm":["Angmar Awakened"],"Angmar Awakened":["Angmar Awakened"],"Campaña Angmar Awakened (Lost Realm + Angmar)":["Angmar Awakened"],"The Grey Havens":["Dream-chaser"],"Dream-chaser":["Dream-chaser"],"Campaña Dream-chaser (Grey Havens + Dream-chaser)":["Dream-chaser"],"The Wilds of Rhovanion":["Ered Mithrin"],"Ered Mithrin":["Ered Mithrin"],"Campaña Ered Mithrin (Wilds + Ered Mithrin)":["Ered Mithrin"],"Saga: The Fellowship of the Ring":["The Fellowship of the Ring"],"Saga: The Two Towers":["The Two Towers"],"Saga: The Return of the King":["The Return of the King"],"Saga completa: El Señor de los Anillos":["The Fellowship of the Ring","The Two Towers","The Return of the King"]};
+const CSETS=Object.keys(CARDS.boon);
+const PRODUCTS=ROUTES.map(r=>r[0]);
+const SDATA={"Passage Through Mirkwood": [25, 36, 48, 36, 1.6, 1.6, 1, 2.5], "Journey Along the Anduin": [32, 47, 41, 38, 1.2, 1.2, 4, 5.5], "Escape from Dol Guldur": [26, 37, 46, 35, 1.5, 1.4, 7, 8], "The Hunt for Gollum": [34, 48, 50, 50, 1.2, 1.2, 4, 3.5], "Conflict at the Carrock": [43, 48, 40, 43, 1.4, 1.5, 7, 5.5], "A Journey to Rhosgobel": [37, 53, 51, 51, 1.3, 1.1, 6, 6], "The Hills of Emyn Muil": [32, 53, 40, 36, 1.2, 1.1, 4, 3], "The Dead Marshes": [36, 53, 17, 19, 0.8, 0.8, 5, 4], "Return to Mirkwood": [35, 53, 34, 38, 1.5, 1.3, 7, 6], "Into the Pit": [33, 50, 64, 56, 1.2, 1.0, 5, 4], "The Seventh Level": [26, 34, 50, 47, 1.8, 1.5, 3, 4.5], "Flight from Moria": [33, 51, 50, 50, 1.7, 1.6, 7, 6], "The Redhorn Gate": [28, 37, 54, 54, 1.4, 1.3, 6, 5.5], "Road to Rivendell": [45, 56, 60, 60, 1.6, 1.4, 4, 5.5], "The Watcher in the Water": [33, 43, 36, 33, 1.5, 1.5, 7, 5.5], "The Long Dark": [44, 60, 59, 50, 1.4, 1.4, 6, 3.5], "Foundations of Stone": [28, 41, 57, 46, 1.4, 1.4, 6, 6], "Shadow and Flame": [40, 54, 55, 52, 1.0, 0.9, 8, 8.5], "Peril in Pelargir": [27, 32, 77, 69, 1.7, 1.8, 5, 6.5], "Into Ithilien": [23, 36, 96, 78, 2.2, 1.9, 4, 7.5], "The Siege of Cair Andros": [22, 37, 91, 81, 1.7, 1.6, 7, 7], "The Steward's Fear": [23, 28, 69, 61, 1.6, 1.6, 5, 5.5], "The Drúadan Forest": [25, 36, 84, 75, 1.5, 1.5, 6, 5.5], "Encounter at Amon Dîn": [26, 33, 61, 61, 1.6, 1.6, 5, 3], "Assault on Osgiliath": [34, 50, 55, 55, 1.4, 1.5, 8, 5.5], "The Blood of Gondor": [25, 34, 48, 56, 1.5, 1.5, 6, 6], "The Morgul Vale": [30, 43, 90, 79, 1.6, 1.5, 7, 7.5], "The Fords of Isen": [23, 33, 43, 45, 1.3, 1.4, 5, 5], "To Catch an Orc": [27, 33, 56, 52, 2.3, 2.0, 4, 6.5], "Into Fangorn": [23, 33, 39, 36, 1.4, 1.3, 6, 4.5], "The Dunland Trap": [31, 42, 68, 52, 1.3, 1.3, 7, 7.5], "The Three Trials": [18, 26, 35, 44, 1.0, 0.8, 5, 6], "Trouble in Tharbad": [28, 36, 35, 44, 1.6, 1.6, 4, 4], "The Nîn-in-Eilph": [23, 29, 62, 69, 1.6, 1.4, 4, 7], "Celebrimbor's Secret": [35, 45, 71, 71, 1.6, 1.6, 5, 5.5], "The Antlered Crown": [21, 28, 60, 60, 1.5, 1.5, 7, 7], "Intruders in Chetwood": [24, 36, 63, 53, 1.4, 1.4, 6, 5.5], "The Weather Hills": [26, 33, 53, 61, 1.1, 1.1, 4, 6.5], "Deadmen's Dike": [28, 41, 56, 56, 1.4, 1.3, 7, 7.5], "The Wastes of Eriador": [31, 45, 62, 62, 1.4, 1.5, 7, 7.5], "Escape from Mount Gram": [19, 23, 47, 52, 0.9, 0.9, 4, 3.5], "Across the Ettenmoors": [32, 45, 46, 44, 0.6, 0.8, 4, 4.5], "The Treachery of Rhudaur": [31, 42, 65, 69, 1.2, 1.4, 6, 5], "The Battle of Carn Dûm": [29, 45, 83, 78, 1.4, 1.4, 8, 9.5], "The Dread Realm": [29, 46, 69, 63, 1.4, 1.4, 8, 7.5], "Voyage Across Belegaer": [19, 27, 70, 70, 1.6, 1.7, 5, 4], "The Fate of Númenor": [17, 24, 52, 50, 1.0, 1.0, 4, 4.5], "Raid on the Grey Havens": [22, 31, 50, 47, 1.5, 1.7, 6, 7.5], "Flight of the Stormcaller": [24, 33, 55, 55, 1.2, 1.4, 6, 6], "The Thing in the Depths": [14, 21, 33, 33, 1.9, 1.9, 5, 5.5], "Temple of the Deceived": [25, 32, 50, 50, 0.8, 0.8, 4, 4.5], "The Drowned Ruins": [21, 30, 67, 60, 1.3, 1.2, 5, 5.5], "A Storm on Cobas Haven": [27, 37, 26, 35, 1.6, 1.7, 6, 6.5], "The City of Corsairs": [29, 35, 63, 63, 1.5, 1.4, 7, 6.5], "Escape from Umbar": [28, 36, 32, 42, 1.3, 1.3, 5, 5.5], "Desert Crossing": [30, 37, 45, 45, 1.5, 1.5, 6, 5.5], "The Long Arm of Mordor": [26, 33, 62, 61, 1.4, 1.5, 7, 5.5], "The Mûmakil": [25, 32, 60, 59, 1.4, 1.6, 4, 4.5], "Race Across Harad": [28, 38, 51, 51, 1.2, 1.3, 6, 6], "Beneath the Sands": [32, 39, 66, 64, 1.5, 1.6, 5, 6], "The Black Serpent": [29, 37, 62, 62, 1.5, 1.5, 8, 6.5], "The Dungeons of Cirith Gurat": [32, 42, 46, 52, 1.6, 1.6, 7, 7], "The Crossings of Poros": [12, 15, null, null, null, null, 5, 8], "Journey Up the Anduin": [22, 35, 60, 60, 1.4, 1.4, 5, 6.5], "Lost in Mirkwood": [28, 36, 39, 42, 1.3, 1.5, 5, 5.5], "The King's Quest": [25, 35, 50, 50, 1.5, 1.5, 5, 7.5], "The Withered Heath": [26, 37, 50, 54, 1.6, 1.4, 6, 7], "Roam Across Rhovanion": [26, 40, 46, 43, 1.4, 1.4, 5, 6.5], "Fire in the Night": [23, 37, 65, 65, 1.6, 1.6, 7, 7.5], "The Ghost of Framsburg": [29, 41, 55, 63, 1.4, 1.5, 5, 4.5], "Mount Gundabad": [27, 40, 67, 63, 1.6, 1.5, 8, 7.5], "The Fate of Wilderland": [30, 43, 60, 67, 1.6, 1.5, 6, 6], "The River Running": [26, 36, 42, 42, 1.3, 1.4, 6, 7], "Danger in Dorwinion": [28, 36, 39, 38, 1.2, 1.2, 5, 5.5], "The Temple of Doom": [25, 37, 59, 59, 1.6, 1.5, 7, 8.5], "Wrath and Ruin": [36, 48, 47, 42, 1.3, 1.3, 6, 6.5], "The City of Ulfast": [31, 42, 55, 55, 1.4, 1.4, 6, 7], "Challenge of the Wainriders": [29, 39, 34, 33, 1.8, 1.7, 5, 6], "Under the Ash Mountains": [27, 36, 56, 53, 1.7, 1.7, 7, 8.5], "The Land of Sorrow": [29, 42, 55, 52, 1.5, 1.4, 7, 7.5], "The Fortress of Nurn": [28, 41, 57, 61, 1.4, 1.5, 9, 8.5], "The Massing at Osgiliath": [40, 40, 51, 51, 1.1, 1.1, null, 7.5], "The Battle of Lake-town": [36, 36, 72, 72, 1.6, 1.6, null, 8], "The Stone of Erech": [39, 39, 36, 36, 1.4, 1.4, null, 6.5], "The Old Forest": [31, 39, 35, 39, 1.4, 1.3, null, 5.5], "Fog on the Barrow-downs": [27, 34, 30, 30, 1.4, 1.4, null, 6.5], "The Ruins of Belegost": [33, 39, 61, 56, 1.1, 1.3, null, 8], "Murder at the Prancing Pony": [40, 50, 41, 47, 2.0, 2.0, null, 7], "The Siege of Annúminas": [35, 35, 57, 57, 2.0, 2.0, null, 7.5], "Attack on Dol Guldur": [40, 40, 50, 50, 1.5, 1.5, null, 8.5], "The Oath": [21, 29, 64, 64, 1.8, 1.7, null, 2.5], "The Caves of Nibin-Dûm": [21, 29, 65, 49, 1.9, 1.9, null, 3.5], "The Hunt for the Dreadnaught": [40, 43, 67, 67, 1.6, 1.7, null, 5.5], "We Must Away, Ere Break of Day": [20, 32, 66, 60, 0.8, 0.8, null, 5.5], "Over the Misty Mountains Grim": [17, 26, 35, 46, 1.2, 1.2, null, 4.5], "Dungeons Deep and Caverns Dim": [27, 36, 44, 50, 1.7, 1.5, null, 6.5], "Flies and Spiders": [27, 39, 50, 50, 1.5, 1.4, null, 6], "The Lonely Mountain": [24, 35, 16, 20, 1.5, 1.3, null, 7], "The Battle of Five Armies": [33, 43, 46, 56, 1.6, 1.4, null, 6], "A Shadow of the Past": [30, 42, 50, 45, 1.4, 1.4, null, 6], "A Knife in the Dark": [24, 35, 75, 63, 1.4, 1.2, null, 6.5], "Flight to the Ford": [31, 42, 42, 52, 1.2, 1.2, null, 5.5], "The Ring Goes South": [24, 30, 42, 50, 1.8, 1.7, null, 6], "Journey in the Dark": [26, 34, 58, 55, 1.6, 1.5, null, 7], "Breaking of the Fellowship": [23, 30, 57, 50, 1.3, 1.5, null, 7], "The Uruk-hai": [27, 35, 44, 43, 1.6, 1.4, null, 6], "Helm's Deep": [30, 40, 53, 50, 2.5, 2.3, null, 8], "The Road to Isengard": [22, 32, 50, 50, 1.4, 1.5, null, 6.5], "The Passage of the Marshes": [26, 36, 53, 58, 2.0, 1.9, null, 6.5], "Journey to the Cross-roads": [25, 29, 56, 55, 1.5, 1.5, null, 7], "Shelob's Lair": [20, 27, 45, 52, 1.4, 1.4, null, 7.5], "The Passing of the Grey Company": [25, 32, 56, 56, 1.6, 1.7, null, 6.5], "The Siege of Gondor": [24, 30, 50, 50, 1.6, 1.7, null, 7.5], "The Battle of the Pelennor Fields": [31, 41, 65, 59, 1.7, 1.7, null, 7.5], "The Tower of Cirith Ungol": [30, 36, 67, 67, 1.5, 1.4, null, 7.5], "The Black Gate Opens": [39, 48, 62, 56, 1.7, 1.8, null, 8.5], "Mount Doom": [28, 41, 57, 59, 1.2, 1.2, null, 9.5]};
+const ESD={"Passage Through Mirkwood": ["A Través del Bosque Negro", 2.4, "Primera misión: cruzar el Bosque Negro con un aviso para Lórien sobre la amenaza que crece en Dol Guldur."], "Journey Along the Anduin": ["Travesía por el Anduin", 5.4, "Los héroes siguen el Anduin hacia Lórien; un troll de las colinas y orcos de la ribera les cortan el paso."], "Escape from Dol Guldur": ["Evasión de Dol Guldur", 7.7, "Rescate desesperado: un compañero ha sido capturado y está preso en las mazmorras del Nigromante."], "The Oath": ["La Promesa", 3.5, "Al volver de Lórien encuentran una aldea arrasada y prometen rescatar a los hombres del bosque raptados por trasgos."], "The Caves of Nibin-Dûm": ["Las Cuevas de Nibin-dûm", 4.9, "Siguiendo a los trasgos, la compañía entra en una vieja fortaleza enana olvidada bajo los montes del Bosque Negro."], "The Hunt for Gollum": ["La Caza de Gollum", 4.2, "Por encargo de Gandalf, los héroes buscan pistas del rastro de Gollum en el valle del Anduin."], "Conflict at the Carrock": ["Conflicto en la Carroca", 6.2, "Un grupo de trolls siembra el caos junto a la Carroca; los Beórnidas de Grimbeorn piden ayuda."], "A Journey to Rhosgobel": ["Viaje a Rhosgobel", 5.9, "Hay que llevar un águila malherida hasta Radagast antes de que muera; una carrera contra el tiempo."], "The Hills of Emyn Muil": ["Las Colinas de Emyn Muil", 2.8, "El rastro de Gollum se pierde en las colinas y toca explorarlas lugar por lugar para recuperarlo."], "The Dead Marshes": ["Las Ciénagas de los Muertos", 4.1, "Gollum huye a las Ciénagas en un último intento de escapar; hay que capturarlo antes de que se esfume."], "Return to Mirkwood": ["Regreso al Bosque Negro", 7.1, "Escolta a Gollum, que no deja de dar problemas, a través del Bosque Negro hasta las estancias de Thranduil."], "Into the Pit": ["En el Pozo", 4.8, "Entrada en Moria con un mensaje para Balin, de quien no hay noticias desde hace tiempo."], "The Seventh Level": ["El Séptimo Nivel", 4.2, "En busca de la colonia de Balin hacia la Cámara de los Registros, entre hordas de trasgos."], "Flight from Moria": ["Huida de Moria", 6.0, "Algo terrible despierta en las profundidades: toca escapar de Moria sin saber qué camino lleva a la salida."], "The Redhorn Gate": ["La Puerta del Cuerno Rojo", 5.4, "Escolta a Arwen por el paso del Cuerno Rojo mientras la nieve y el frío se ceban con el grupo."], "Road to Rivendell": ["Camino a Rivendel", 5.2, "Último tramo hasta Rivendel con Arwen, con orcos emboscando al grupo por el camino."], "The Watcher in the Water": ["El Guardián del Agua", 6.2, "Las Puertas de Durin están cerradas tras un lago oscuro, y algo acecha bajo sus aguas."], "The Long Dark": ["La Larga Oscuridad", 3.7, "Un laberinto de túneles en Moria donde perderse es tan peligroso como los orcos."], "Foundations of Stone": ["Cimientos de Piedra", 5.9, "Las corrientes subterráneas arrastran a los héroes a lo más hondo de Moria, lejos de todo lo conocido."], "Shadow and Flame": ["Sombra y Llama", 7.6, "Cerca del Portal del Este, el Daño de Durin se alza para cerrar el paso: duelo final contra el Balrog."], "Peril in Pelargir": ["Peligro en Pelargir", 6.6, "Recién llegados a Pelargir, una trifulca en el puerto pone en juego un pergamino que hay que proteger."], "Into Ithilien": ["A Ithilien", 7.8, "En los bosques de Ithilien, los héroes buscan a Faramir entre emboscadas de sureños."], "The Siege of Cair Andros": ["El Asedio de Cair Andros", 8.1, "Defensa de la isla fortaleza de Cair Andros frente al asalto de las fuerzas de Mordor."], "The Steward's Fear": ["El Temor del Senescal", 6.4, "Una conspiración en Minas Tirith que hay que destapar investigando en las sombras de la ciudad."], "The Drúadan Forest": ["El Bosque de Drúadan", 5.4, "Persecución del cerebro de la conspiración hasta un bosque donde los woses no quieren intrusos."], "Encounter at Amon Dîn": ["Encuentro en Amon Dîn", 3.0, "Columnas de humo junto a Amon Dîn: hay que salvar a cuantos aldeanos se pueda de los orcos."], "Assault on Osgiliath": ["Asalto a Osgiliath", 5.0, "Con Boromir y Faramir, los héroes luchan por recuperar Osgiliath barrio a barrio."], "The Blood of Gondor": ["La Sangre de Gondor", 5.9, "Tras la victoria, una amenaza oculta acecha en Ithilien y obliga a ir con cuidado."], "The Morgul Vale": ["El Valle de Morgul", 7.8, "Faramir y Alcaron han sido capturados y son llevados a Minas Morgul; rescate final del ciclo."], "The Fords of Isen": ["Los vados del Isen", 6.0, "Un jinete de Rohan asesinado anuncia problemas: incursiones de dunlendinos junto a los vados."], "To Catch an Orc": ["Capturar a un Orco", 6.7, "Un orco prisionero escapa con información valiosa y hay que darle caza antes de que sea tarde."], "Into Fangorn": ["A Fangorn", 4.4, "La persecución del orco lleva hasta el bosque de Fangorn, donde los árboles no son amistosos."], "The Dunland Trap": ["La Trampa de las Tierras Brunas", 7.5, "De camino a Tharbad, la compañía cae en una emboscada de los clanes de las Tierras Brunas."], "The Three Trials": ["Las Tres Pruebas", 7.1, "Prisioneros de los dunlendinos, los héroes deben superar tres pruebas para ganarse su libertad."], "Trouble in Tharbad": ["Problemas en Tharbad", 3.9, "En la ruinosa Tharbad hay que encontrar al enano Nalir antes que los orcos que también lo buscan."], "The Nîn-in-Eilph": ["Nîn-in-Eilph", 7.0, "Huida con Nalir a través de un pantano inmenso que nadie cruza desde hace eras."], "Celebrimbor's Secret": ["El Secreto de Celebrimbor", 5.6, "En las ruinas de Ost-in-Edhil, carrera contra los orcos de Bellach por la forja oculta de Celebrimbor."], "The Antlered Crown": ["La Corona Astada", 6.8, "Guerra abierta en las Tierras Brunas y enfrentamiento final contra quien maneja los hilos del ciclo."], "Intruders in Chetwood": ["Intrusos en el Bosque de Chet", 5.7, "Una partida de orcos ataca cerca de Bree; empieza la campaña junto a los montaraces del norte."], "The Weather Hills": ["Las Colinas de los Vientos", 6.3, "Persecución de los orcos por las colinas para liberar a los aldeanos cautivos, con un clima hostil."], "Deadmen's Dike": ["Muros de los Muertos", 7.5, "En las ruinas de Fornost los espectros se alzan y los héroes pueden acabar sin cartas en el mazo."], "The Wastes of Eriador": ["Los Páramos de Eriador", 7.1, "Travesía por tierras salvajes acosados por huargos, con el día y la noche cambiando las reglas."], "Escape from Mount Gram": ["Huida del Monte Gram", 3.5, "Presos en la fortaleza de los trasgos y sin casi nada, hay que reunir al grupo y escapar."], "Across the Ettenmoors": ["A Través de las Landas de Etten", 4.2, "El regreso a Rivendel cruza las Landas de Etten, tierra de trolls, tormentas y misiones secundarias."], "The Treachery of Rhudaur": ["La Traición de Rhudaur", 6.1, "En el bosque de Rhudaur hay que descubrir quién traicionó a los montaraces y por qué."], "The Battle of Carn Dûm": ["La Batalla de Carn Dûm", 9.2, "Asalto a la capital de Angmar, una de las batallas más duras de todo el juego."], "The Dread Realm": ["El Reino del Terror", 8.0, "En las salas heladas de Carn Dûm, los héroes buscan a Iârion mientras la magia oscura se vuelve contra ellos."], "Voyage Across Belegaer": ["Travesía por el Belegaer", 5.1, "Comienza la travesía en barco: hay que mantener el rumbo mientras los corsarios os persiguen."], "The Fate of Númenor": ["El Destino de Númenor", 4.1, "En una isla perdida, los héroes se abren paso por la selva y entre ruinas habitadas por muertos."], "Raid on the Grey Havens": ["Incursión en los Puertos Grises", 7.5, "De vuelta en Mithlond, los corsarios atacan e incendian los Puertos Grises."], "Flight of the Stormcaller": ["La Huida del Tormentera", 6.0, "Persecución en alta mar del barco corsario Tormentera en medio de la tormenta."], "The Thing in the Depths": ["La Cosa de las Profundidades", 5.7, "Hay que abordar y tomar el Tormentera mientras algo enorme surge del mar."], "Temple of the Deceived": ["El Templo de los Engañados", 4.1, "Exploración de una isla en forma de mapa en busca del templo correcto."], "The Drowned Ruins": ["Las Ruinas Anegadas", 5.0, "Inmersión en ruinas submarinas, donde quedarse sin aire es tan peligroso como el enemigo."], "A Storm on Cobas Haven": ["Tormenta en la Bahía Cobas", 7.4, "Gran batalla naval frente a Dol Amroth contra la flota corsaria."], "The City of Corsairs": ["La Ciudad de los Corsarios", 7.6, "Llegada a Umbar: navegación, combate en sus calles y enfrentamiento final con el capitán Sahír."], "Escape from Umbar": ["Huida de Umbar", 5.4, "Náufragos en Umbar, los héroes huyen por las calles perseguidos por los sureños."], "Desert Crossing": ["Travesía por el Desierto", 5.6, "Huida por el desierto de Harad, donde el calor creciente funciona como un temporizador."], "The Long Arm of Mordor": ["El Largo Brazo de Mordor", 6.2, "Separados y cautivos en una aldea haradrim, los héroes se reencuentran con nuevos aliados."], "The Mûmakil": ["Los Mûmakil", 4.7, "Cacería de olifantes en la selva de Harad, entre pitones, gorilas y otras fieras."], "Race Across Harad": ["Carrera por Harad", 6.9, "Huida a lomos de olifante, perseguidos por orcos y huargos a través de las dunas."], "Beneath the Sands": ["Bajo las Arenas", 5.9, "Los héroes se pierden en túneles bajo el desierto y acaban frente a una gran araña madre."], "The Black Serpent": ["La Serpiente Negra", 7.0, "Asalto al campamento de la Serpiente Negra de Harad para derrotar a este villano recurrente."], "The Dungeons of Cirith Gurat": ["Las Mazmorras de Cirith Gurat", 7.0, "Infiltración en la torre de Cirith Gurat para liberar a los prisioneros sin ser vistos."], "The Crossings of Poros": ["Los Cruces del Poros", 8.0, "Final del ciclo: huida con los rescatados a través del desierto y las montañas, por caminos distintos."], "Journey Up the Anduin": ["Remontando el Anduin", 6.4, "Viaje por el valle del Anduin con enemigos especialmente peligrosos que regresan una y otra vez."], "Lost in Mirkwood": ["Perdidos en el Bosque Negro", 5.2, "El Camino del Bosque se complica: perdidos en el Bosque Negro, hay que encontrar la salida."], "The King's Quest": ["La Misión del Rey", 7.1, "El rey Brand de Valle encarga una misión que lleva a cazar un dragón en las Colinas de Hierro."], "The Withered Heath": ["El Brezal Marchito", 7.2, "Viaje al Brezal Marchito, tierra de dragones, buscando sus señales en las cuevas."], "Roam Across Rhovanion": ["Recorrido por Rhovanion", 6.3, "Con un trasgo prisionero como guía a regañadientes, los héroes recorren Rhovanion tras varios objetivos."], "Fire in the Night": ["Fuego en la Noche", 8.3, "Un dragón ataca la Colina de Hrogar y hay que defender el asentamiento de las llamas."], "The Ghost of Framsburg": ["El Fantasma de Framsburgo", 5.1, "Búsqueda de tesoros en las ruinas de Framsburgo mientras el espectro de Fram ronda por ellas."], "Mount Gundabad": ["El Monte Gundabad", 7.0, "Asalto a Gundabad para reforjar la espada de Fram y enfrentarse al dragón Dagnir."], "The Fate of Wilderland": ["El Destino de las Tierras Ásperas", 6.3, "Batalla final contra la hueste de Gundabad que quiere reclamar el norte."], "The River Running": ["El Río Rápido", 6.9, "Viaje hacia Dorwinion por el río Rápido mientras los orientales tienden emboscadas."], "Danger in Dorwinion": ["Peligro en Dorwinion", 5.9, "Una conspiración en la capital de Dorwinion, con varios villanos posibles que desenmascarar."], "The Temple of Doom": ["El Templo Maldito", 8.4, "En las colinas de Rhûn, contrarreloj para salvar a los prisioneros antes de que sean sacrificados."], "Wrath and Ruin": ["Ira y Perdición", 6.6, "Hay que controlar lugares clave de Dorwinion mientras el thane Ulchor ataca sin descanso."], "The City of Ulfast": ["La Ciudad de Ulfast", 7.2, "Persecución de Ulchor hasta Ulfast, con la guardia de la ciudad dándoos caza."], "Challenge of the Wainriders": ["El Desafío de los Aurigas", 6.9, "Una carrera por un circuito contra los Aurigas para ganarse su ayuda."], "Under the Ash Mountains": ["Bajo las Montañas de Ceniza", 6.9, "Travesía bajo las Ered Lithui hacia Mordor, con un mazo propio que se va desgastando."], "The Land of Sorrow": ["La Tierra del Pesar", 7.8, "En Nurn, hay que liberar a esclavos custodiados por guardianes mientras crece la revuelta."], "The Fortress of Nurn": ["La Fortaleza de Nurn", 8.9, "Asalto final a la fortaleza de Ulchor con los esclavos liberados y muy pocos recursos."], "Ambush at Erelas": ["Emboscada en Erelas", 6.2, "(ALeP) Rohan bajo ataque: los héroes acuden en defensa de la almenara de Erelas."], "The Battle for the Beacon": ["La Batalla por la Almenara", 7.4, "(ALeP) Hay que recuperar la almenara antes de que caiga en manos enemigas."], "The Horse Lord's Ire": ["La Ira del Señor de los Caballos", 7.2, "(ALeP) Cabalgada por el Folde Este al servicio del mariscal Éomund."], "The Aldburg Plot": ["La Conspiración de Aldburg", 5.5, "(ALeP) Una traición dentro de Aldburg que hay que destapar a tiempo."], "Fire on the Eastemnet": ["Fuego en el Estemnet", 5.0, "(ALeP) Persecución de un traidor por las llanuras de Rohan."], "The Gap of Rohan": ["El Paso de Rohan", 7.0, "(ALeP) Combate en el Paso de Rohan para capturar al traidor Gálmód."], "The Glittering Caves": ["Las Cavernas Centelleantes", 8.3, "(ALeP) Una amenaza en las cuevas tras el Abismo de Helm."], "Mustering of the Rohirrim": ["Convocando a los Rohirrim", 7.0, "(ALeP) Rohan reúne a sus jinetes ante una conspiración que crece en la sombra."], "Blood in the Isen": ["Sangre en el Isen", 8.8, "(ALeP) Batalla final junto al Isen contra los clanes dunlendinos unidos."], "Pies for the Party": ["Pasteles para la Fiesta", 5.0, "(ALeP) Misión ligera en la Comarca: repartir pasteles para el festival de Lobelia."], "Sundown on the Shire": ["Ocaso en la Comarca", 7.0, "(ALeP) Tras la fiesta, algo inquietante empieza a pasar en la Comarca."], "Secrets of the Old Forest": ["Secretos del Bosque Viejo", 6.0, "(ALeP) Desde la granja de Maggot, los héroes se adentran en el Bosque Viejo."], "We Must Away, Ere Break of Day": ["Hemos de ir, antes de que el día nazca", 6.4, "Bilbo y los enanos se topan con tres trolls; hay que aguantar hasta el amanecer."], "Over the Misty Mountains Grim": ["Más allá de las hoscas y brumosas montañas", 5.5, "Ascenso por las Montañas Nubladas entre gigantes de piedra y la Ciudad de los Trasgos."], "Dungeons Deep and Caverns Dim": ["A mazmorras profundas y cavernas antiguas", 6.3, "Bilbo, perdido en las cavernas, juega a las adivinanzas con Gollum mientras los enanos escapan."], "Flies and Spiders": ["Moscas y Arañas", 6.1, "Cruce del Bosque Negro, donde las arañas gigantes pueden envenenar a la compañía."], "The Lonely Mountain": ["La Montaña Solitaria", 7.0, "Intentos de saquear el tesoro sin despertar la furia de Smaug."], "The Battle of Lake-town": ["La Batalla de la Ciudad del Lago", 8.9, "Smaug ataca la Ciudad del Lago; hay que resistir y salvar lo que se pueda."], "The Battle of Five Armies": ["La Batalla de los Cinco Ejércitos", 7.2, "Gran batalla final del Hobbit contra el ejército de trasgos de Bolgo."], "A Shadow of the Past": ["Una Sombra del Pasado", 6.2, "Frodo sale de la Comarca con el Anillo mientras los Jinetes Negros le siguen el rastro."], "The Old Forest": ["El Bosque Viejo", 5.7, "Para evitar a los Jinetes, los hobbits atajan por el Bosque Viejo y su traicionero Hombre-Sauce."], "Fog on the Barrow-downs": ["Niebla en las Quebradas de los Túmulos", 7.5, "La niebla separa a los hobbits en las Quebradas, donde acechan los tumularios."], "A Knife in the Dark": ["Un Cuchillo en la Oscuridad", 6.8, "De Bree a la Cima de los Vientos, con los Nazgûl cada vez más cerca."], "Flight to the Ford": ["Huyendo hacia el Vado", 5.6, "Frodo está herido: carrera hasta el Vado del Bruinen con los nueve Jinetes detrás."], "The Ring Goes South": ["El Anillo va hacia el Sur", 6.1, "La Comunidad parte de Rivendel y busca un paso por las montañas."], "Journey in the Dark": ["Viaje a la Oscuridad", 8.0, "Cruce de Moria perseguidos por orcos y por la sombra del Balrog."], "Breaking of the Fellowship": ["La Disolución de la Comunidad", 7.2, "Desde Lórien hasta Amon Hen, donde la Comunidad se rompe."], "The Uruk-hai": ["Los Uruk-hai", 6.3, "Persecución de los uruk-hai que llevan prisioneros hacia Isengard."], "Helm's Deep": ["El Abismo de Helm", 8.3, "Resistir en el Abismo de Helm frente al ejército de Saruman."], "The Road to Isengard": ["El Camino de Isengard", 6.6, "Rumbo a Isengard para enfrentarse a Saruman, con los ents de Fangorn en pie de guerra."], "The Passage of the Marshes": ["A Través de las Ciénagas", 6.4, "Frodo, Sam y Sméagol cruzan las Ciénagas de los Muertos."], "Journey to the Cross-roads": ["Viaje a la Encrucijada", 8.3, "Por Ithilien hacia la Encrucijada, entre sureños y montaraces de Gondor."], "Shelob's Lair": ["El Antro de Ella-Laraña", 7.6, "Gollum lleva a los hobbits al cubil de Ella-Laraña para recuperar su tesoro."], "The Passing of the Grey Company": ["El Paso de la Compañía Gris", 6.5, "Aragorn recorre los Senderos de los Muertos para convocar al ejército del Sagrario."], "The Siege of Gondor": ["El Sitio de Gondor", 6.5, "Carrera hasta Pelargir para frenar a los corsarios y acudir en ayuda de Minas Tirith."], "The Battle of the Pelennor Fields": ["La Batalla de los Campos del Pelennor", 8.0, "La gran batalla ante Minas Tirith contra la hueste de Sauron."], "The Tower of Cirith Ungol": ["La Torre de Cirith Ungol", 7.3, "Sam se infiltra en la torre de Cirith Ungol para rescatar a Frodo."], "The Black Gate Opens": ["La Puerta Negra se abre", 9.1, "Ataque desesperado a la Puerta Negra para distraer a Sauron; aquí no se gana, se resiste."], "Mount Doom": ["El Monte del Destino", 9.1, "El tramo final por Mordor hasta las grietas del Destino."], "The Massing at Osgiliath": ["Concentración en Osgiliath", 7.3, "Una enorme hueste de Mordor se reúne en Osgiliath y hay que escapar para dar el aviso."], "The Stone of Erech": ["La Piedra de Erech", 6.5, "Búsqueda de Derufin, hijo del señor de Lamedon, junto a la Piedra de Erech mientras cae la noche."], "The Ruins of Belegost": ["Las Ruinas de Belegost", 8.6, "Búsqueda de tesoros en las ruinas enanas de Belegost, donde duerme un dragón."], "Murder at the Prancing Pony": ["Asesinato en el Póney Pisador", 7.6, "Un misterio en Bree: averiguar el culpable, el arma y el escondite antes de acusar a nadie."], "The Siege of Annúminas": ["El Sitio de Annúminas", 8.2, "Defensa de Annúminas frente a las fuerzas de Angmar."], "Attack on Dol Guldur": ["Ataque a Dol Guldur", 9.3, "Asalto épico multijugador a la fortaleza del Nigromante y sus lugartenientes."], "The Hunt for the Dreadnaught": ["La Caza del Dreadnaught", 4.6, "Encontrar y hundir el colosal buque de guerra de los corsarios de Umbar."], "The Nine are Abroad": ["Los Nueve han Salido", 9.0, "(ALeP) Los Nazgûl han cruzado el río y recorren las tierras del norte."], "The Siege of Erebor": ["El Asedio de Erebor", 7.0, "(ALeP) Mientras cae Minas Tirith, una hueste del este asedia Erebor y Valle."], "The Scouring of the Shire": ["El Saneamiento de la Comarca", 7.0, "(ALeP) Los hobbits vuelven a casa y deben liberar la Comarca de los rufianes."]};
+const esName=n=>ESD[n]?ESD[n][0]:'';
+function sinfo(n){const d0=SDATA[n],e=ESD[n];if(!d0&&!e)return'';const d=d0?d0.slice():[null,null,null,null,null,null,null,null];if(e)d[7]=e[1];
+  const sk=v=>v==null?'<span class="mut">—</span><b></b>':`<span class="sk" style="--w:${v*10}%" aria-label="${v} de 10"></span><b>${v}</b>`;
+  const pair=(a,b,u)=>a==null?'—':`${a}${u||''} <span class="mut">/ ${b}${u||''}</span>`;
+  const q='https://visionofthepalantir.com/?s='+encodeURIComponent(n);
+  return `<div class="sinfo">${e?`<p class="es"><b>${esc(e[0])}</b></p><p class="res">${esc(e[2])}</p>`:''}${d0?`<div class="sg">`:'<div class="sg" hidden>'}<div><span class="mut">Cartas</span><b>${pair(d[0],d[1])}</b></div><div><span class="mut">Con sombra</span><b>${pair(d[2],d[3],'%')}</b></div><div><span class="mut">Amenaza media</span><b>${pair(d[4],d[5])}</b></div></div>
+  <div class="dr"><span class="mut">Oficial</span>${sk(d[6])}</div><div class="dr"><span class="mut">Comunidad</span>${sk(d[7])}</div>
+  <p class="mut" style="margin:6px 0 0;font-size:13px">Dificultad sobre 10 · cifras Fácil / Normal · Datos: A Field Guide to LOTR LCG (Vision of the Palantír) y dificultad de la comunidad de LOTR LCG Quest Companion · <a href="${esc(q)}" target="_blank" rel="noopener">Ver consejos</a></p></div>`}
+
+const SPH={leadership:'#8a4fb0',tactics:'#c0392b',spirit:'#2a83c9',lore:'#3a9a46',neutral:'#8a8a8a',baggins:'#d4a82a',fellowship:'#e08a2e'};
+const SPH_ES={leadership:'Liderazgo',tactics:'Táctica',spirit:'Espíritu',lore:'Saber',neutral:'Neutral',baggins:'Bolsón',fellowship:'Comunidad'};
+const RES={win:'Victoria',loss:'Derrota',quit:'Abandonada'};
+const S={camps:{},games:{},decks:{},view:'camps',open:null,mode:null};
+const KEY='lcg-cronicas-v1';
+let DB=null,BASE='';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fdate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return `${+d}/${+m}/${y}`};
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
+const has=v=>v!==''&&v!=null;
+const splitH=s=>(s||'').split(',').map(h=>h.trim()).filter(Boolean);
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
+
+function status(t){$('#status').textContent=t}
+function useLocal(msg){
+  if(S.mode)return;S.mode='local';
+  try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');S.camps=o.camps||{};S.games=o.games||{};S.decks=o.decks||{}}catch(e){}
+  status(msg||'Guardado solo en este navegador');render();
+}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify({camps:S.camps,games:S.games,decks:S.decks}))}catch(e){}}
+const pathOf=(k,id)=>k==='decks'?'decks/'+id:BASE+k+'/'+id;
+function put(kind,o,quiet){
+  o.updated=Date.now();S[kind][o.id]=o;
+  if(S.mode==='db')DB.doc(pathOf(kind,o.id)).set(o).catch(()=>status('Error al guardar'));else saveLocal();
+  if(!quiet)render();
+}
+function del(kind,id){
+  delete S[kind][id];
+  if(S.mode==='db')DB.doc(pathOf(kind,id)).delete().catch(()=>status('Error al borrar'));else saveLocal();
+  render();
+}
+
+/* puntuación oficial: Σ(amenaza final + coste de héroes muertos + daño en héroes) + 10×rondas − puntos de victoria */
+function calcScore(g){
+  const ps=g.players||[];
+  const any=ps.some(p=>has(p.threat))||has(g.rounds);
+  if(!any)return has(g.score)?+g.score:null;
+  return ps.reduce((a,p)=>a+num(p.threat)+num(p.dead)+num(p.damage),0)+10*num(g.rounds)-num(g.vp);
+}
+const scoreOf=g=>g.result==='win'?(has(g.score)?+g.score:calcScore(g)):null;
+
+const gamesSorted=()=>Object.values(S.games).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.updated||0)-(a.updated||0));
+const campGames=cid=>gamesSorted().filter(g=>g.campaignId===cid).reverse();
+
+function heroChips(p,deadSet){
+  const d=p.deckId&&S.decks[p.deckId];
+  const list=d&&d.heroes&&d.heroes.length?d.heroes:splitH(p.heroes).map(n=>({name:n}));
+  return list.map(h=>`<span class="chip${deadSet&&deadSet.has((h.name||'').toLowerCase())?' dead':''}" style="--sp:${SPH[h.sphere]||'transparent'}">${esc(h.name)}${h.threat!=null?`<small>${esc(h.threat)}</small>`:''}</span>`).join('');
+}
+function playersBlock(players,fallen){
+  const dead=new Set(splitH(fallen).map(s=>s.toLowerCase()));
+  return (players||[]).filter(p=>p.name||p.heroes||p.deck||p.deckId).map(p=>{
+    const d=p.deckId&&S.decks[p.deckId];const dn=p.deck||(d&&d.name)||'';const link=safeUrl(p.link||(d&&d.url));
+    return `<div class="pdeck"><b>${esc(p.name||'Jugador')}</b>${dn?` · <span class="mut">${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(dn)}</a>`:esc(dn)}</span>`:''}<div class="heroes">${heroChips(p,dead)}</div></div>`}).join('');
+}
+const resTxt=r=>`<span class="${r==='win'?'win':r==='loss'?'loss':'mut'}">${RES[r]||'—'}</span>`;
+const cardTag=c=>`<span class="ccard ${c.type==='burden'?'burden':'boon'}">${c.type==='burden'?'Carga':'Ayuda'}</span>`;
+
+function campCards(c){
+  const out=(c.cards||[]).map(x=>({...x}));
+  campGames(c.id).forEach(g=>(g.earned||[]).forEach(x=>out.push({...x,from:g.scenario})));
+  return out;
+}
+
+function campList(){
+  const cs=Object.values(S.camps).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  let h=`<div class="bar"><h2>Campañas</h2><button class="pri" data-act="new-camp">+ Nueva campaña</button></div>`;
+  if(!cs.length)return h+`<div class="card empty">${ico('Misión','eic')}<h3>Ninguna campaña todavía</h3><p class="mut">Crea una campaña, apunta jugadores y mazos y ve añadiendo cada escenario.</p></div>`;
+  return h+`<div class="grid">`+cs.map(c=>{
+    const gs=campGames(c.id),w=gs.filter(g=>g.result==='win'),sc=w.reduce((a,g)=>a+(scoreOf(g)||0),0);
+    const sp=[...new Set((c.players||[]).flatMap(p=>{const d=p.deckId&&S.decks[p.deckId];return d&&d.heroes?d.heroes.map(h=>SPH[h.sphere]).filter(Boolean):[]}))];
+    const strip=sp.length?`linear-gradient(90deg,${sp.map((c,i)=>`${c} ${i/sp.length*100}% ${(i+1)/sp.length*100}%`).join(',')})`:'linear-gradient(90deg,var(--moss),var(--gold))';
+    return `<button class="card tap camp" data-act="open-camp" data-id="${esc(c.id)}"><i class="strip" style="background:${strip}"></i><h3>${esc(c.name||'Sin nombre')}</h3><div class="mut">${esc(c.cycle||'')}${c.diff?' · '+esc(c.diff):''}</div>${playersBlock(c.players,c.fallen)}<div class="mut">${w.length}/${gs.length} escenarios superados · ${sc} puntos</div></button>`}).join('')+`</div>`;
+}
+
+function gameRow(g,showCamp){
+  const c=S.camps[g.campaignId],sc=scoreOf(g);
+  return `<div class="row"><div><b>${esc(esName(g.scenario)||g.scenario||'Escenario')}</b> ${resTxt(g.result)}<div class="mut">${fdate(g.date)}${g.rounds?' · '+esc(g.rounds)+' rondas':''}${has(g.vp)&&+g.vp?' · '+esc(g.vp)+' PV':''}${g.xp?' · '+esc(g.xp)+' PX':''}${showCamp&&c?' · '+esc(c.name):''}${g.diff?' · '+esc(g.diff):''}</div>
+  ${playersBlock(g.players)}
+  ${(g.earned||[]).length?`<div class="clist" style="margin:6px 0">${g.earned.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}</div>`).join('')}</div>`:''}
+  ${g.notes?`<div class="mut" style="white-space:pre-wrap">${esc(g.notes)}</div>`:''}</div>
+  <div class="pts">${sc!=null?esc(sc)+'<small>puntos</small>':'<small>sin puntuación</small>'}</div>
+  <div class="act"><button data-act="edit-game" data-id="${esc(g.id)}">Editar</button><button data-act="del-game" data-id="${esc(g.id)}">Borrar</button></div></div>`;
+}
+
+function campDetail(id){
+  const c=S.camps[id];if(!c){S.open=null;return campList()}
+  const gs=campGames(id),w=gs.filter(g=>g.result==='win');
+  const sc=w.reduce((a,g)=>a+(scoreOf(g)||0),0),xp=gs.reduce((a,g)=>a+num(g.xp),0),cards=campCards(c);
+  const box=(t,v)=>v?`<div class="card"><h4>${t}</h4><p>${esc(v)}</p></div>`:'';
+  const done=new Set(w.map(g=>g.scenario));
+  const prod=ROUTES.find(s=>s[0]===c.cycle);
+  return `<div class="bar"><button data-act="back">← Campañas</button></div>
+  <div class="bar"><h2>${esc(c.name||'Sin nombre')}</h2><button data-act="edit-camp" data-id="${esc(id)}">Editar</button><button data-act="del-camp" data-id="${esc(id)}">Borrar</button></div>
+  <p class="mut" style="margin-top:-8px">${esc(c.cycle||'')}${c.diff?' · '+esc(c.diff):''}</p>
+  <div class="kpis"><div class="card"><div class="mut">Escenarios superados</div><div class="big">${w.length}<span class="mut" style="font-size:18px"> / ${prod?prod[1].length:gs.length}</span></div></div>
+  <div class="card"><div class="mut">Puntuación total</div><div class="big">${sc}</div><div class="mut">más baja es mejor</div></div>
+  <div class="card"><div class="mut">Penalización de amenaza</div><div class="big">+${num(c.threatPenalty)}</div></div>
+  ${xp?`<div class="card"><div class="mut">Experiencia</div><div class="big">${xp}</div></div>`:''}</div>
+  ${prod?(()=>{const nx=prod[1].find(x=>!done.has(x));return `<div class="card" style="margin-bottom:12px"><h4 class="mut" style="margin:0 0 6px">Ruta de la campaña</h4><div class="heroes">${prod[1].map(s=>`<span class="chip" style="--sp:${done.has(s)?'var(--moss)':s===nx?'var(--gold)':'var(--line)'}">${done.has(s)?'✓ ':''}${esc(esName(s)||s)}</span>`).join('')}</div>${nx&&(SDATA[nx]||ESD[nx])?`<h4 style="margin:12px 0 0">Siguiente: ${esc(nx)}</h4>${sinfo(nx)}`:''}</div>`})():''}
+  <div class="card">${playersBlock(c.players,c.fallen)||'<span class="mut">Sin jugadores anotados</span>'}</div>
+  <div class="sec">${[['boon','Ayudas'],['burden','Cargas']].map(([t,tt])=>{const l=cards.filter(x=>(x.type==='burden')===(t==='burden'));return `<div class="card"><h4>${tt}${t==='boon'?' (por jugador)':' (mazo de encuentros)'}</h4>${l.length?`<div class="clist">${l.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}${x.from?`<span class="mut">· ${esc(x.from)}</span>`:''}</div>`).join('')}</div>`:'<p class="mut">Ninguna todavía</p>'}</div>`}).join('')}
+  ${box('Héroes caídos',c.fallen)}${box('Notas de campaña',[c.boons,c.burdens,c.notes].filter(Boolean).join('\n'))}</div>
+  <div class="bar" style="margin-top:20px"><h2>Escenarios</h2><button class="pri" data-act="new-game" data-camp="${esc(id)}">+ Añadir escenario</button></div>
+  <div class="card">${gs.length?gs.map(g=>gameRow(g,false)).join(''):'<p class="mut">Aún no has jugado ningún escenario de esta campaña.</p>'}</div>`;
+}
+
+function gameList(){
+  const gs=gamesSorted();
+  let h=`<div class="bar"><h2>Partidas</h2><button class="pri" data-act="new-game">+ Nueva partida</button></div>`;
+  if(!gs.length)return h+`<div class="card empty">${ico('Combate','eic')}<h3>Ninguna partida todavía</h3><p class="mut">Anota escenarios sueltos o de campaña con su puntuación.</p></div>`;
+  return h+`<div class="card">${gs.map(g=>gameRow(g,true)).join('')}</div>`;
+}
+
+const TYPES=[['hero','Héroes',/^(hero(es)?|h[ée]roes?)\b/i],['ally','Aliados',/^(all(y|ies)|aliados?)\b/i],['attachment','Vinculadas',/^(attachments?|vinculadas?)\b/i],['event','Eventos',/^(events?|eventos?)\b/i],['quest','Misiones secundarias',/^((player )?side ?quests?|misi)/i],['contract','Contrato',/^(contracts?|contrato)/i],['treasure','Tesoros',/^(treasures?|tesoros?)/i],['side','Banquillo',/^(sideboard|side deck|banquillo)/i]];
+function parseList(t){
+  const out=[];let type='';
+  for(let raw of (t||'').split(/\r?\n/)){
+    let l=raw.replace(/^[#>\s]+/,'').replace(/\*\*/g,'').trim();if(!l)continue;
+    const m=l.match(/^[*\-•]?\s*(\d+)\s*x?\s+(.+)$/i);
+    if(!m){const h=l.replace(/^[*\-•]\s*/,'');const ty=TYPES.find(x=>x[2].test(h));if(ty)type=ty[0];continue}
+    let rest=m[2].trim(),url='';
+    const lk=rest.match(/\[([^\]]+)\]\((https:\/\/ringsdb\.com\/[^)\s]+)\)/);
+    let name=lk?lk[1]:rest.replace(/_?\([^)]*\)_?\s*$/,'').replace(/[_*]/g,'');
+    if(lk)url=lk[2];
+    name=name.trim();if(name)out.push({n:+m[1],name,type:type||'other',url});
+  }
+  return out;
+}
+function listHtml(list){
+  if(!list||!list.length)return'';
+  const total=list.filter(c=>c.type!=='side'&&c.type!=='hero').reduce((a,c)=>a+c.n,0);
+  const groups=[...TYPES.map(t=>[t[0],t[1]]),['other','Otras']].map(([k,lab])=>{const cs=list.filter(c=>c.type===k);if(!cs.length)return'';
+    return `<h4 class="lt">${lab} (${cs.reduce((a,c)=>a+c.n,0)})</h4>${cs.map(c=>`<button class="lc" data-act="card" data-code="${esc(c.code||(c.url||'').split('/card/')[1]||'')}" data-name="${esc(c.name)}"><b>${esc(c.n)}×</b> ${esc(c.name)}</button>`).join('')}`}).join('');
+  return `<details class="dl"><summary>Lista de cartas · ${total} en el mazo</summary>${groups}<p class="mut" style="margin:6px 0 0">Toca una carta para ver su imagen.</p></details>`;
+}
+const STEPS=[
+['Recursos','Añadir recursos','Cada jugador añade 1 recurso a la reserva de cada uno de sus héroes.'],
+['Recursos','Robar carta','Cada jugador roba 1 carta.'],
+['Recursos','Ventana de acción',''],
+['Planificación','Jugar cartas','Empezando por el jugador inicial, cada jugador puede jugar aliados y vinculadas pagando su coste con recursos de la esfera correcta.','Juega aliados y vinculadas pagando su coste con recursos de la esfera correcta.'],
+['Planificación','Ventana de acción',''],
+['Misión','Comprometer personajes','Empezando por el jugador inicial, cada jugador agota los personajes que quiera comprometer a la misión.','Agota los personajes que quieras comprometer a la misión.'],
+['Misión','Ventana de acción',''],
+['Misión','Preparación','Se revela 1 carta de encuentro por jugador y se resuelven sus efectos «Cuando se revela».'],
+['Misión','Ventana de acción',''],
+['Misión','Resolución de la misión','Compara la voluntad comprometida con la amenaza del área de preparación. Si gana la voluntad, la diferencia son fichas de progreso (primero en la localización activa). Si gana la amenaza, cada jugador sube su amenaza en la diferencia.'],
+['Misión','Ventana de acción',''],
+['Viaje','Viajar','Si no hay localización activa, el jugador inicial puede viajar a una localización del área de preparación.'],
+['Viaje','Ventana de acción',''],
+['Encuentro','Enfrentamiento opcional','Empezando por el jugador inicial, cada jugador puede elegir un enemigo del área de preparación y enfrentarse a él.','Puedes elegir un enemigo del área de preparación y enfrentarte a él.'],
+['Encuentro','Ventana de acción',''],
+['Encuentro','Comprobaciones de enfrentamiento','Empezando por el jugador inicial, el enemigo con mayor coste de enfrentamiento igual o menor a tu amenaza se enfrenta contigo. Se repite por turnos hasta que ningún enemigo pueda enfrentarse.','El enemigo con mayor coste de enfrentamiento igual o menor a tu amenaza se enfrenta contigo. Se repite por turnos entre los jugadores hasta que ningún enemigo pueda enfrentarse.'],
+['Encuentro','Ventana de acción',''],
+['Combate','Repartir cartas de sombra','Cada enemigo enfrentado recibe 1 carta de sombra boca abajo, empezando por el de mayor coste de enfrentamiento.'],
+['Combate','Ventana de acción',''],
+['Combate','Ataques enemigos','Jugador a jugador, empezando por el inicial: elige un enemigo, declara un defensor (o no defiendas), revela la sombra y aplica el daño (ataque − defensa). Un ataque sin defensor va entero a un héroe.','Resuelve uno a uno los ataques de tus enemigos: declara un defensor (o no defiendas), revela la sombra y aplica el daño (ataque − defensa). Un ataque sin defensor va entero a un héroe.'],
+['Combate','Ventana de acción',''],
+['Combate','Ataques de los jugadores','Jugador a jugador, empezando por el inicial: agota personajes para atacar a un enemigo enfrentado contigo. Daño = ataque total − defensa del enemigo.','Agota personajes para atacar a enemigos enfrentados contigo. Daño = ataque total − defensa del enemigo.'],
+['Combate','Ventana de acción','Al terminar, se descartan las cartas de sombra.'],
+['Recuperación','Preparar cartas','Se preparan todas las cartas agotadas.'],
+['Recuperación','Subir amenaza','Cada jugador aumenta su amenaza en 1.'],
+['Recuperación','Pasar jugador inicial','La ficha de jugador inicial pasa al jugador de la izquierda.'],
+['Recuperación','Ventana de acción','Fin de la ronda.']];
+const PHASES=['Recursos','Planificación','Misión','Viaje','Encuentro','Combate','Recuperación'];
+const PICO={'Recursos':'<ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>','Planificación':'<path d="M7 4h11a2 2 0 0 1 0 4H7M7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M9 12h6M9 16h4"/>','Misión':'<path d="M2 21l7-10 4 5 3-4 6 9z"/><path d="M13 2v9M13 2l5 2-5 2"/>','Viaje':'<path d="M7 21 10.5 3M17 21 13.5 3M12 6v2M12 11v2M12 16v3"/>','Encuentro':'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>','Combate':'<path d="M4 3l11 11M4 3h3l10 10M20 3 9 14M20 3h-3L7 13M5 19l4-4M19 19l-4-4M3 21l3-1M21 21l-3-1"/>','Recuperación':'<path d="M2 19h20M6 19a6 6 0 0 1 12 0M12 9V5M5.5 12.5 3.5 10.5M18.5 12.5l2-2"/>'};
+const ico=(n,c)=>`<svg class="${c||'ic'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PICO[n]||''}</svg>`;
+const TKEY='lcg-turno-v1';
+let T={step:0,round:1,first:0,n:2,pl:[{name:'',threat:28},{name:'',threat:28},{name:'',threat:28},{name:'',threat:28}],bumped:-1};
+try{const o=JSON.parse(localStorage.getItem(TKEY)||'null');if(o&&o.pl)T={...T,...o}}catch(e){}
+const saveT=()=>{try{localStorage.setItem(TKEY,JSON.stringify(T))}catch(e){}};
+const PCOL=['#d2512a','#2a83c9','#3a9a46','#c9a227'];
+function tMove(d){
+  if(T.phase==null)T.phase=0;
+  if(d>0){
+    if(T.phase===6){for(let i=0;i<T.n;i++)T.pl[i].threat=num(T.pl[i].threat)+1;T.phase=0;T.round++;T.first=(T.first+1)%T.n}else T.phase++;
+  }else{
+    if(T.phase===0){if(T.round>1){T.round--;T.first=(T.first-1+T.n)%T.n;T.phase=6;for(let i=0;i<T.n;i++)T.pl[i].threat=num(T.pl[i].threat)-1}}else T.phase--;
+  }
+  T.chk=[];saveT();render();music();window.scrollTo({top:0})
+}
+const tName=i=>{const p=T.pl[i];const d=p.deckId&&S.decks[p.deckId];return p.name||(d&&d.name)||('Jugador '+(i+1))};
+const MSUG=['Concerning Hobbits','The Council of Elrond','The Ring Goes South','The Breaking of the Fellowship','The Black Rider','The Bridge of Khazad-dûm','Many Meetings'];
+const M={on:false,vol:.6,names:{},urls:{},db:null,ok:true,cur:-1,a:[new Audio(),new Audio()],ai:0,fade:null};
+M.a.forEach(x=>{x.loop=true;x.preload='auto'});
+try{const o=JSON.parse(localStorage.getItem('lcg-musica-v1')||'{}');M.on=!!o.on;if(o.vol!=null)M.vol=o.vol}catch(e){}
+let MMAP={};try{MMAP=JSON.parse(localStorage.getItem('lcg-musica-map')||'{}')}catch(e){}
+const saveMap=()=>{try{localStorage.setItem('lcg-musica-map',JSON.stringify(MMAP))}catch(e){}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+const norm=x=>(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\.[a-z0-9]+$/,'').replace(/[^a-z0-9]+/g,' ').trim();
+async function loadMany(files){
+  const used=new Set(),list=[...files].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|oga|flac|opus|mp4)$/i.test(f.name));
+  const pick=[];
+  for(const f of list){let i=Object.keys(MMAP).map(Number).find(k=>MMAP[k]===f.name&&!used.has(k));
+    if(i==null)i=MSUG.findIndex((t,k)=>!used.has(k)&&norm(f.name).includes(norm(t)));
+    if(i==null||i<0)continue;used.add(i);pick.push([i,f])}
+  for(const f of list){if(pick.some(x=>x[1]===f))continue;const i=[0,1,2,3,4,5,6].find(k=>!used.has(k)&&!M.urls[k]);if(i==null)break;used.add(i);pick.push([i,f])}
+  for(const [i,f] of pick)await setTrack(i,f);
+  return pick.length;
+}
+const saveM=()=>{try{localStorage.setItem('lcg-musica-v1',JSON.stringify({on:M.on,vol:M.vol}))}catch(e){}};
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('lcg-musica',1);r.onupgradeneeded=()=>r.result.createObjectStore('tracks');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+function tx(mode,fn){return new Promise((res,rej)=>{try{const t=M.db.transaction('tracks',mode);const st=t.objectStore('tracks');const r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}catch(e){rej(e)}})}
+(async()=>{try{M.db=await idb();const keys=await tx('readonly',st=>st.getAllKeys());for(const k of keys||[]){const v=await tx('readonly',st=>st.get(k));if(v&&v.blob){M.urls[k]=URL.createObjectURL(v.blob);M.names[k]=v.name}}if(S.view==='turn'&&$('#sheet').hidden)render()}catch(e){M.ok=false}})();
+async function setTrack(i,file){
+  if(M.urls[i])URL.revokeObjectURL(M.urls[i]);
+  if(file){M.urls[i]=URL.createObjectURL(file);M.names[i]=file.name;MMAP[i]=file.name;saveMap();if(M.db)try{await tx('readwrite',st=>st.put({name:file.name,blob:file},i))}catch(e){M.ok=false}}
+  else{delete M.urls[i];delete M.names[i];delete MMAP[i];saveMap();if(M.db)try{await tx('readwrite',st=>st.delete(i))}catch(e){}}
+  if(i===T.phase){M.cur=-1;music()}
+}
+function ac(){
+  if(M.ctx===undefined){try{const C=window.AudioContext||window.webkitAudioContext;M.ctx=C?new C():null;if(M.ctx)M.g=M.a.map(el=>{const src=M.ctx.createMediaElementSource(el);const g=M.ctx.createGain();g.gain.value=0;src.connect(g).connect(M.ctx.destination);return g})}catch(e){M.ctx=null}}
+  if(M.ctx&&M.ctx.state==='suspended')M.ctx.resume().catch(()=>{});
+  return M.ctx;
+}
+function vol(i,to,ms,done){
+  const c=ac();
+  if(c){const g=M.g[i].gain,t=c.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(to,t+ms/1000);if(done)setTimeout(done,ms+30);return}
+  const el=M.a[i],from=el.volume,t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/ms);el.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k<1)requestAnimationFrame(step);else done&&done()};requestAnimationFrame(step);
+}
+function music(){
+  const url=M.on&&S.view==='turn'?M.urls[T.phase]:null;
+  const oi=M.ai,old=M.a[oi];
+  if(!url){if(!old.paused)vol(oi,0,800,()=>old.pause());M.cur=-1;return}
+  if(M.cur===T.phase&&!old.paused){vol(oi,M.vol,200);return}
+  M.cur=T.phase;
+  if(!old.paused)vol(oi,0,1200,()=>old.pause());
+  M.ai=1-M.ai;const ni=M.ai,nw=M.a[ni];nw.src=url;nw.currentTime=0;
+  if(ac())nw.volume=1;
+  vol(ni,0,1);
+  nw.play().then(()=>vol(ni,M.vol,1500)).catch(()=>{});
+}
+function musicForm(){
+  openSheet(`<h2>Música por fase</h2><p class="mut">Elige un archivo de audio de tu teléfono para cada fase. Se guardan solo en este dispositivo.${M.ok?'':' <b>Este navegador no permite guardarlos: se olvidarán al cerrar la app.</b>'}</p>
+  <div class="sinfo" style="margin-bottom:8px"><b>Cargar varias a la vez</b><p class="sub" style="margin:2px 0 8px">Selecciona todas tus pistas juntas. La app recuerda qué archivo va en cada fase; si no, las reparte según la sugerencia o en orden.</p><label class="mfile">Elegir varias pistas<input type="file" multiple data-mall="1"></label><p class="merr" id="mallm" style="margin:6px 0 0"></p></div>
+  ${PHASES.map((x,i)=>`<fieldset><legend>${ico(x)} ${x}</legend><p class="sub" style="margin:0 0 6px">Sugerencia: ${MSUG[i]}</p>
+  ${M.names[i]?`<div class="mrow"><span>♪ ${esc(M.names[i])}</span><button type="button" data-act="m-rm" data-i="${i}">Quitar</button></div>`:MMAP[i]?`<p class="sub" style="margin:0 0 6px">Antes: ${esc(MMAP[i])} (vuelve a elegirlo)</p>`:''}
+  <label class="mfile">${M.names[i]?'Cambiar archivo':'Elegir archivo'}<input type="file" data-mph="${i}"></label><p class="merr loss" style="background:none;color:var(--ember);padding:0;margin:4px 0 0"></p></fieldset>`).join('')}
+  <div class="foot"><button type="button" class="pri" data-act="close">Listo</button></div>`,'music');
+}
+const SETUP=[
+['Barajar los mazos','Cada jugador baraja su mazo. Baraja también el mazo de encuentros con los conjuntos de encuentro del escenario.'],
+['Colocar héroes y fijar la amenaza','Cada jugador pone sus héroes en la mesa y fija su amenaza inicial: la suma del coste de amenaza de sus héroes.'],
+['Preparar las fichas','Deja a mano las fichas de daño, progreso y recursos.'],
+['Elegir jugador inicial','Decidid quién empieza; recibe la ficha de jugador inicial.'],
+['Robar la mano inicial','Cada jugador roba 6 cartas. Una vez por partida puede devolverlas, barajar y robar 6 nuevas (mulligan).'],
+['Colocar las cartas de misión','Ordena las cartas de misión del escenario con la 1A arriba.'],
+['Preparación del escenario','Sigue las instrucciones de «Preparación» de la carta de misión 1A.']];
+const CSETUP=['Modo campaña','Añade las cartas de carga al mazo de encuentros y cada ayuda al mazo de su jugador. La penalización de amenaza de la campaña se suma a la amenaza inicial.'];
+function startThreat(i){const p=T.pl[i];const d=p.deckId&&S.decks[p.deckId];const c=T.camp&&S.camps[T.camp];return (d&&d.threat?num(d.threat):num(p.threat))+(c?num(c.threatPenalty):0)}
+function setupView(){
+  if(!T.schk)T.schk=[];
+  const c=T.camp&&S.camps[T.camp];
+  const cards=c?campCards(c):[];
+  const steps=[...(c?[CSETUP]:[]),...SETUP];
+  return `<div class="bar"><h2>Preparar partida</h2></div>
+  <div class="card" style="margin-bottom:12px">
+    <label for="ts" style="margin-top:0">Escenario</label>${scnSelect(T.scn||'').replace('id="gs" name="scenario"','id="ts" name="tscn"')}
+    <div id="tsinf">${sinfo(T.scn)}</div>
+    <label for="tc">Campaña</label><select id="tc" name="tcamp"><option value="">Partida suelta</option>${Object.values(S.camps).map(x=>`<option value="${esc(x.id)}"${T.camp===x.id?' selected':''}>${esc(x.name||'Sin nombre')}</option>`).join('')}</select>
+    ${c?`<div class="sinfo"><b>Para esta campaña</b>${cards.length?`<div class="clist" style="margin-top:6px">${cards.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}</div>`).join('')}</div>`:'<p class="mut" style="margin:4px 0 0">Sin ayudas ni cargas todavía.</p>'}<p style="margin:6px 0 0">Penalización de amenaza: <b>+${num(c.threatPenalty)}</b></p></div>`:''}
+  </div>
+  <div class="bar"><h2 style="font-size:20px">Jugadores</h2><button data-act="t-setup">Editar</button></div>
+  <div class="card" style="margin-bottom:12px">${T.pl.slice(0,T.n).map((p,i)=>{const d=p.deckId&&S.decks[p.deckId];return `<div class="pdeck" style="border-left-color:${PCOL[i]}"><b>${i===T.first?'★ ':''}${esc(tName(i))}</b>${d&&d.name!==tName(i)?` · <span class="mut">${esc(d.name)}</span>`:''}<div class="heroes">${heroChips({deckId:p.deckId})}</div><span class="mut">Amenaza inicial: <b>${startThreat(i)}</b></span></div>`}).join('')}</div>
+  <div class="step2"><div class="k">Antes de la primera ronda</div><h3>Preparación</h3><div class="slist">${steps.map((x,i)=>{const ck=T.schk.includes(i);return `<details class="srow${ck?' ck':''}"><summary><button class="tick" data-act="s-chk" data-i="${i}" aria-pressed="${ck}" aria-label="Marcar paso">${ck?'✓':''}</button><span>${x[0]}</span></summary><p>${x[1]}</p></details>`}).join('')}</div></div>
+  <button class="pri big2" data-act="t-start">▶ Iniciar partida${M.on&&Object.keys(M.names).length?' · con música':''}</button>
+  <div class="mbar" style="margin-top:10px"><button data-act="m-toggle" aria-pressed="${M.on}" class="${M.on?'pri':''}">♪ Música ${M.on?'activada':'desactivada'}</button><button data-act="m-setup">Configurar música</button></div>`;
+}
+function turnView(){
+  if(!T.started)return setupView();
+  if(T.phase==null)T.phase=0;if(!T.chk)T.chk=[];
+  const ph=PHASES[T.phase],pi=T.phase;
+  const dk=i=>{const p=T.pl[i];const d=p.deckId&&S.decks[p.deckId];return d?d.name:''};
+  const order=[...Array(T.n)].map((_,k)=>(T.first+k)%T.n);
+  const steps=STEPS.map((x,i)=>[x,i]).filter(([x])=>x[0]===ph);
+  const rows=steps.map(([x,i])=>{const win=x[1]==='Ventana de acción',ck=T.chk.includes(i);
+    const who=x[3]&&T.n>1?`<div class="ord">${order.map((o,k)=>`<span style="--c:${PCOL[o]}">${esc(tName(o))}${dk(o)&&dk(o)!==tName(o)?` · ${esc(dk(o))}`:''}</span>${k<order.length-1?'<em>→</em>':''}`).join('')}</div>`:'';
+    const extra=x[1]==='Subir amenaza'?'<p class="tip">Se suma +1 a todos al pasar a la siguiente ronda.</p>':'';
+    return win?`<div class="srow win${ck?' ck':''}"><button class="tick" data-act="t-chk" data-i="${i}" aria-pressed="${ck}" aria-label="Marcar ventana de acción">${ck?'✓':''}</button><span>Ventana de acción${x[2]?` <span class="mut">· ${esc(x[2])}</span>`:''}</span></div>`
+    :`<details class="srow${ck?' ck':''}"${x[3]&&T.n>1?' open':''}><summary><button class="tick" data-act="t-chk" data-i="${i}" aria-pressed="${ck}" aria-label="Marcar paso">${ck?'✓':''}</button><span>${esc(x[1])}</span></summary><p>${esc(x[3]&&T.n>1?x[3]:x[2])}</p>${who}${extra}</details>`}).join('');
+  return `<div class="bar"><h2>Turno</h2><div class="rnd"><span class="mut">Ronda</span><button data-act="t-round" data-d="-1" aria-label="Ronda anterior">−</button><b>${T.round}</b><button data-act="t-round" data-d="1" aria-label="Ronda siguiente">+</button></div></div>
+  <div class="ph">${PHASES.map((x,i)=>`<button class="${i===pi?'on':i<pi?'done':''}" data-act="t-go" data-i="${i}">${ico(x)}${x}</button>`).join('')}</div>
+  <div class="mbar"><button data-act="m-toggle" aria-pressed="${M.on}" class="${M.on?'pri':''}">♪ Música ${M.on?'activada':'desactivada'}</button>
+  ${M.on?`<input type="range" id="mvol" min="0" max="1" step="0.05" value="${M.vol}" aria-label="Volumen">`:''}<button data-act="m-setup">Configurar</button></div>
+  ${M.on?`<p class="mut" style="margin:-4px 0 10px;font-size:14px">${M.names[pi]?'♪ '+esc(M.names[pi]):MMAP[pi]?'El teléfono olvidó los archivos: Configurar → Elegir varias pistas.':'Sin música asignada para '+ph.toLowerCase()+'.'}</p>`:''}
+  <div class="step2">${ico(ph,'bgi')}
+    <div class="k">${T.scn?esc(esName(T.scn)||T.scn)+' · ':''}Fase ${pi+1} de 7 · Jugador inicial: <b>${esc(tName(T.first))}</b></div>
+    <h3>${ph}</h3>
+    <div class="slist">${rows}</div>
+  </div>
+  <div class="nav2"><button data-act="t-prev">← Atrás</button><button class="pri" data-act="t-next">${pi===6?'Nueva ronda →':PHASES[pi+1]+' →'}</button></div>
+  <div class="bar"><h2 style="font-size:20px">Amenaza</h2><button data-act="t-setup">Jugadores</button></div>
+  <div class="thr">${T.pl.slice(0,T.n).map((p,i)=>`<div class="card tp" style="border-top:6px solid ${PCOL[i]}"><div class="nm">${i===T.first?'★ ':''}${esc(tName(i))}</div>${dk(i)&&dk(i)!==tName(i)?`<div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(dk(i))}</div>`:''}${dial(num(p.threat))}${num(p.threat)>=50?'<div class="loss">Eliminado</div>':''}<div class="b"><button data-act="t-thr" data-i="${i}" data-d="-1" aria-label="Bajar amenaza">−</button><button data-act="t-thr" data-i="${i}" data-d="1" aria-label="Subir amenaza">+</button></div></div>`).join('')}</div>
+  <div class="bar" style="margin-top:18px"><button data-act="t-save">Registrar partida con estos datos</button><button data-act="t-reset">Nueva partida</button></div>`;
+}
+function dial(v){const r=40,c=2*Math.PI*r,f=Math.min(v,50)/50,col=v>=45?'#d2512a':v>=35?'#d9a52b':'var(--moss)';
+  return `<svg class="dial" viewBox="0 0 100 100" role="img" aria-label="Amenaza ${v}"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--soft)" stroke-width="9"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="59" text-anchor="middle" font-family="Cinzel,serif" font-size="30" fill="${v>=45?'#d2512a':'currentColor'}">${v}</text></svg>`}
+function turnForm(){
+  openSheet(`<h2>Jugadores</h2>${npSel(T.n)}
+  ${[0,1,2,3].map(i=>{const p=T.pl[i];return `<fieldset class="pb" data-i="${i}"><legend>Jugador ${i+1}</legend><div class="two"><div><label for="t${i}n">Nombre</label><input id="t${i}n" name="t${i}n" list="dl-name" value="${esc(p.name)}"></div>
+  <div><label for="t${i}s">Mazo</label><select id="t${i}s" name="t${i}s" data-tdeck="${i}">${deckOpts(p.deckId)}</select></div>
+  <div><label for="t${i}t">Amenaza</label><input id="t${i}t" name="t${i}t" type="number" inputmode="numeric" value="${esc(p.threat)}"></div></div></fieldset>`}).join('')}
+  <label for="tf">Jugador inicial</label><select id="tf" name="tf">${[0,1,2,3].map(i=>`<option value="${i}"${T.first===i?' selected':''}>Jugador ${i+1}</option>`).join('')}</select>
+  <p class="sub">Al elegir un mazo, la amenaza se pone en su amenaza inicial.</p>${foot}`,'turn');
+}
+const RDB='https://ringsdb.com';let CARDDB=null;
+async function cardsDB(){if(CARDDB)return CARDDB;const r=await fetch(RDB+'/api/public/cards/');if(!r.ok)throw new Error('cards');const a=await r.json();CARDDB=new Map(a.map(c=>[c.code,c]));return CARDDB}
+const TMAP={hero:'hero',ally:'ally',attachment:'attachment',event:'event','player-side-quest':'quest',contract:'contract',treasure:'treasure'};
+async function importRDB(url){
+  const m=(url||'').match(/ringsdb\.com\/(decklist|deck)\/view\/(\d+)/);if(!m)throw new Error('Enlace de RingsDB no válido.');
+  const r=await fetch(`${RDB}/api/public/${m[1]}/${m[2]}`);if(!r.ok)throw new Error(m[1]==='deck'?'RingsDB no deja leer este mazo: es privado. Actívalo como compartido en tu cuenta de RingsDB o usa el enlace del decklist publicado.':'No se pudo leer el decklist.');
+  const d=await r.json(),db=await cardsDB();
+  const card=c=>db.get(c)||{code:c,name:'Carta '+c,type_code:'other'};
+  const heroes=Object.keys(d.heroes||{}).map(c=>{const x=card(c);return{name:x.name,sphere:x.sphere_code,threat:x.threat,code:c}});
+  const list=[...heroes.map(h=>({n:1,name:h.name,type:'hero',code:h.code}))];
+  for(const [c,n] of Object.entries(d.slots||{})){if(d.heroes&&d.heroes[c])continue;const x=card(c);list.push({n,name:x.name,type:TMAP[x.type_code]||'other',code:c})}
+  for(const [c,n] of Object.entries(d.sideslots||{})){const x=card(c);list.push({n,name:x.name,type:'side',code:c})}
+  const cards=list.filter(x=>x.type!=='hero'&&x.type!=='side').reduce((a,x)=>a+x.n,0);
+  return{name:d.name,heroes,list,threat:d.starting_threat||heroes.reduce((a,h)=>a+(+h.threat||0),0),cards,pending:false,heroesText:heroes.map(h=>h.name).join(', '),url,rkind:m[1],rid:m[2]};
+}
+function cardImg(c){return c&&c.imagesrc?RDB+c.imagesrc:(c&&c.code?`${RDB}/bundles/cards/${c.code}.png`:'')}
+async function showCard(code,name){
+  openSheet(`<h2>${esc(name)}</h2><div class="cimg"><p class="mut">Cargando imagen…</p></div><div class="foot"><button type="button" class="pri" data-act="close">Cerrar</button></div>`,'card');
+  let c=null;try{const db=await cardsDB();c=code?db.get(code):[...db.values()].find(x=>x.name===name)}catch(e){}
+  if(!c&&code)c={code,name};
+  const box=$('.cimg');if(!box)return;
+  if(!c){box.innerHTML=`<p class="mut">No he podido cargar la carta. <a href="${RDB}/find?q=${encodeURIComponent(name)}" target="_blank" rel="noopener">Buscarla en RingsDB</a></p>`;return}
+  box.innerHTML=`<img alt="${esc(c.name)}" src="${esc(cardImg(c))}"><p class="mut"><a href="${RDB}/card/${esc(c.code)}" target="_blank" rel="noopener">Ver en RingsDB</a></p>`;
+  box.querySelector('img').onerror=function(){this.replaceWith(Object.assign(document.createElement('p'),{className:'mut',textContent:'Esta carta no tiene imagen en RingsDB.'}))};
+}
+function deckList(){
+  const ds=Object.values(S.decks).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  let h=`<div class="bar"><h2>Mazos</h2><button class="pri" data-act="new-deck">+ Añadir mazo</button></div>
+  <p class="mut" style="margin-top:-6px">Pega el enlace de RingsDB y pulsa «Importar»: se cargan héroes, esferas, amenaza y la lista de cartas, y cada carta muestra su imagen. Si RingsDB no deja leer el mazo, puedes pegar la lista a mano.</p>`;
+  if(!ds.length)return h+`<div class="card empty">${ico('Planificación','eic')}<h3>Ningún mazo todavía</h3><p class="mut">Añade tus mazos para elegirlos al registrar partidas.</p></div>`;
+  return h+`<div class="grid">`+ds.map(d=>{
+    const used=Object.values(S.games).filter(g=>(g.players||[]).some(p=>p.deckId===d.id));
+    const w=used.filter(g=>g.result==='win').length;const url=safeUrl(d.url);
+    const sph=[...new Set((d.heroes||[]).map(h=>h.sphere).filter(Boolean))];
+    return `<div class="card${d.pending?' pend':''}"><h3>${esc(d.name||'Mazo sin nombre')}</h3>
+    ${sph.length?`<div class="mut">${sph.map(s=>SPH_ES[s]||s).join(' · ')}</div>`:''}
+    <div class="heroes">${heroChips({deckId:d.id,heroes:d.heroesText})}</div>
+    <div class="mut">${d.pending?'Pendiente de importar · ':''}${d.threat?'Amenaza inicial '+esc(d.threat)+' · ':''}${d.cards?esc(d.cards)+' cartas · ':''}${used.length} partidas, ${w} victorias</div>
+    ${listHtml(d.list)}
+    ${url?`<p style="margin:6px 0 0"><a href="${esc(url)}" target="_blank" rel="noopener">Ver en RingsDB</a></p>`:''}
+    <div class="act" style="margin-top:8px">${url?`<button data-act="d-refresh" data-id="${esc(d.id)}">Actualizar</button>`:''}<button data-act="edit-deck" data-id="${esc(d.id)}">Editar</button><button data-act="del-deck" data-id="${esc(d.id)}">Borrar</button></div></div>`}).join('')+`</div>`;
+}
+
+function bars(rows,max){return rows.map(([k,n,v])=>`<div class="hb"><span>${esc(k)}</span><b><i style="width:${Math.max(4,n/max*100)}%"></i></b><span class="mut">${v}/${n}</span></div>`).join('')}
+function stats(){
+  const gs=Object.values(S.games);
+  let h=`<div class="bar"><h2>Estadísticas</h2><button data-act="export">Copia de seguridad</button></div>`;
+  if(!gs.length)return h+`<div class="card empty"><h3>Sin datos aún</h3><p class="mut">Las estadísticas aparecen al registrar partidas.</p></div>`;
+  const w=gs.filter(g=>g.result==='win');const scs=w.map(scoreOf).filter(v=>v!=null);
+  const best=scs.length?Math.min(...scs):'—',avg=scs.length?Math.round(scs.reduce((a,b)=>a+b,0)/scs.length):'—';
+  const byS={},byH={},byD={};
+  gs.forEach(g=>{const win=g.result==='win';const k=g.scenario||'Sin nombre';(byS[k]??=[0,0])[0]++;if(win)byS[k][1]++;
+    (g.players||[]).forEach(p=>{const d=p.deckId&&S.decks[p.deckId];const hs=d&&d.heroes&&d.heroes.length?d.heroes.map(x=>x.name):splitH(p.heroes);
+      hs.forEach(x=>{(byH[x]??=[0,0])[0]++;if(win)byH[x][1]++});const dn=p.deck||(d&&d.name);if(dn){(byD[dn]??=[0,0])[0]++;if(win)byD[dn][1]++}})});
+  const top=o=>Object.entries(o).map(([k,[n,v]])=>[k,n,v]).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const s=top(byS),hr=top(byH),dk=top(byD);
+  const blk=(t,r,e)=>`<div class="card"><h3 style="font-size:18px;margin-bottom:8px">${t}</h3>${r.length?bars(r,r[0][1])+'<p class="mut">victorias / partidas</p>':`<p class="mut">${e}</p>`}</div>`;
+  return h+`<div class="kpis"><div class="card"><div class="mut">Partidas</div><div class="big">${gs.length}</div></div>
+  <div class="card"><div class="mut">Victorias</div><div class="big">${Math.round(w.length/gs.length*100)}%</div><div class="mut">${w.length} de ${gs.length}</div></div>
+  <div class="card"><div class="mut">Mejor puntuación</div><div class="big">${best}</div><div class="mut">media ${avg}</div></div>
+  <div class="card"><div class="mut">Campañas</div><div class="big">${Object.keys(S.camps).length}</div></div></div>
+  <div class="sec">${blk('Escenarios más jugados',s,'')}${blk('Mazos más usados',dk,'Elige mazos al registrar partidas.')}${blk('Héroes más usados',hr,'Anota los héroes en las partidas.')}</div>`;
+}
+
+function fillLists(){
+  const he=new Set(),nm=new Set(),cd=new Set();
+  const addP=p=>{p.name&&nm.add(p.name);splitH(p.heroes).forEach(x=>he.add(x))};
+  Object.values(S.games).forEach(g=>{(g.players||[]).forEach(addP);(g.earned||[]).forEach(x=>x.name&&cd.add(x.name))});
+  Object.values(S.camps).forEach(c=>{(c.players||[]).forEach(addP);(c.cards||[]).forEach(x=>x.name&&cd.add(x.name))});
+  Object.values(S.decks).forEach(d=>(d.heroes||[]).forEach(h=>he.add(h.name)));
+  const opt=s=>[...s].sort().map(v=>`<option value="${esc(v)}">`).join('');
+  $('#dl-hero').innerHTML=opt(he);$('#dl-name').innerHTML=opt(nm);$('#dl-card').innerHTML=opt(cd);
+}
+
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.view));
+  const v=S.view;
+  $('#main').innerHTML=v==='camps'?(S.open?campDetail(S.open):campList()):v==='games'?gameList():v==='decks'?deckList():v==='turn'?turnView():stats();
+  fillLists();
+}
+
+/* ---------- formularios ---------- */
+const deckOpts=sel=>`<option value="">— Elegir de mis mazos —</option>`+Object.values(S.decks).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(d=>`<option value="${esc(d.id)}"${sel===d.id?' selected':''}>${esc(d.name||'Mazo')}</option>`).join('');
+function playerFs(i,p,withScore){
+  p=p||{};
+  return `<fieldset class="pb" data-i="${i}"><legend>Jugador ${i+1}</legend>
+  <div class="two"><div><label for="p${i}n">Nombre</label><input id="p${i}n" name="p${i}n" list="dl-name" value="${esc(p.name)}"></div>
+  <div><label for="p${i}s">Mazo guardado</label><select id="p${i}s" name="p${i}s" data-deck="${i}">${deckOpts(p.deckId)}</select></div></div>
+  <div class="two"><div><label for="p${i}d">Nombre del mazo</label><input id="p${i}d" name="p${i}d" value="${esc(p.deck)}"></div>
+  <div><label for="p${i}l">Enlace RingsDB</label><input id="p${i}l" name="p${i}l" type="url" inputmode="url" placeholder="https://ringsdb.com/…" value="${esc(p.link)}"></div></div>
+  <label for="p${i}h">Héroes (separados por comas)</label><input id="p${i}h" name="p${i}h" list="dl-hero" value="${esc(p.heroes)}">
+  ${withScore?`<div class="three"><div><label for="p${i}t">Amenaza</label><input id="p${i}t" name="p${i}t" type="number" inputmode="numeric" value="${esc(p.threat)}"></div>
+  <div><label for="p${i}x">Muertos</label><input id="p${i}x" name="p${i}x" type="number" inputmode="numeric" value="${esc(p.dead)}"></div>
+  <div><label for="p${i}g">Daño</label><input id="p${i}g" name="p${i}g" type="number" inputmode="numeric" value="${esc(p.damage)}"></div></div><p class="sub" style="margin:4px 0 0">Amenaza final · coste de amenaza de los héroes muertos · daño en los héroes vivos</p>`:''}
+  </fieldset>`;
+}
+function readPlayers(f,withScore){
+  const n=+f.np.value||1,out=[];
+  for(let i=0;i<n;i++){const g=k=>(f['p'+i+k]?.value||'').trim();
+    const p={name:g('n'),deckId:g('s'),deck:g('d'),link:g('l'),heroes:g('h')};
+    if(withScore){p.threat=g('t');p.dead=g('x');p.damage=g('g')}
+    out.push(p)}
+  return out;
+}
+const npSel=n=>`<label for="np">Número de jugadores</label><select id="np" name="np">${[1,2,3,4].map(k=>`<option${k===n?' selected':''}>${k}</option>`).join('')}</select>`;
+function showPlayers(){const f=$('#f');if(!f.np)return;const n=+f.np.value;f.querySelectorAll('.pb').forEach(x=>x.hidden=+x.dataset.i>=n)}
+let CUR_PL=[];
+const plName=(p,i)=>p.name||('Jugador '+(i+1));
+function whoOpts(sel){const ns=CUR_PL.map((p,i)=>[plName(p,i),p.deck]);const known=ns.some(n=>n[0]===sel);
+  return `<option value="">— ¿Para qué jugador? —</option>${ns.map(([n,d])=>`<option value="${esc(n)}"${n===sel?' selected':''}>${esc(n)}${d?' · '+esc(d):''}</option>`).join('')}${sel&&!known?`<option selected>${esc(sel)}</option>`:''}`}
+function refreshWho(){const f=$('#f');if(!f.np)return;CUR_PL=readPlayers(f,false);f.querySelectorAll('select.who').forEach(w=>{const v=w.value;w.innerHTML=whoOpts(v)})}
+function cardRow(c,grp,cycle,only){
+  const pri=CMAP[cycle]||[],sets=[...pri,...CSETS.filter(x=>!pri.includes(x))];
+  let found=false;
+  const og=(t,set)=>`<optgroup label="${t==='boon'?'Ayudas':'Cargas'} · ${esc(set)}${pri.includes(set)?' ★':''}">${(CARDS[t][set]||[]).map(n=>{const sel=c&&c.name===n&&c.type===t;if(sel)found=true;return `<option value="${t}|${esc(n)}"${sel?' selected':''}>${esc(n)}</option>`}).join('')}</optgroup>`;
+  const body=sets.map(set=>(only!=='burden'?og('boon',set):'')+(only!=='boon'?og('burden',set):'')).join('');
+  const extra=c&&c.name&&!found?`<optgroup label="Otras"><option value="${esc(c.type||'boon')}|${esc(c.name)}" selected>${esc(c.name)}</option></optgroup>`:'';
+  return `<div class="crow${only==='boon'?' b':''}" data-grp="${grp}"><select aria-label="Carta de ayuda o carga"><option value="">— Elige ${only==='burden'?'carga':only==='boon'?'ayuda':'carta'} —</option>${extra}${body}</select><button type="button" data-act="rm-row" aria-label="Quitar">✕</button>${only==='boon'?`<select class="who" aria-label="Para qué jugador">${whoOpts(c&&c.player)}</select>`:''}</div>`;
+}
+const readCards=grp=>[...document.querySelectorAll(`.crow[data-grp^="${grp}"]`)].map(r=>{const v=r.querySelector('select').value;const i=v.indexOf('|');if(i<0)return null;const o={type:v.slice(0,i),name:v.slice(i+1)};const w=r.querySelector('select.who');if(o.type==='boon'&&w&&w.value)o.player=w.value;return o}).filter(Boolean);
+const curCycle=()=>{const f=$('#f');if(f.cycle)return f.cycle.value;const c=f.campaignId&&S.camps[f.campaignId.value];return c?c.cycle:''};
+const scnSelect=v=>{const known=SCN.some(s=>s[1].includes(v));return `<select id="gs" name="scenario"><option value="">— Elige escenario —</option>${SCN.map(([p,l])=>`<optgroup label="${esc(p)}">${l.map(s=>`<option value="${esc(s)}"${s===v?' selected':''}>${esName(s)?esc(esName(s))+' — ':''}${esc(s)}</option>`).join('')}</optgroup>`).join('')}${v&&!known?`<option selected>${esc(v)}</option>`:''}</select>`};
+const diffSel=(v,id)=>`<select id="${id}" name="diff">${['Normal','Fácil','Pesadilla','Épica multijugador'].map(d=>`<option${v===d?' selected':''}>${d}</option>`).join('')}</select>`;
+
+function openSheet(html,kind,id){const f=$('#f');f.innerHTML=html;f.dataset.kind=kind;f.dataset.id=id||'';$('#sheet').hidden=false;showPlayers();updScore();f.scrollTop=0}
+function closeSheet(){$('#sheet').hidden=true;$('#f').innerHTML=''}
+const foot=`<div class="foot"><button type="button" data-act="close">Cancelar</button><button class="pri" type="submit">Guardar</button></div>`;
+
+function campForm(c){
+  c=c||{players:[{}]};const n=Math.max(1,(c.players||[]).length);CUR_PL=c.players||[];
+  openSheet(`<h2>${c.id?'Editar campaña':'Nueva campaña'}</h2>
+  <label for="cn">Nombre</label><input id="cn" name="name" value="${esc(c.name)}" placeholder="p. ej. Bosque Negro con Laura">
+  <div class="two"><div><label for="cc">Ciclo o caja</label><select id="cc" name="cycle"><option value="">—</option>${PRODUCTS.map(p=>`<option${c.cycle===p?' selected':''}>${esc(p)}</option>`).join('')}${c.cycle&&!PRODUCTS.includes(c.cycle)?`<option selected>${esc(c.cycle)}</option>`:''}</select></div>
+  <div><label for="cd">Dificultad</label>${diffSel(c.diff,'cd')}</div></div>
+  ${npSel(n)}${[0,1,2,3].map(i=>playerFs(i,(c.players||[])[i],false)).join('')}
+  <p class="sub">Ayudas y cargas iniciales o extra (las que ganes en cada escenario se apuntan en la partida).</p>
+  <label>Ayudas</label><div id="cardsb">${(c.cards||[]).filter(x=>x.type!=='burden').map(x=>cardRow(x,'cb',c.cycle,'boon')).join('')}</div>
+  <button type="button" data-act="add-row" data-grp="cb" data-to="cardsb" data-only="boon">+ Añadir ayuda</button>
+  <label>Cargas</label><div id="cardsu">${(c.cards||[]).filter(x=>x.type==='burden').map(x=>cardRow(x,'cu',c.cycle,'burden')).join('')}</div>
+  <button type="button" data-act="add-row" data-grp="cu" data-to="cardsu" data-only="burden">+ Añadir carga</button>
+  <label for="cf">Héroes caídos (separados por comas)</label><input id="cf" name="fallen" list="dl-hero" value="${esc(c.fallen)}">
+  <label for="ct">Penalización de amenaza</label><input id="ct" name="threatPenalty" type="number" inputmode="numeric" value="${esc(c.threatPenalty)}">
+  <label for="co">Notas de campaña</label><textarea id="co" name="notes">${esc([c.boons,c.burdens,c.notes].filter(Boolean).join('\n'))}</textarea>
+  ${foot}`,'camps',c.id);
+}
+function gameForm(g,campId){
+  const camp=S.camps[g?.campaignId||campId];
+  g=g||{date:today(),result:'win',campaignId:campId||'',diff:camp?.diff||'Normal',players:camp?.players||[{}]};
+  const n=Math.max(1,(g.players||[]).length);CUR_PL=g.players||[];
+  openSheet(`<h2>${g.id?'Editar partida':'Nueva partida'}</h2>
+  <label for="gs">Escenario</label>${scnSelect(g.scenario)}<div id="sinf">${sinfo(g.scenario)}</div>
+  <div class="two"><div><label for="gd">Fecha</label><input id="gd" class="dt" name="date" type="date" value="${esc(g.date)}"></div>
+  <div><label for="gr">Resultado</label><select id="gr" name="result">${Object.entries(RES).map(([k,v])=>`<option value="${k}"${g.result===k?' selected':''}>${v}</option>`).join('')}</select></div>
+  <div><label for="gc">Campaña</label><select id="gc" name="campaignId"><option value="">Partida suelta</option>${Object.values(S.camps).map(c=>`<option value="${esc(c.id)}"${g.campaignId===c.id?' selected':''}>${esc(c.name||'Sin nombre')}</option>`).join('')}</select></div>
+  <div><label for="gf">Dificultad</label>${diffSel(g.diff,'gf')}</div></div>
+  ${npSel(n)}<div id="pls">${[0,1,2,3].map(i=>playerFs(i,(g.players||[])[i],true)).join('')}</div>
+  <div class="two"><div><label for="gn">Rondas</label><input id="gn" name="rounds" type="number" inputmode="numeric" value="${esc(g.rounds)}"></div>
+  <div><label for="gv">Puntos de victoria</label><input id="gv" name="vp" type="number" inputmode="numeric" value="${esc(g.vp)}"></div>
+  <div><label for="gx">Experiencia (PX)</label><input id="gx" name="xp" type="number" inputmode="numeric" value="${esc(g.xp)}"></div></div>
+  <div class="scorebox"><div><b>Puntuación del escenario</b><div style="font-size:14px;color:#b9cbb5">Amenaza + héroes muertos + daño + 10 × rondas − PV</div></div><div class="big" id="sc">—</div></div>
+  <label>Ayudas ganadas</label><p class="sub" style="margin:0 0 6px">Cada ayuda va al mazo de un jugador.</p><div id="earnedb">${(g.earned||[]).filter(x=>x.type!=='burden').map(x=>cardRow(x,'eb',(S.camps[g.campaignId]||camp)?.cycle,'boon')).join('')}</div>
+  <button type="button" data-act="add-row" data-grp="eb" data-to="earnedb" data-only="boon">+ Añadir ayuda</button>
+  <label>Cargas ganadas</label><p class="sub" style="margin:0 0 6px">Las cargas van al mazo de encuentros, común para todos.</p><div id="earnedu">${(g.earned||[]).filter(x=>x.type==='burden').map(x=>cardRow(x,'eu',(S.camps[g.campaignId]||camp)?.cycle,'burden')).join('')}</div>
+  <button type="button" data-act="add-row" data-grp="eu" data-to="earnedu" data-only="burden">+ Añadir carga</button>
+  <label for="go">Notas</label><textarea id="go" name="notes" placeholder="Momentos clave, sombras letales, héroes caídos…">${esc(g.notes)}</textarea>
+  ${foot}`,'games',g.id);
+}
+function updScore(){
+  const f=$('#f'),el=$('#sc');if(!el)return;
+  const g={result:f.result.value,rounds:f.rounds.value,vp:f.vp.value,players:readPlayers(f,true)};
+  const s=calcScore(g);el.textContent=g.result!=='win'?'—':s==null?'—':s;
+}
+function deckForm(d){
+  d=d||{};
+  openSheet(`<h2>${d.id?'Editar mazo':'Añadir mazo'}</h2>
+  <label for="du">Enlace RingsDB</label><input id="du" name="url" type="url" inputmode="url" placeholder="https://ringsdb.com/decklist/view/…" value="${esc(d.url)}">
+  <div class="bar" style="margin:8px 0 0"><button type="button" class="pri" data-act="d-import">Importar desde RingsDB</button><span class="mut" id="dimp"></span></div>
+  <label for="dn">Nombre del mazo</label><input id="dn" name="name" value="${esc(d.name)}">
+  <label for="dh">Héroes (si no lo importas desde RingsDB)</label><input id="dh" name="heroesText" list="dl-hero" value="${esc(d.heroesText||(d.heroes||[]).map(h=>h.name).join(', '))}">
+  <label for="dt">Lista de cartas</label><textarea id="dt" name="listText" style="min-height:140px" placeholder="Pega aquí la exportación del mazo de RingsDB (texto o Markdown), por ejemplo:&#10;Hero (3)&#10;1x Aragorn (Core Set)&#10;Ally (20)&#10;3x Gandalf (Core Set)">${esc(d.listText)}</textarea>
+  <p class="sub">Si no puedes importar, pega la lista exportada de RingsDB; los héroes se toman de la lista si los dejas vacíos.</p>
+  ${foot}`,'decks',d.id);
+}
+
+const F=$('#f');
+F.addEventListener('input',e=>{
+  if(e.target.name==='np')showPlayers();
+  if(/^p\d[nd]$/.test(e.target.name)||e.target.name==='np')refreshWho();
+  updScore();
+});
+F.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.mall&&t.files&&t.files.length){loadMany(t.files).then(n=>{musicForm();const m=$('#mallm');if(m)m.textContent=n+' pistas asignadas.'});return}
+  if(t.dataset.mph!=null&&t.files&&t.files[0]){const f=t.files[0];
+    if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|wav|ogg|oga|flac|opus|mp4)$/i.test(f.name)){const m=t.closest('fieldset').querySelector('.merr');if(m)m.textContent='Ese archivo no parece de audio.';return}
+    setTrack(+t.dataset.mph,f).then(musicForm);return}
+  if(t.name==='scenario'&&$('#sinf'))$('#sinf').innerHTML=sinfo(t.value);
+  if(t.name==='np')showPlayers();
+  if(t.dataset.tdeck!=null&&t.value){const d=S.decks[t.value];if(d&&d.threat)F['t'+t.dataset.tdeck+'t'].value=d.threat}
+  if(t.dataset.deck!=null&&t.value){const i=t.dataset.deck,d=S.decks[t.value];if(d){F['p'+i+'d'].value=d.name||'';F['p'+i+'l'].value=d.url||'';F['p'+i+'h'].value=(d.heroes||[]).map(h=>h.name).join(', ')||d.heroesText||''}}
+  if(t.name==='campaignId'&&t.value&&F.dataset.kind==='games'&&!F.dataset.id){const c=S.camps[t.value];if(c){$('#pls').innerHTML=[0,1,2,3].map(i=>playerFs(i,(c.players||[])[i],true)).join('');F.np.value=Math.max(1,(c.players||[]).length);F.diff.value=c.diff||'Normal';showPlayers()}}
+  refreshWho();updScore();
+});
+F.addEventListener('submit',e=>{
+  e.preventDefault();const kind=F.dataset.kind;
+  if(kind==='import'){importData(F.json.value);return}
+  if(kind==='turn'){T.n=+F.np.value||1;for(let i=0;i<4;i++){T.pl[i]={name:F['t'+i+'n'].value.trim(),deckId:F['t'+i+'s'].value,threat:num(F['t'+i+'t'].value)}}T.first=Math.min(+F.tf.value||0,T.n-1);saveT();closeSheet();render();return}
+  const id=F.dataset.id||uid(),old=S[kind][id]||{created:Date.now()},o={...old,id};
+  const val=n=>(F[n]?.value||'').trim();
+  if(kind==='decks'){
+    o.url=val('url');o.name=val('name');o.heroesText=val('heroesText');o.listText=F.listText.value;o.list=parseList(o.listText);
+    const lh=o.list.filter(c=>c.type==='hero').map(c=>c.name);if(!o.heroesText&&lh.length&&!(o.heroes&&o.heroes.length))o.heroesText=lh.join(', ');
+    const m=o.url.match(/ringsdb\.com\/(decklist|deck)\/view\/(\d+)/);o.rkind=m?m[1]:'';o.rid=m?m[2]:'';
+    o.pending=false;
+    if(!o.name&&!o.url&&!o.list.length){closeSheet();return}
+  }else if(kind==='camps'){
+    ['name','cycle','diff','fallen','threatPenalty','notes'].forEach(k=>o[k]=val(k));delete o.boons;delete o.burdens;
+    o.players=readPlayers(F,false);o.cards=readCards('c');
+  }else{
+    ['scenario','date','result','campaignId','diff','rounds','vp','xp','notes'].forEach(k=>o[k]=val(k));
+    o.players=readPlayers(F,true);o.earned=readCards('e');
+    const s=calcScore({...o,score:''});o.score=o.result==='win'&&s!=null?s:'';
+  }
+  put(kind,o);closeSheet();
+});
+
+function exportForm(){
+  const json=JSON.stringify({camps:S.camps,games:S.games,decks:S.decks});
+  openSheet(`<h2>Copia de seguridad</h2><p class="mut">Copia este texto y guárdalo. Para restaurar, pégalo abajo e impórtalo: se añade a lo que ya tienes.</p>
+  <label for="ex">Tus datos</label><textarea id="ex" readonly style="min-height:110px">${esc(json)}</textarea>
+  <div class="bar" style="margin-top:8px"><button type="button" data-act="copy">Copiar</button><span class="mut" id="cpm"></span></div>
+  <label for="im">Importar</label><textarea id="im" name="json" placeholder="Pega aquí una copia de seguridad"></textarea>
+  <div class="foot"><button type="button" data-act="close">Cerrar</button><button class="pri" type="submit">Importar</button></div>`,'import');
+}
+function importData(t){
+  try{const o=JSON.parse(t||'');let n=0;for(const k of['camps','games','decks'])for(const v of Object.values(o[k]||{}))if(v&&v.id){put(k,v,true);n++}render();closeSheet();status(n+' registros importados')}
+  catch(e){const im=$('#im');im.value='';im.placeholder='Ese texto no es una copia válida'}
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+  if(a==='tab'){S.view=b.dataset.v;S.open=null;render();music()}
+  else if(a==='new-camp')campForm();
+  else if(a==='open-camp'){S.open=id;render();scrollTo(0,0)}
+  else if(a==='back'){S.open=null;render()}
+  else if(a==='edit-camp')campForm(S.camps[id]);
+  else if(a==='new-game')gameForm(null,b.dataset.camp);
+  else if(a==='edit-game')gameForm(S.games[id]);
+  else if(a==='new-deck')deckForm();
+  else if(a==='edit-deck')deckForm(S.decks[id]);
+  else if(a==='add-row'){$('#'+b.dataset.to).insertAdjacentHTML('beforeend',cardRow(null,b.dataset.grp,curCycle(),b.dataset.only));$('#'+b.dataset.to).lastElementChild.querySelector('select').focus()}
+  else if(a==='rm-row')b.closest('.crow').remove();
+  else if(a.startsWith('del-')){
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Toca otra vez';b.classList.add('pri');return}
+    if(a==='del-camp'){Object.values(S.games).filter(g=>g.campaignId===id).forEach(g=>put('games',{...g,campaignId:''},true));S.open=null;del('camps',id)}
+    else if(a==='del-deck')del('decks',id);else del('games',id);
+  }
+  else if(a==='t-next')tMove(1);
+  else if(a==='t-prev')tMove(-1);
+  else if(a==='t-go'){T.phase=+b.dataset.i;T.chk=[];saveT();render();music()}
+  else if(a==='m-toggle'){M.on=!M.on;saveM();render();music()}
+  else if(a==='s-chk'){e.preventDefault();const i=+b.dataset.i;T.schk=T.schk.includes(i)?T.schk.filter(x=>x!==i):[...T.schk,i];saveT();render()}
+  else if(a==='t-start'){for(let i=0;i<T.n;i++)T.pl[i].threat=startThreat(i);T.started=true;T.phase=0;T.round=1;T.chk=[];saveT();render();music();window.scrollTo({top:0})}
+  else if(a==='m-setup')musicForm();
+  else if(a==='m-rm'){setTrack(+b.dataset.i,null).then(musicForm)}
+  else if(a==='t-chk'){e.preventDefault();const i=+b.dataset.i;T.chk=T.chk||[];T.chk=T.chk.includes(i)?T.chk.filter(x=>x!==i):[...T.chk,i];saveT();render()}
+  else if(a==='t-round'){T.round=Math.max(1,T.round+ +b.dataset.d);saveT();render()}
+  else if(a==='t-thr'){const p=T.pl[+b.dataset.i];p.threat=Math.max(0,num(p.threat)+ +b.dataset.d);saveT();render()}
+  else if(a==='t-setup')turnForm();
+  else if(a==='t-reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Toca otra vez';b.classList.add('pri');return}
+    T.started=false;T.schk=[];T.phase=0;T.chk=[];T.round=1;T.pl.forEach(p=>{const d=p.deckId&&S.decks[p.deckId];p.threat=d&&d.threat?num(d.threat):p.threat});saveT();render()}
+  else if(a==='t-save'){gameForm({date:today(),result:'win',scenario:T.scn||'',campaignId:T.camp||'',diff:(T.camp&&S.camps[T.camp]?.diff)||'Normal',rounds:String(T.round),players:T.pl.slice(0,T.n).map(p=>{const d=p.deckId&&S.decks[p.deckId];return{name:p.name,deckId:p.deckId||'',deck:d?d.name:'',link:d?d.url:'',heroes:d?(d.heroes||[]).map(h=>h.name).join(', '):'',threat:String(num(p.threat))}})})}
+  else if(a==='card')showCard(b.dataset.code,b.dataset.name);
+  else if(a==='d-import'){const u=F.url.value.trim(),m=$('#dimp');m.textContent='Importando…';importRDB(u).then(x=>{const id=F.dataset.id||('rdb'+x.rid);const o={...(S.decks[id]||{created:Date.now()}),...x,id,listText:''};put('decks',o);deckForm(o);$('#dimp').textContent='Importado ✓'}).catch(err=>{m.textContent=err instanceof TypeError?'No se pudo conectar con RingsDB. Comprueba la conexión o pega la lista a mano.':(err.message||'No se pudo importar.')})}
+  else if(a==='d-refresh'){const d=S.decks[id];b.textContent='Actualizando…';importRDB(d.url).then(x=>{put('decks',{...d,...x})}).catch(err=>{b.textContent=err.message||'Error'})}
+  else if(a==='close')closeSheet();
+  else if(a==='export')exportForm();
+  else if(a==='copy'){navigator.clipboard?.writeText($('#ex').value).then(()=>$('#cpm').textContent='Copiado',()=>{$('#ex').select();$('#cpm').textContent='Selecciónalo y cópialo a mano'})}
+});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='ts'){T.scn=t.value;saveT();render()}
+  else if(t.id==='tc'){T.camp=t.value;const c=S.camps[t.value];if(c&&(c.players||[]).length){T.n=Math.min(4,c.players.length);c.players.slice(0,4).forEach((p,i)=>{T.pl[i]={...T.pl[i],name:p.name||'',deckId:p.deckId||''}});T.first=Math.min(T.first,T.n-1)}saveT();render()}});
+document.addEventListener('input',e=>{if(e.target.id==='mvol'){M.vol=+e.target.value;saveM();if(!M.a[M.ai].paused)vol(M.ai,M.vol,80)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();else if($('#sheet').hidden&&S.view==='turn'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();tMove(1)}else if(e.key==='ArrowLeft')tMove(-1)}});
+
+render();
+useLocal('Guardado en este teléfono · haz copias de seguridad en Resumen');
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
