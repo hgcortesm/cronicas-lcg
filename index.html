@@ -774,6 +774,7 @@ F.addEventListener('input',e=>{
 });
 F.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset.bk&&t.files&&t.files[0]){t.files[0].text().then(importData).catch(()=>{const m=$('#bkm');if(m)m.textContent='No se pudo leer el archivo.'});return}
   if(t.dataset.mall&&t.files&&t.files.length){loadMany(t.files).then(n=>{musicForm();const m=$('#mallm');if(m)m.textContent=n+' pistas asignadas.'});return}
   if(t.dataset.mph!=null&&t.files&&t.files[0]){const f=t.files[0];
     if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|wav|ogg|oga|flac|opus|mp4)$/i.test(f.name)){const m=t.closest('fieldset').querySelector('.merr');if(m)m.textContent='Ese archivo no parece de audio.';return}
@@ -810,7 +811,10 @@ F.addEventListener('submit',e=>{
 
 function exportForm(){
   const json=JSON.stringify({camps:S.camps,games:S.games,decks:S.decks});
-  openSheet(`<h2>Copia de seguridad</h2><p class="mut">Copia este texto y guárdalo. Para restaurar, pégalo abajo e impórtalo: se añade a lo que ya tienes.</p>
+  openSheet(`<h2>Copia de seguridad</h2>
+  <div class="sinfo" style="margin-bottom:10px"><b>Con archivo</b><p class="sub" style="margin:2px 0 8px">Descarga un archivo con todas tus campañas, partidas y mazos, y cárgalo en otro teléfono o tras borrar datos. Se añade a lo que ya tienes.</p>
+  <div class="bar" style="margin:0"><button type="button" class="pri" data-act="dl-backup">Descargar copia</button><label class="mfile">Cargar copia<input type="file" accept=".json,application/json" data-bk="1"></label></div><p class="mut" id="bkm" style="margin:6px 0 0"></p></div>
+  <p class="mut">O copia este texto y guárdalo donde quieras. Para restaurar, pégalo abajo e impórtalo.</p>
   <label for="ex">Tus datos</label><textarea id="ex" readonly style="min-height:110px">${esc(json)}</textarea>
   <div class="bar" style="margin-top:8px"><button type="button" data-act="copy">Copiar</button><span class="mut" id="cpm"></span></div>
   <label for="im">Importar</label><textarea id="im" name="json" placeholder="Pega aquí una copia de seguridad"></textarea>
@@ -855,6 +859,7 @@ document.addEventListener('click',e=>{
     T.started=false;T.schk=[];T.phase=0;T.chk=[];T.round=1;T.pl.forEach(p=>{const d=p.deckId&&S.decks[p.deckId];p.threat=d&&d.threat?num(d.threat):p.threat});saveT();render()}
   else if(a==='t-save'){gameForm({date:today(),result:'win',scenario:T.scn||'',campaignId:T.camp||'',diff:(T.camp&&S.camps[T.camp]?.diff)||'Normal',rounds:String(T.round),players:T.pl.slice(0,T.n).map(p=>{const d=p.deckId&&S.decks[p.deckId];return{name:p.name,deckId:p.deckId||'',deck:d?d.name:'',link:d?d.url:'',heroes:d?(d.heroes||[]).map(h=>h.name).join(', '):'',threat:String(num(p.threat))}})})}
   else if(a==='card')showCard(b.dataset.code,b.dataset.name);
+  else if(a==='dl-backup'){const blob=new Blob([JSON.stringify({app:'cronicas-lcg',fecha:new Date().toISOString(),camps:S.camps,games:S.games,decks:S.decks},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='cronicas-lcg-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);const m=$('#bkm');if(m)m.textContent='Copia descargada.'}
   else if(a==='d-import'){const u=F.url.value.trim(),m=$('#dimp');m.textContent='Importando…';importRDB(u).then(x=>{const id=F.dataset.id||('rdb'+x.rid);const o={...(S.decks[id]||{created:Date.now()}),...x,id,listText:''};put('decks',o);deckForm(o);$('#dimp').textContent='Importado ✓'}).catch(err=>{m.textContent=err instanceof TypeError?'No se pudo conectar con RingsDB. Comprueba la conexión o pega la lista a mano.':(err.message||'No se pudo importar.')})}
   else if(a==='d-refresh'){const d=S.decks[id];b.textContent='Actualizando…';importRDB(d.url).then(x=>{put('decks',{...d,...x})}).catch(err=>{b.textContent=err.message||'Error'})}
   else if(a==='close')closeSheet();
