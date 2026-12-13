@@ -118,6 +118,7 @@ main{padding:20px 0 60px}
 .empty h3{font-size:22px;margin-bottom:8px}
 .eic{width:64px;height:64px;color:var(--gold);margin-bottom:10px}
 .pend{border-style:dashed}
+.rsv{font-size:20px;margin:18px 0 0;color:var(--gold)}
 .sinfo{background:var(--soft);border-radius:12px;padding:12px;margin-top:8px}
 .sinfo .es{margin:0;font-family:Cinzel,serif;font-size:17px;color:var(--gold)}.sinfo .res{margin:4px 0 10px;font-size:16px}
 .sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}.sg span{display:block;font-size:13px;line-height:1.2}.sg b{font-family:Cinzel,serif;font-size:18px}
@@ -378,7 +379,7 @@ function campDetail(id){
   ${xp?`<div class="card"><div class="mut">Experiencia</div><div class="big">${xp}</div></div>`:''}</div>
   ${prod?(()=>{const nx=prod[1].find(x=>!done.has(x));return `<div class="card" style="margin-bottom:12px"><h4 class="mut" style="margin:0 0 6px">Ruta de la campaña</h4><div class="heroes">${prod[1].map(s=>`<span class="chip" style="--sp:${done.has(s)?'var(--moss)':s===nx?'var(--gold)':'var(--line)'}">${done.has(s)?'✓ ':''}${esc(esName(s)||s)}</span>`).join('')}</div>${nx&&(SDATA[nx]||ESD[nx])?`<h4 style="margin:12px 0 0">Siguiente: ${esc(nx)}</h4>${sinfo(nx)}`:''}</div>`})():''}
   <div class="card">${playersBlock(c.players,c.fallen)||'<span class="mut">Sin jugadores anotados</span>'}</div>
-  <div class="sec">${[['boon','Ayudas'],['burden','Cargas']].map(([t,tt])=>{const l=cards.filter(x=>(x.type==='burden')===(t==='burden'));return `<div class="card"><h4>${tt}${t==='boon'?' (por jugador)':' (mazo de encuentros)'}</h4>${l.length?`<div class="clist">${l.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}${x.from?`<span class="mut">· ${esc(x.from)}</span>`:''}</div>`).join('')}</div>`:'<p class="mut">Ninguna todavía</p>'}</div>`}).join('')}
+  <h3 class="rsv">Reserva de campaña</h3><div class="sec" style="margin-top:6px">${[['boon','Ayudas'],['burden','Cargas']].map(([t,tt])=>{const l=cards.filter(x=>(x.type==='burden')===(t==='burden'));return `<div class="card"><h4>${tt}${t==='boon'?' (por jugador)':' (mazo de encuentros)'}</h4>${l.length?`<div class="clist">${l.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}${x.from?`<span class="mut">· ${esc(x.from)}</span>`:''}</div>`).join('')}</div>`:'<p class="mut">Ninguna todavía</p>'}</div>`}).join('')}
   ${box('Héroes caídos',c.fallen)}${box('Notas de campaña',[c.boons,c.burdens,c.notes].filter(Boolean).join('\n'))}</div>
   <div class="bar" style="margin-top:20px"><h2>Escenarios</h2><button class="pri" data-act="new-game" data-camp="${esc(id)}">+ Añadir escenario</button></div>
   <div class="card">${gs.length?gs.map(g=>gameRow(g,false)).join(''):'<p class="mut">Aún no has jugado ningún escenario de esta campaña.</p>'}</div>`;
@@ -525,7 +526,7 @@ const SETUP=[
 ['Robar la mano inicial','Cada jugador roba 6 cartas. Una vez por partida puede devolverlas, barajar y robar 6 nuevas (mulligan).'],
 ['Colocar las cartas de misión','Ordena las cartas de misión del escenario con la 1A arriba.'],
 ['Preparación del escenario','Sigue las instrucciones de «Preparación» de la carta de misión 1A.']];
-const CSETUP=['Modo campaña','Añade las cartas de carga al mazo de encuentros y cada ayuda al mazo de su jugador. La penalización de amenaza de la campaña se suma a la amenaza inicial.'];
+const CSETUP=['Modo campaña','Añade las cargas de la reserva de campaña al mazo de encuentros y cada ayuda al mazo de su jugador. La penalización de amenaza de la campaña se suma a la amenaza inicial.'];
 function startThreat(i){const p=T.pl[i];const d=p.deckId&&S.decks[p.deckId];const c=T.camp&&S.camps[T.camp];return (d&&d.threat?num(d.threat):num(p.threat))+(c?num(c.threatPenalty):0)}
 function setupView(){
   if(!T.schk)T.schk=[];
@@ -537,7 +538,7 @@ function setupView(){
     <label for="ts" style="margin-top:0">Escenario</label>${scnSelect(T.scn||'').replace('id="gs" name="scenario"','id="ts" name="tscn"')}
     <div id="tsinf">${sinfo(T.scn)}</div>
     <label for="tc">Campaña</label><select id="tc" name="tcamp"><option value="">Partida suelta</option>${Object.values(S.camps).map(x=>`<option value="${esc(x.id)}"${T.camp===x.id?' selected':''}>${esc(x.name||'Sin nombre')}</option>`).join('')}</select>
-    ${c?`<div class="sinfo"><b>Para esta campaña</b>${cards.length?`<div class="clist" style="margin-top:6px">${cards.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}</div>`).join('')}</div>`:'<p class="mut" style="margin:4px 0 0">Sin ayudas ni cargas todavía.</p>'}<p style="margin:6px 0 0">Penalización de amenaza: <b>+${num(c.threatPenalty)}</b></p></div>`:''}
+    ${c?`<div class="sinfo"><b>Reserva de campaña</b>${cards.length?`<div class="clist" style="margin-top:6px">${cards.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}</div>`).join('')}</div>`:'<p class="mut" style="margin:4px 0 0">Sin ayudas ni cargas todavía.</p>'}<p style="margin:6px 0 0">Penalización de amenaza: <b>+${num(c.threatPenalty)}</b></p></div>`:''}
   </div>
   <div class="bar"><h2 style="font-size:20px">Jugadores</h2><button data-act="t-setup">Editar</button></div>
   <div class="card" style="margin-bottom:12px">${T.pl.slice(0,T.n).map((p,i)=>{const d=p.deckId&&S.decks[p.deckId];return `<div class="pdeck" style="border-left-color:${PCOL[i]}"><b>${i===T.first?'★ ':''}${esc(tName(i))}</b>${d&&d.name!==tName(i)?` · <span class="mut">${esc(d.name)}</span>`:''}<div class="heroes">${heroChips({deckId:p.deckId})}</div><span class="mut">Amenaza inicial: <b>${startThreat(i)}</b></span></div>`}).join('')}</div>
@@ -720,7 +721,7 @@ function campForm(c){
   <div class="two"><div><label for="cc">Ciclo o caja</label><select id="cc" name="cycle"><option value="">—</option>${PRODUCTS.map(p=>`<option${c.cycle===p?' selected':''}>${esc(p)}</option>`).join('')}${c.cycle&&!PRODUCTS.includes(c.cycle)?`<option selected>${esc(c.cycle)}</option>`:''}</select></div>
   <div><label for="cd">Dificultad</label>${diffSel(c.diff,'cd')}</div></div>
   ${npSel(n)}${[0,1,2,3].map(i=>playerFs(i,(c.players||[])[i],false)).join('')}
-  <p class="sub">Ayudas y cargas iniciales o extra (las que ganes en cada escenario se apuntan en la partida).</p>
+  <h3 class="rsv" style="margin-top:16px">Reserva de campaña</h3><p class="sub">Ayudas y cargas iniciales o extra. Las que ganéis en cada escenario se apuntan al registrar la partida y se suman aquí solas.</p>
   <label>Ayudas</label><div id="cardsb">${(c.cards||[]).filter(x=>x.type!=='burden').map(x=>cardRow(x,'cb',c.cycle,'boon')).join('')}</div>
   <button type="button" data-act="add-row" data-grp="cb" data-to="cardsb" data-only="boon">+ Añadir ayuda</button>
   <label>Cargas</label><div id="cardsu">${(c.cards||[]).filter(x=>x.type==='burden').map(x=>cardRow(x,'cu',c.cycle,'burden')).join('')}</div>
@@ -745,9 +746,9 @@ function gameForm(g,campId){
   <div><label for="gv">Puntos de victoria</label><input id="gv" name="vp" type="number" inputmode="numeric" value="${esc(g.vp)}"></div>
   <div><label for="gx">Experiencia (PX)</label><input id="gx" name="xp" type="number" inputmode="numeric" value="${esc(g.xp)}"></div></div>
   <div class="scorebox"><div><b>Puntuación del escenario</b><div style="font-size:14px;color:#b9cbb5">Amenaza + héroes muertos + daño + 10 × rondas − PV</div></div><div class="big" id="sc">—</div></div>
-  <label>Ayudas ganadas</label><p class="sub" style="margin:0 0 6px">Cada ayuda va al mazo de un jugador.</p><div id="earnedb">${(g.earned||[]).filter(x=>x.type!=='burden').map(x=>cardRow(x,'eb',(S.camps[g.campaignId]||camp)?.cycle,'boon')).join('')}</div>
+  <label>Ayudas ganadas</label><p class="sub" style="margin:0 0 6px">Se añaden a la reserva de campaña; cada ayuda va al mazo de un jugador.</p><div id="earnedb">${(g.earned||[]).filter(x=>x.type!=='burden').map(x=>cardRow(x,'eb',(S.camps[g.campaignId]||camp)?.cycle,'boon')).join('')}</div>
   <button type="button" data-act="add-row" data-grp="eb" data-to="earnedb" data-only="boon">+ Añadir ayuda</button>
-  <label>Cargas ganadas</label><p class="sub" style="margin:0 0 6px">Las cargas van al mazo de encuentros, común para todos.</p><div id="earnedu">${(g.earned||[]).filter(x=>x.type==='burden').map(x=>cardRow(x,'eu',(S.camps[g.campaignId]||camp)?.cycle,'burden')).join('')}</div>
+  <label>Cargas ganadas</label><p class="sub" style="margin:0 0 6px">Se añaden a la reserva de campaña; las cargas van al mazo de encuentros.</p><div id="earnedu">${(g.earned||[]).filter(x=>x.type==='burden').map(x=>cardRow(x,'eu',(S.camps[g.campaignId]||camp)?.cycle,'burden')).join('')}</div>
   <button type="button" data-act="add-row" data-grp="eu" data-to="earnedu" data-only="burden">+ Añadir carga</button>
   <label for="go">Notas</label><textarea id="go" name="notes" placeholder="Momentos clave, sombras letales, héroes caídos…">${esc(g.notes)}</textarea>
   ${foot}`,'games',g.id);
