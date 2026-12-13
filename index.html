@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Crónicas del LCG</title>
+<title>El Libro Rojo</title>
 <meta name="description" content="Registro de campañas y partidas para El Señor de los Anillos: El Juego de Cartas (LCG). Listas cerradas de escenarios oficiales y de cartas de ayuda (boons) y carga (burdens), fichas de escenario con nombre en español, resumen, cartas de encuentro, sombras, amenaza media y dificultad, mazos con enlace a RingsDB, contador de turno con las fases, música propia por fase y ventanas de acción y la amenaza de cada jugador, calculadora de puntuación (amenaza final, héroes muertos, daño, rondas y puntos de victoria), cartas de ayuda y carga de campaña y estadísticas. Diseño oscuro en verde bosque con títulos de estilo épico, como un diario de campaña o campaign log.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -11,11 +11,11 @@
 <meta name="theme-color" content="#06120c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Crónicas LCG">
+<meta name="apple-mobile-web-app-title" content="Libro Rojo">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7ece3,#0b1610);--ink:light-dark(#13201a,#e8eee4);--card:light-dark(#fbfcf9,#132219);--deep:#10281c;--moss:light-dark(#3f6b3a,#9cc48a);--ember:#d2512a;--gold:light-dark(#9a6a12,#f0b35a);--line:light-dark(#cbd5c4,#26402f);--mut:light-dark(#4f6256,#a3b6a8);--soft:light-dark(#dde6d6,#1c3326)}
+:root{color-scheme:light dark;--bg:light-dark(#e7ece3,#0b1610);--ink:light-dark(#13201a,#e8eee4);--card:light-dark(#fbfcf9,#132219);--deep:#10281c;--moss:light-dark(#3f6b3a,#9cc48a);--ember:#b8322a;--gold:light-dark(#9a6a12,#f0b35a);--line:light-dark(#cbd5c4,#26402f);--mut:light-dark(#4f6256,#a3b6a8);--soft:light-dark(#dde6d6,#1c3326)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg) linear-gradient(180deg,light-dark(#d9e3d3,#0e1d15),var(--bg) 420px) no-repeat;color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
@@ -23,7 +23,7 @@ h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:700}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
-.pri{background:linear-gradient(180deg,#e0662f,#c2461f);border-color:#a93c1a;color:#fff;box-shadow:0 2px 0 #8d3214}
+.pri{background:linear-gradient(180deg,#c93a2e,#9e2a22);border-color:#86221b;color:#fff;box-shadow:0 2px 0 #6d1a15}
 .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
 .mut{color:var(--mut);font-size:15px}
 a{color:var(--moss)}
@@ -67,8 +67,8 @@ nav button[aria-selected=true]::after{content:'';display:block;height:3px;margin
 <path fill="#08160f" d="M-20 304 L-1 214 L18 304Z M-13 272.5 L-1 232.0 L11 272.5Z M5 304 L18 241 L32 304Z M10 281.95 L18 253.6 L27 281.95Z M20 304 L39 214 L58 304Z M27 272.5 L39 232.0 L51 272.5Z M43 304 L54 254 L64 304Z M47 286.5 L54 264.0 L61 286.5Z M57 304 L67 257 L77 304Z M60 287.55 L67 266.4 L73 287.55Z M72 304 L85 242 L98 304Z M77 282.3 L85 254.4 L94 282.3Z M87 304 L100 244 L112 304Z M92 283.0 L100 256.0 L108 283.0Z M102 304 L113 251 L124 304Z M106 285.45 L113 261.6 L120 285.45Z M117 304 L132 237 L146 304Z M123 280.55 L132 250.4 L141 280.55Z M143 304 L158 232 L173 304Z M148 278.8 L158 246.4 L168 278.8Z M169 304 L182 241 L196 304Z M174 281.95 L182 253.6 L191 281.95Z M190 304 L200 256 L210 304Z M193 287.2 L200 265.6 L206 287.2Z M204 304 L217 243 L230 304Z M209 282.65 L217 255.2 L225 282.65Z M227 304 L239 248 L250 304Z M231 284.4 L239 259.2 L246 284.4Z M242 304 L254 247 L266 304Z M246 284.05 L254 258.4 L262 284.05Z M257 304 L270 239 L284 304Z M262 281.25 L270 252.0 L279 281.25Z M278 304 L294 225 L311 304Z M284 276.35 L294 240.8 L305 276.35Z M305 304 L318 240 L332 304Z M310 281.6 L318 252.8 L327 281.6Z M324 304 L343 215 L361 304Z M331 272.85 L343 232.8 L354 272.85Z M347 304 L361 236 L375 304Z M352 280.2 L361 249.6 L370 280.2Z M370 304 L383 242 L397 304Z M375 282.3 L383 254.4 L392 282.3Z M385 304 L395 257 L405 304Z M389 287.55 L395 266.4 L401 287.55Z M401 304 L418 223 L435 304Z M407 275.65 L418 239.2 L429 275.65Z M431 304 L448 226 L464 304Z M437 276.7 L448 241.6 L458 276.7Z M455 304 L470 230 L486 304Z M460 278.1 L470 244.8 L480 278.1Z M473 304 L491 217 L510 304Z M480 273.55 L491 234.39999999999998 L503 273.55Z M499 304 L515 227 L531 304Z M505 277.05 L515 242.4 L525 277.05Z M523 304 L538 233 L553 304Z M528 279.15 L538 247.2 L547 279.15Z M549 304 L563 239 L577 304Z M554 281.25 L563 252.0 L572 281.25Z M571 304 L583 244 L596 304Z M575 283.0 L583 256.0 L591 283.0Z M588 304 L607 213 L626 304Z M595 272.15 L607 231.2 L619 272.15Z M618 304 L630 250 L641 304Z M623 285.1 L630 260.8 L637 285.1Z M634 304 L648 236 L663 304Z M639 280.2 L648 249.6 L658 280.2Z M660 304 L671 250 L682 304Z M664 285.1 L671 260.8 L678 285.1Z M672 304 L690 218 L708 304Z M679 273.9 L690 235.2 L702 273.9Z M702 304 L715 242 L728 304Z M706 282.3 L715 254.4 L723 282.3Z M720 304 L730 255 L740 304Z M723 286.85 L730 264.8 L737 286.85Z M732 304 L746 234 L761 304Z M737 279.5 L746 248.0 L756 279.5Z M757 304 L775 216 L794 304Z M763 273.2 L775 233.6 L787 273.2Z M790 304 L807 220 L825 304Z M796 274.6 L807 236.8 L819 274.6Z M812 304 L826 240 L839 304Z M817 281.6 L826 252.8 L834 281.6Z M827 304 L839 247 L851 304Z M832 284.05 L839 258.4 L847 284.05Z M842 304 L857 230 L873 304Z M847 278.1 L857 244.8 L867 278.1Z M859 304 L873 235 L888 304Z M864 279.85 L873 248.8 L883 279.85Z M885 304 L902 223 L919 304Z M891 275.65 L902 239.2 L913 275.65Z M907 304 L917 256 L927 304Z M911 287.2 L917 265.6 L924 287.2Z M925 304 L939 239 L952 304Z M930 281.25 L939 252.0 L947 281.25Z M942 304 L954 247 L966 304Z M946 284.05 L954 258.4 L962 284.05Z M955 304 L970 234 L985 304Z M961 279.5 L970 248.0 L979 279.5Z M972 304 L986 241 L999 304Z M977 281.95 L986 253.6 L994 281.95Z M992 304 L1004 246 L1016 304Z M996 283.7 L1004 257.6 L1012 283.7Z M1007 304 L1017 258 L1026 304Z M1011 287.9 L1017 267.2 L1023 287.9Z M1018 304 L1029 253 L1040 304Z M1022 286.15 L1029 263.2 L1036 286.15Z M1031 304 L1049 221 L1066 304Z M1037 274.95 L1049 237.6 L1060 274.95Z M1051 304 L1061 257 L1071 304Z M1054 287.55 L1061 266.4 L1067 287.55Z M1064 304 L1082 218 L1100 304Z M1070 273.9 L1082 235.2 L1093 273.9Z M1087 304 L1104 221 L1121 304Z M1093 274.95 L1104 237.6 L1115 274.95Z M1117 304 L1129 249 L1141 304Z M1122 284.75 L1129 260.0 L1136 284.75Z M1136 304 L1155 213 L1174 304Z M1142 272.15 L1155 231.2 L1167 272.15Z M1167 304 L1185 220 L1202 304Z M1173 274.6 L1185 236.8 L1196 274.6Z M1191 304 L1205 238 L1219 304Z M1196 280.9 L1205 251.2 L1214 280.9Z M1213 304 L1230 227 L1246 304Z M1219 277.05 L1230 242.4 L1240 277.05Z"/>
 </svg>
 <div class="wrap">
-<h1>Crónicas <em>del</em> LCG</h1>
-<p>Diario de campañas y partidas de El Señor de los Anillos: El Juego de Cartas</p>
+<h1>El Libro Rojo</h1>
+<p><b style="color:#f0b35a">Crónicas del LCG</b> · Diario de campañas y partidas de El Señor de los Anillos: El Juego de Cartas</p>
 <div id="status">Cargando…</div>
 <nav role="tablist">
 <button role="tab" data-act="tab" data-v="camps" aria-selected="true">Campañas</button>
@@ -638,8 +638,8 @@ function turnView(){
   <div class="fin"><button class="pri" data-act="t-win">🏆 Victoria</button><button data-act="t-loss">Derrota</button><button data-act="t-quit">Abandono</button></div>
   <div class="bar" style="margin-top:12px"><button data-act="t-reset">Reiniciar sin registrar</button><span class="mut" style="font-size:14px">Descarta esta partida y vuelve a la preparación con el mismo escenario y jugadores.</span></div>`;
 }
-function dial(v){const r=40,c=2*Math.PI*r,f=Math.min(v,50)/50,col=v>=45?'#d2512a':v>=35?'#d9a52b':'var(--moss)';
-  return `<svg class="dial" viewBox="0 0 100 100" role="img" aria-label="Amenaza ${v}"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--soft)" stroke-width="9"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="59" text-anchor="middle" font-family="Cinzel,serif" font-size="30" fill="${v>=45?'#d2512a':'currentColor'}">${v}</text></svg>`}
+function dial(v){const r=40,c=2*Math.PI*r,f=Math.min(v,50)/50,col=v>=45?'#c93a2e':v>=35?'#d9a52b':'var(--moss)';
+  return `<svg class="dial" viewBox="0 0 100 100" role="img" aria-label="Amenaza ${v}"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--soft)" stroke-width="9"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="59" text-anchor="middle" font-family="Cinzel,serif" font-size="30" fill="${v>=45?'#c93a2e':'currentColor'}">${v}</text></svg>`}
 function turnForm(){
   openSheet(`<h2>Jugadores</h2>${npSel(T.n)}
   ${[0,1,2,3].map(i=>{const p=T.pl[i];return `<fieldset class="pb" data-i="${i}"><legend>Jugador ${i+1}</legend><div class="two"><div><label for="t${i}n">Nombre</label><input id="t${i}n" name="t${i}n" list="dl-name" value="${esc(p.name)}"></div>
@@ -707,8 +707,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.11';
+const APP_VERSION='1.12';
 const CHANGELOG=[
+['1.12','13/12/2026',['La app pasa a llamarse El Libro Rojo, con icono nuevo y acento rojo cuero.','Héroes de cada mazo como cartas completas en miniatura.']],
 ['1.11','13/12/2026',['Miniaturas de las cartas de héroe en cada mazo; al tocarlas se ve la carta en grande.']],
 ['1.10','13/12/2026',['La Guía explica qué es la app y cómo se usa paso a paso.']],
 ['1.9','13/12/2026',['Nueva pestaña Ajustes: guía, copia de seguridad, iconos, música, tus cartas y novedades.','Resumen queda solo para tus estadísticas.']],
@@ -734,7 +735,7 @@ function guideHtml(){
   const b=bk(),nIc=Object.keys(ICON).length,nMu=Object.keys(M.names).length;
   const st=(ok,t)=>`<li class="${ok?'ok':'no'}"><span>${ok?'✓':'!'}</span>${t}</li>`;
   return `<details class="card guide"${(!nIc||!b.at)?' open':''}><summary><h3 style="font-size:18px;margin:0">Guía de la app</h3></summary>
-  <h4>Qué es</h4><p style="margin:0;font-size:15px">Un diario para <i>El Señor de los Anillos: El Juego de Cartas</i>: apunta tus campañas y partidas, te guía turno a turno mientras juegas y calcula puntuaciones y estadísticas.</p>
+  <h4>Qué es</h4><p style="margin:0;font-size:15px"><b>El Libro Rojo</b> es un diario para <i>El Señor de los Anillos: El Juego de Cartas</i>: apunta tus campañas y partidas, te guía turno a turno mientras juegas y calcula puntuaciones y estadísticas.</p>
   <h4>Cómo se usa</h4><ol>
   <li><b>Mazos:</b> importa tus mazos desde RingsDB (o escribe los héroes).</li>
   <li><b>Campañas:</b> crea la campaña con sus jugadores y mazos. Las partidas sueltas no necesitan campaña.</li>

@@ -1,4 +1,4 @@
-# Crónicas del LCG
+# El Libro Rojo · Crónicas del LCG
 
 Diario de campañas y partidas de *El Señor de los Anillos: El Juego de Cartas*.
 

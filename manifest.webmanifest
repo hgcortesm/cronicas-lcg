@@ -1,7 +1,7 @@
 {
- "name": "Crónicas del LCG",
- "short_name": "Crónicas LCG",
- "description": "Diario de campañas y partidas de El Señor de los Anillos: El Juego de Cartas",
+ "name": "El Libro Rojo",
+ "short_name": "Libro Rojo",
+ "description": "El Libro Rojo · Crónicas del LCG: diario de campañas y partidas de El Señor de los Anillos: El Juego de Cartas",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
