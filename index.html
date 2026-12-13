@@ -846,10 +846,11 @@ function gameForm(g,campId){
   <div><label for="gx">Experiencia (PX)</label><input id="gx" name="xp" type="number" inputmode="numeric" value="${esc(g.xp)}"></div>
   <div><label for="gdu">Duración (minutos)</label><input id="gdu" name="dur" type="number" inputmode="numeric" value="${esc(g.dur)}"></div></div>
   <div class="scorebox"><div><b>Puntuación del escenario</b><div style="font-size:14px;color:#b9cbb5">Amenaza + héroes muertos + daño + 10 × rondas − PV</div></div><div class="big" id="sc">—</div></div>
+  <div id="earnw"${g.campaignId?'':' hidden'}><h3 class="rsv" style="margin-top:16px">Reserva de campaña</h3>
   <label>Ayudas ganadas</label><p class="sub" style="margin:0 0 6px">Se añaden a la reserva de campaña; cada ayuda va al mazo de un jugador.</p><div id="earnedb">${(g.earned||[]).filter(x=>x.type!=='burden').map(x=>cardRow(x,'eb',(S.camps[g.campaignId]||camp)?.cycle,'boon')).join('')}</div>
   <button type="button" data-act="add-row" data-grp="eb" data-to="earnedb" data-only="boon">+ Añadir ayuda</button>
   <label>Cargas ganadas</label><p class="sub" style="margin:0 0 6px">Se añaden a la reserva de campaña; las cargas van al mazo de encuentros.</p><div id="earnedu">${(g.earned||[]).filter(x=>x.type==='burden').map(x=>cardRow(x,'eu',(S.camps[g.campaignId]||camp)?.cycle,'burden')).join('')}</div>
-  <button type="button" data-act="add-row" data-grp="eu" data-to="earnedu" data-only="burden">+ Añadir carga</button>
+  <button type="button" data-act="add-row" data-grp="eu" data-to="earnedu" data-only="burden">+ Añadir carga</button></div>
   <label for="go">Notas</label><textarea id="go" name="notes" placeholder="Momentos clave, sombras letales, héroes caídos…">${esc(g.notes)}</textarea>
   ${foot}`,'games',g.id);
 }
@@ -888,6 +889,7 @@ F.addEventListener('change',e=>{
   if(t.name==='np')showPlayers();
   if(t.dataset.tdeck!=null&&t.value){const d=S.decks[t.value];if(d&&d.threat)F['t'+t.dataset.tdeck+'t'].value=d.threat}
   if(t.dataset.deck!=null&&t.value){const i=t.dataset.deck,d=S.decks[t.value];if(d){F['p'+i+'d'].value=d.name||'';F['p'+i+'l'].value=d.url||'';F['p'+i+'h'].value=(d.heroes||[]).map(h=>h.name).join(', ')||d.heroesText||''}}
+  if(t.name==='campaignId'&&F.dataset.kind==='games'&&$('#earnw'))$('#earnw').hidden=!t.value;
   if(t.name==='campaignId'&&t.value&&F.dataset.kind==='games'&&!F.dataset.id){const c=S.camps[t.value];if(c){$('#pls').innerHTML=[0,1,2,3].map(i=>playerFs(i,(c.players||[])[i],true)).join('');F.np.value=Math.max(1,(c.players||[]).length);F.diff.value=c.diff||'Normal';showPlayers()}}
   refreshWho();updScore();
 });
@@ -909,7 +911,7 @@ F.addEventListener('submit',e=>{
     o.players=readPlayers(F,false);o.cards=readCards('c');
   }else{
     ['scenario','date','result','campaignId','diff','rounds','vp','xp','dur','notes'].forEach(k=>o[k]=val(k));
-    o.players=readPlayers(F,true);o.earned=readCards('e');
+    o.players=readPlayers(F,true);o.earned=o.campaignId?readCards('e'):[];
     const s=calcScore({...o,score:''});o.score=o.result==='win'&&s!=null?s:'';
   }
   put(kind,o);closeSheet();
