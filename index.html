@@ -715,8 +715,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.16';
+const APP_VERSION='1.17';
 const CHANGELOG=[
+['1.17','13/12/2026',['Créditos de las fuentes y aviso legal en Ajustes.']],
 ['1.16','13/12/2026',['Al elegir un mazo guardado para un jugador, se ven sus héroes y ya no hace falta escribirlos.']],
 ['1.15','13/12/2026',['«Ver consejos en el blog» abre directamente el artículo de cada escenario en Vision of the Palantír.']],
 ['1.14','13/12/2026',['Lema bajo el título: «Mis caminos por la Tierra Media…».']],
@@ -740,8 +741,24 @@ function appView(){
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Copia de seguridad</h3><p class="mut" style="margin:0 0 8px">${b.at?`Última copia: ${new Date(b.at).toLocaleDateString('es')}.`:'Aún no has hecho ninguna.'} Guarda el archivo en iCloud para no perder tus campañas.</p><div class="bar" style="margin:0"><button class="pri" data-act="dl-backup">Descargar copia</button><button data-act="export">Cargar o copiar como texto</button></div></div>`+
   iconsHtml()+
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Música por fase</h3><p class="mut" style="margin:0 0 8px">${nMu?`${nMu} de 7 fases con música en este teléfono.`:'Sin música asignada en este teléfono.'}</p><button data-act="m-setup">Configurar música</button></div>`+
-  customHtml()+changelogHtml();
+  customHtml()+creditsHtml()+changelogHtml();
 }
+function creditsHtml(){const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Créditos y aviso</h3></summary>
+  <h4>Fuentes de la información</h4><ul>
+  <li><b>Mazos e imágenes de cartas:</b> ${L('https://ringsdb.com','RingsDB')}. Las imágenes se cargan desde su web al verlas.</li>
+  <li><b>Conjuntos de encuentro de cada escenario:</b> ${L('https://hallofbeorn.com','Hall of Beorn')} y la hoja «LOTR Quest List».</li>
+  <li><b>Cartas, sombras y amenaza media:</b> <i>A Field Guide to LOTR LCG</i>, de ${L('https://visionofthepalantir.com','Vision of the Palantír')}. Los consejos completos están en su blog.</li>
+  <li><b>Dificultad de la comunidad:</b> ${L('https://lotr-lcg-quest-companion.gamersdungeon.net','LOTR LCG Quest Companion')}.</li>
+  <li><b>Nombres de los escenarios en español:</b> <i>Tomo de Atanatar</i>, compendio de reglas hecho por aficionados.</li>
+  <li><b>Escenarios de A Long-extended Party (ALeP):</b> contenido de la comunidad, no oficial.</li>
+  <li><b>Lectura del PDF de iconos:</b> ${L('https://github.com/mozilla/pdf.js','pdf.js')} (licencia Apache 2.0).</li></ul>
+  <p style="font-size:15px;margin:8px 0 0">Los resúmenes de cada escenario y los textos de la app son propios.</p>
+  <h4>Aviso</h4><ul>
+  <li>Proyecto personal sin ánimo de lucro, <b>no oficial</b> y sin relación con Fantasy Flight Games, Asmodee ni Middle-earth Enterprises.</li>
+  <li><i>El Señor de los Anillos: El Juego de Cartas</i> y sus cartas son propiedad de Fantasy Flight Games. <i>El Señor de los Anillos</i>, sus personajes y lugares son marcas de Middle-earth Enterprises.</li>
+  <li>Los iconos de los conjuntos y la música no forman parte de la app: cada usuario los carga desde sus propios archivos y se quedan solo en su teléfono.</li>
+  <li>Tus datos se guardan únicamente en este teléfono; la app no los envía a ningún sitio.</li></ul></details>`}
 function changelogHtml(){return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Novedades · versión ${APP_VERSION}</h3></summary>${CHANGELOG.map(([v,d,l])=>`<h4>Versión ${v} <span class="mut" style="font-weight:400">· ${d}</span></h4><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`}
 function guideHtml(){
   const b=bk(),nIc=Object.keys(ICON).length,nMu=Object.keys(M.names).length;
