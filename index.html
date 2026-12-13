@@ -195,7 +195,7 @@ legend{font-family:Cinzel,serif;font-weight:700;padding:0 6px;color:var(--gold)}
 .sub{font-size:14px;color:var(--mut);margin-top:6px}
 .crow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;margin-bottom:6px}
 .crow button{padding:0}
-.crow.b .who{grid-column:1/-1;font-size:15px}
+.crow.b .who,.crow .cnew{grid-column:1/-1;font-size:16px}
 .crow.b{padding-bottom:6px;border-bottom:1px dashed var(--line)}
 .scorebox .big{color:#f0b35a}
 .scorebox{display:flex;justify-content:space-between;align-items:center;gap:12px;background:radial-gradient(120% 120% at 100% 100%,#24503a,#10281c 60%);color:#eef3ea;border-radius:12px;padding:12px 16px;margin-top:14px}
@@ -698,10 +698,13 @@ function cardRow(c,grp,cycle,only){
   let found=false;
   const og=(t,set)=>`<optgroup label="${t==='boon'?'Ayudas':'Cargas'} · ${esc(set)}${pri.includes(set)?' ★':''}">${(CARDS[t][set]||[]).map(n=>{const sel=c&&c.name===n&&c.type===t;if(sel)found=true;return `<option value="${t}|${esc(n)}"${sel?' selected':''}>${esc(n)}</option>`}).join('')}</optgroup>`;
   const body=sets.map(set=>(only!=='burden'?og('boon',set):'')+(only!=='boon'?og('burden',set):'')).join('');
-  const extra=c&&c.name&&!found?`<optgroup label="Otras"><option value="${esc(c.type||'boon')}|${esc(c.name)}" selected>${esc(c.name)}</option></optgroup>`:'';
-  return `<div class="crow${only==='boon'?' b':''}" data-grp="${grp}"><select aria-label="Carta de ayuda o carga"><option value="">— Elige ${only==='burden'?'carga':only==='boon'?'ayuda':'carta'} —</option>${extra}${body}</select><button type="button" data-act="rm-row" aria-label="Quitar">✕</button>${only==='boon'?`<select class="who" aria-label="Para qué jugador">${whoOpts(c&&c.player)}</select>`:''}</div>`;
+  const kn=new Set(Object.values(CARDS).flatMap(o=>Object.values(o).flat()));
+  const mine=[...new Set([...Object.values(S.camps).flatMap(x=>x.cards||[]),...Object.values(S.games).flatMap(x=>x.earned||[])].filter(x=>x&&x.name&&!kn.has(x.name)&&(!only||x.type===only)).map(x=>x.type+'|'+x.name))].sort();
+  const cur=c&&c.name&&!found?(c.type||'boon')+'|'+c.name:'';
+  const extra=mine.length||cur?`<optgroup label="Tus cartas">${[...new Set([...mine,...(cur?[cur]:[])])].map(v=>{const [t,...n]=v.split('|');const nm=n.join('|');return `<option value="${esc(v)}"${v===cur?' selected':''}>${esc(nm)}${only?'':t==='burden'?' (carga)':' (ayuda)'}</option>`}).join('')}</optgroup>`:'';
+  return `<div class="crow${only==='boon'?' b':''}" data-grp="${grp}"><select aria-label="Carta de ayuda o carga"><option value="">— Elige ${only==='burden'?'carga':only==='boon'?'ayuda':'carta'} —</option><option value="__new">✎ Otra carta (escribir nombre)…</option>${extra}${body}</select><input class="cnew" hidden placeholder="Nombre de la carta" aria-label="Nombre de la carta personalizada"><button type="button" data-act="rm-row" aria-label="Quitar">✕</button>${only==='boon'?`<select class="who" aria-label="Para qué jugador">${whoOpts(c&&c.player)}</select>`:''}</div>`;
 }
-const readCards=grp=>[...document.querySelectorAll(`.crow[data-grp^="${grp}"]`)].map(r=>{const v=r.querySelector('select').value;const i=v.indexOf('|');if(i<0)return null;const o={type:v.slice(0,i),name:v.slice(i+1)};const w=r.querySelector('select.who');if(o.type==='boon'&&w&&w.value)o.player=w.value;return o}).filter(Boolean);
+const readCards=grp=>[...document.querySelectorAll(`.crow[data-grp^="${grp}"]`)].map(r=>{const v=r.querySelector('select').value;if(v==='__new'){const nm=r.querySelector('.cnew').value.trim();if(!nm)return null;const o={type:r.dataset.grp.endsWith('u')?'burden':'boon',name:nm};const w=r.querySelector('select.who');if(o.type==='boon'&&w&&w.value)o.player=w.value;return o}const i=v.indexOf('|');if(i<0)return null;const o={type:v.slice(0,i),name:v.slice(i+1)};const w=r.querySelector('select.who');if(o.type==='boon'&&w&&w.value)o.player=w.value;return o}).filter(Boolean);
 const curCycle=()=>{const f=$('#f');if(f.cycle)return f.cycle.value;const c=f.campaignId&&S.camps[f.campaignId.value];return c?c.cycle:''};
 const scnSelect=v=>{const known=SCN.some(s=>s[1].includes(v));return `<select id="gs" name="scenario"><option value="">— Elige escenario —</option>${SCN.map(([p,l])=>`<optgroup label="${esc(p)}">${l.map(s=>`<option value="${esc(s)}"${s===v?' selected':''}>${esName(s)?esc(esName(s))+' — ':''}${esc(s)}</option>`).join('')}</optgroup>`).join('')}${v&&!known?`<option selected>${esc(v)}</option>`:''}</select>`};
 const diffSel=(v,id)=>`<select id="${id}" name="diff">${['Normal','Fácil','Pesadilla','Épica multijugador'].map(d=>`<option${v===d?' selected':''}>${d}</option>`).join('')}</select>`;
@@ -779,6 +782,7 @@ F.addEventListener('change',e=>{
   if(t.dataset.mph!=null&&t.files&&t.files[0]){const f=t.files[0];
     if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|wav|ogg|oga|flac|opus|mp4)$/i.test(f.name)){const m=t.closest('fieldset').querySelector('.merr');if(m)m.textContent='Ese archivo no parece de audio.';return}
     setTrack(+t.dataset.mph,f).then(musicForm);return}
+  if(t.closest&&t.closest('.crow')&&t.tagName==='SELECT'&&!t.classList.contains('who')){const ni=t.closest('.crow').querySelector('.cnew');if(ni){ni.hidden=t.value!=='__new';if(!ni.hidden)ni.focus()}}
   if(t.name==='scenario'&&$('#sinf'))$('#sinf').innerHTML=sinfo(t.value);
   if(t.name==='np')showPlayers();
   if(t.dataset.tdeck!=null&&t.value){const d=S.decks[t.value];if(d&&d.threat)F['t'+t.dataset.tdeck+'t'].value=d.threat}
