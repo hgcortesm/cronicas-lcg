@@ -41,7 +41,7 @@ header h1 em{font-style:normal;color:#f0b35a}
 header p{margin:6px 0 64px;color:#d3dfd0;font-size:16px;max-width:min(30em,74%);text-shadow:0 1px 6px rgba(0,0,0,.7)}
 @media(min-width:700px){header p{margin-bottom:90px}}
 nav{display:flex;gap:2px;position:relative;overflow-x:auto}
-nav button{border:0;border-radius:12px 12px 0 0;background:rgba(6,18,12,.55);color:#e2ebdf;backdrop-filter:none;padding:0 7px;flex:none;font-size:14px}
+nav button{border:0;border-radius:12px 12px 0 0;background:rgba(6,18,12,.55);color:#e2ebdf;backdrop-filter:none;padding:0 4px;flex:1 1 auto;font-size:13px;letter-spacing:-.1px}
 @media(min-width:480px){nav button{padding:0 12px;font-size:16px}}
 nav button{opacity:.8}nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1;font-weight:800;box-shadow:inset 0 3px 0 #f0b35a}
 nav button[aria-selected=true]::after{content:'';display:block;height:3px;margin:2px auto 0;width:60%;border-radius:2px;background:var(--ember)}
@@ -76,6 +76,7 @@ nav button[aria-selected=true]::after{content:'';display:block;height:3px;margin
 <button role="tab" data-act="tab" data-v="decks" aria-selected="false">Mazos</button>
 <button role="tab" data-act="tab" data-v="turn" aria-selected="false">Turno</button>
 <button role="tab" data-act="tab" data-v="stats" aria-selected="false">Resumen</button>
+<button role="tab" data-act="tab" data-v="app" aria-selected="false">Ajustes</button>
 </nav>
 </div>
 </header>
@@ -313,7 +314,7 @@ function setsFor(n){
 }
 function setsHtml(n){const r=setsFor(n);if(!r)return'';
   const chip=i=>typeof i==='string'?`<span class="eset"><span>${esc(i.slice(2))}</span></span>`:`<span class="eset">${ICON[i]?`<img src="${ICON[i]}" alt="">`:''}<span>${esc(ESETS[i][0])}</span></span>`;
-  return `<div class="esets"><b>${r.ok?'Conjuntos de encuentro':'Conjuntos de la caja'}</b>${r.ok?'':' <span class="mut">· sin comprobar, el del escenario primero</span>'}${r.ok||r.list.length<=4?`<div class="esl">${r.list.map(chip).join('')}</div>`:`<div class="esl">${(r.own&&r.own.length?r.own:r.list.slice(0,1)).map(chip).join('')}</div><details class="emore"><summary>Ver los ${r.list.length-((r.own&&r.own.length)||1)} conjuntos restantes de la caja</summary><div class="esl">${r.list.slice((r.own&&r.own.length)||1).map(chip).join('')}</div></details>`}${Object.keys(ICON).length?'':'<p class="mut" style="margin:6px 0 0;font-size:13px">Carga los iconos en Resumen → Iconos de conjuntos.</p>'}</div>`}
+  return `<div class="esets"><b>${r.ok?'Conjuntos de encuentro':'Conjuntos de la caja'}</b>${r.ok?'':' <span class="mut">· sin comprobar, el del escenario primero</span>'}${r.ok||r.list.length<=4?`<div class="esl">${r.list.map(chip).join('')}</div>`:`<div class="esl">${(r.own&&r.own.length?r.own:r.list.slice(0,1)).map(chip).join('')}</div><details class="emore"><summary>Ver los ${r.list.length-((r.own&&r.own.length)||1)} conjuntos restantes de la caja</summary><div class="esl">${r.list.slice((r.own&&r.own.length)||1).map(chip).join('')}</div></details>`}${Object.keys(ICON).length?'':'<p class="mut" style="margin:6px 0 0;font-size:13px">Carga los iconos en Ajustes → Iconos de conjuntos.</p>'}</div>`}
 function hist(n){const gs=Object.values(S.games).filter(g=>g.scenario===n),w=gs.filter(g=>g.result==='win'),sc=w.map(scoreOf).filter(v=>v!=null);const ds=gs.map(g=>num(g.dur)).filter(Boolean);return{n:gs.length,w:w.length,best:sc.length?Math.min(...sc):null,last:gs.map(g=>g.date).sort().pop(),dur:ds.length?ds.reduce((a,b)=>a+b,0)/ds.length:0}}
 function histHtml(n){const h=hist(n);return `<p class="hist">${h.n?`<b>Tu historial:</b> ${h.n} ${h.n===1?'partida':'partidas'} · ${h.w} ${h.w===1?'victoria':'victorias'}${h.best!=null?` · mejor ${h.best} pts`:''}${h.last?` · última ${fdate(h.last)}`:''}${h.dur?` · ⏱ media ${fmtDur(h.dur)}`:''}`:'<b>Aún no lo has jugado.</b>'}</p>`}
 function sinfo(n){const d0=SDATA[n],e=ESD[n];if(!n)return'';if(!d0&&!e)return`<div class="sinfo">${histHtml(n)}${setsHtml(n)}</div>`;const d=d0?d0.slice():[null,null,null,null,null,null,null,null];if(e)d[7]=e[1];
@@ -694,8 +695,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.8';
+const APP_VERSION='1.9';
 const CHANGELOG=[
+['1.9','13/12/2026',['Nueva pestaña Ajustes: guía, copia de seguridad, iconos, música, tus cartas y novedades.','Resumen queda solo para tus estadísticas.']],
 ['1.8','13/12/2026',['La pestaña en la que estás se marca más claramente.','Novedades y versión de la app en Resumen.','Ayudas y cargas solo en partidas de campaña.','Botones más claros: «Jugar con Turno», «Registrar a mano» y «Reiniciar sin registrar».','Los formularios ya no quedan tapados por la barra de estado del iPhone.']],
 ['1.7','13/12/2026',['Guía de la app con el estado del teléfono.','Cronómetro de partida y botones Victoria, Derrota y Abandono.','Duración en partidas, fichas de escenario y Resumen.']],
 ['1.6','13/12/2026',['Conjuntos de encuentro comprobados para 131 escenarios.']],
@@ -705,6 +707,14 @@ const CHANGELOG=[
 ['1.2','13/12/2026',['Copia de seguridad en archivo: descargar y cargar.','Comprobación de versión nueva al abrir.']],
 ['1.1','13/12/2026',['Primera versión en GitHub: guardado en el teléfono, importación desde RingsDB, imágenes de cartas, instalable como app y uso sin conexión.']],
 ['1.0','13/12/2026',['Versión en Claude: campañas, partidas, puntuación, mazos, reserva de campaña, Turno por fases, música por fase, fichas de escenario con datos de Vision of the Palantír y nombres en español.']]];
+function appView(){
+  const b=bk(),nMu=Object.keys(M.names).length;
+  return `<div class="bar"><h2>Ajustes</h2></div>`+guideHtml()+
+  `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Copia de seguridad</h3><p class="mut" style="margin:0 0 8px">${b.at?`Última copia: ${new Date(b.at).toLocaleDateString('es')}.`:'Aún no has hecho ninguna.'} Guarda el archivo en iCloud para no perder tus campañas.</p><div class="bar" style="margin:0"><button class="pri" data-act="dl-backup">Descargar copia</button><button data-act="export">Cargar o copiar como texto</button></div></div>`+
+  iconsHtml()+
+  `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Música por fase</h3><p class="mut" style="margin:0 0 8px">${nMu?`${nMu} de 7 fases con música en este teléfono.`:'Sin música asignada en este teléfono.'}</p><button data-act="m-setup">Configurar música</button></div>`+
+  customHtml()+changelogHtml();
+}
 function changelogHtml(){return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Novedades · versión ${APP_VERSION}</h3></summary>${CHANGELOG.map(([v,d,l])=>`<h4>Versión ${v} <span class="mut" style="font-weight:400">· ${d}</span></h4><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`}
 function guideHtml(){
   const b=bk(),nIc=Object.keys(ICON).length,nMu=Object.keys(M.names).length;
@@ -716,9 +726,9 @@ function guideHtml(){
   ${st(nMu,nMu?`${nMu} de 7 fases con música`:'Música sin asignar')}</ul>
   <h4>Si cambias de teléfono o borras los datos</h4><ol>
   <li><b>Instala la app:</b> abre <span class="mut">hgcortesm.github.io/cronicas-lcg</span> en Safari → Compartir → Añadir a pantalla de inicio.</li>
-  <li><b>Recupera tus datos:</b> Resumen → Copia de seguridad → «Cargar copia» y elige el último archivo <span class="mut">cronicas-lcg-FECHA.json</span> (en Archivos/iCloud).</li>
-  <li><b>Iconos:</b> Resumen → Iconos de conjuntos → elige el PDF «conjuntos de encuentro».</li>
-  <li><b>Música:</b> Turno → Configurar música → «Elegir varias pistas» y selecciona tus MP3 a la vez.</li>
+  <li><b>Recupera tus datos:</b> Ajustes → Copia de seguridad → «Cargar copia» y elige el último archivo <span class="mut">cronicas-lcg-FECHA.json</span> (en Archivos/iCloud).</li>
+  <li><b>Iconos:</b> Ajustes → Iconos de conjuntos → elige el PDF «conjuntos de encuentro».</li>
+  <li><b>Música:</b> Ajustes → Configurar música → «Elegir varias pistas» y selecciona tus MP3 a la vez.</li>
   <li><b>Mazos:</b> ya vienen en la copia; si cambian en RingsDB, pulsa «Actualizar» en cada mazo.</li></ol>
   <h4>Bueno saber</h4><ul>
   <li>Todo se guarda solo en este teléfono: <b>descarga una copia después de jugar</b> y guárdala en iCloud.</li>
@@ -732,8 +742,8 @@ function customHtml(){const cc=customCards();if(!cc.length)return'';
 function bars(rows,max){return rows.map(([k,n,v])=>`<div class="hb"><span>${esc(k)}</span><b><i style="width:${Math.max(4,n/max*100)}%"></i></b><span class="mut">${v}/${n}</span></div>`).join('')}
 function stats(){
   const gs=Object.values(S.games);
-  let h=`<div class="bar"><h2>Estadísticas</h2><button data-act="export">Copia de seguridad</button></div>`;
-  if(!gs.length)return h+`<div class="card empty"><h3>Sin datos aún</h3><p class="mut">Las estadísticas aparecen al registrar partidas.</p></div>`+guideHtml()+iconsHtml()+customHtml()+changelogHtml();
+  let h=`<div class="bar"><h2>Resumen</h2></div>`;
+  if(!gs.length)return h+`<div class="card empty"><h3>Sin datos aún</h3><p class="mut">Las estadísticas aparecen al registrar partidas.</p></div>`;
   const w=gs.filter(g=>g.result==='win');const scs=w.map(scoreOf).filter(v=>v!=null);
   const best=scs.length?Math.min(...scs):'—',avg=scs.length?Math.round(scs.reduce((a,b)=>a+b,0)/scs.length):'—';
   const byS={},byH={},byD={};
@@ -748,7 +758,7 @@ function stats(){
   <div class="card"><div class="mut">Mejor puntuación</div><div class="big">${best}</div><div class="mut">media ${avg}</div></div>
   <div class="card"><div class="mut">Campañas</div><div class="big">${Object.keys(S.camps).length}</div></div>
   ${(()=>{const ds=gs.map(g=>num(g.dur)).filter(Boolean);return ds.length?`<div class="card"><div class="mut">Tiempo jugado</div><div class="big" style="font-size:30px">${fmtDur(ds.reduce((a,b)=>a+b,0))}</div><div class="mut">media ${fmtDur(ds.reduce((a,b)=>a+b,0)/ds.length)} por partida</div></div>`:''})()}</div>
-  <div class="sec">${blk('Escenarios más jugados',s,'')}${blk('Mazos más usados',dk,'Elige mazos al registrar partidas.')}${blk('Héroes más usados',hr,'Anota los héroes en las partidas.')}</div>`+guideHtml()+iconsHtml()+customHtml()+changelogHtml();
+  <div class="sec">${blk('Escenarios más jugados',s,'')}${blk('Mazos más usados',dk,'Elige mazos al registrar partidas.')}${blk('Héroes más usados',hr,'Anota los héroes en las partidas.')}</div>`;
 }
 
 function fillLists(){
@@ -772,7 +782,7 @@ function bkBanner(){const b=bk(),now=Date.now();if(b.snooze&&b.snooze>now)return
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.view));
   const v=S.view;
-  $('#main').innerHTML=bkBanner()+(v==='camps'?(S.open?campDetail(S.open):campList()):v==='games'?gameList():v==='decks'?deckList():v==='turn'?turnView():stats());
+  $('#main').innerHTML=bkBanner()+(v==='camps'?(S.open?campDetail(S.open):campList()):v==='games'?gameList():v==='decks'?deckList():v==='turn'?turnView():v==='app'?appView():stats());
   fillLists();
 }
 
