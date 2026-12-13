@@ -124,6 +124,7 @@ main{padding:20px 0 60px}
 .empty h3{font-size:22px;margin-bottom:8px}
 .eic{width:64px;height:64px;color:var(--gold);margin-bottom:10px}
 .pend{border-style:dashed}
+.pprev .hport{margin:8px 0 2px}.pprev .ph2{--d:60px}.pprev .ht{right:calc(50% - 36px)}
 .hport{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 .hp{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;min-height:0;font-weight:400;position:relative}
 /* zona de ilustración del héroe: x 22–100 %, y 5–55 % de la carta */
@@ -714,8 +715,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.15';
+const APP_VERSION='1.16';
 const CHANGELOG=[
+['1.16','13/12/2026',['Al elegir un mazo guardado para un jugador, se ven sus héroes y ya no hace falta escribirlos.']],
 ['1.15','13/12/2026',['«Ver consejos en el blog» abre directamente el artículo de cada escenario en Vision of the Palantír.']],
 ['1.14','13/12/2026',['Lema bajo el título: «Mis caminos por la Tierra Media…».']],
 ['1.13','13/12/2026',['Título con «Rojo» en rojo y un libro abierto dibujado.']],
@@ -819,15 +821,18 @@ function render(){
 }
 
 /* ---------- formularios ---------- */
-const deckOpts=sel=>`<option value="">— Elegir de mis mazos —</option>`+Object.values(S.decks).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(d=>`<option value="${esc(d.id)}"${sel===d.id?' selected':''}>${esc(d.name||'Mazo')}</option>`).join('');
+const deckOpts=sel=>`<option value="">✎ Escribir a mano</option>`+Object.values(S.decks).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(d=>`<option value="${esc(d.id)}"${sel===d.id?' selected':''}>${esc(d.name||'Mazo')}</option>`).join('');
 function playerFs(i,p,withScore){
   p=p||{};
   return `<fieldset class="pb" data-i="${i}"><legend>Jugador ${i+1}</legend>
   <div class="two"><div><label for="p${i}n">Nombre</label><input id="p${i}n" name="p${i}n" list="dl-name" value="${esc(p.name)}"></div>
   <div><label for="p${i}s">Mazo guardado</label><select id="p${i}s" name="p${i}s" data-deck="${i}">${deckOpts(p.deckId)}</select></div></div>
+  <div class="pprev" id="pv${i}">${p.deckId&&S.decks[p.deckId]?heroPortraits(S.decks[p.deckId]):''}</div>
+  <div class="pman" id="pm${i}"${p.deckId&&S.decks[p.deckId]?' hidden':''}>
   <div class="two"><div><label for="p${i}d">Nombre del mazo</label><input id="p${i}d" name="p${i}d" value="${esc(p.deck)}"></div>
   <div><label for="p${i}l">Enlace RingsDB</label><input id="p${i}l" name="p${i}l" type="url" inputmode="url" placeholder="https://ringsdb.com/…" value="${esc(p.link)}"></div></div>
   <label for="p${i}h">Héroes (separados por comas)</label><input id="p${i}h" name="p${i}h" list="dl-hero" value="${esc(p.heroes)}">
+  <p class="sub" style="margin:4px 0 0">Consejo: importa el mazo en la pestaña Mazos y elígelo arriba; así los héroes salen solos.</p></div>
   ${withScore?`<div class="three"><div><label for="p${i}t">Amenaza</label><input id="p${i}t" name="p${i}t" type="number" inputmode="numeric" value="${esc(p.threat)}"></div>
   <div><label for="p${i}x">Muertos</label><input id="p${i}x" name="p${i}x" type="number" inputmode="numeric" value="${esc(p.dead)}"></div>
   <div><label for="p${i}g">Daño</label><input id="p${i}g" name="p${i}g" type="number" inputmode="numeric" value="${esc(p.damage)}"></div></div><p class="sub" style="margin:4px 0 0">Amenaza final · coste de amenaza de los héroes muertos · daño en los héroes vivos</p>`:''}
@@ -943,7 +948,9 @@ F.addEventListener('change',e=>{
   if(t.name==='scenario'&&$('#sinf'))$('#sinf').innerHTML=sinfo(t.value);
   if(t.name==='np')showPlayers();
   if(t.dataset.tdeck!=null&&t.value){const d=S.decks[t.value];if(d&&d.threat)F['t'+t.dataset.tdeck+'t'].value=d.threat}
-  if(t.dataset.deck!=null&&t.value){const i=t.dataset.deck,d=S.decks[t.value];if(d){F['p'+i+'d'].value=d.name||'';F['p'+i+'l'].value=d.url||'';F['p'+i+'h'].value=(d.heroes||[]).map(h=>h.name).join(', ')||d.heroesText||''}}
+  if(t.dataset.deck!=null){const i=t.dataset.deck,d=S.decks[t.value];
+    if(d){F['p'+i+'d'].value=d.name||'';F['p'+i+'l'].value=d.url||'';F['p'+i+'h'].value=(d.heroes||[]).map(h=>h.name).join(', ')||d.heroesText||''}
+    $('#pm'+i).hidden=!!d;$('#pv'+i).innerHTML=d?heroPortraits(d):'';if(typeof refreshWho==='function')refreshWho()}
   if(t.name==='campaignId'&&F.dataset.kind==='games'&&$('#earnw'))$('#earnw').hidden=!t.value;
   if(t.name==='campaignId'&&t.value&&F.dataset.kind==='games'&&!F.dataset.id){const c=S.camps[t.value];if(c){$('#pls').innerHTML=[0,1,2,3].map(i=>playerFs(i,(c.players||[])[i],true)).join('');F.np.value=Math.max(1,(c.players||[]).length);F.diff.value=c.diff||'Normal';showPlayers()}}
   refreshWho();updScore();
