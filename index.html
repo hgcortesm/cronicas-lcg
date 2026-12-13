@@ -38,6 +38,7 @@ header .scene{position:absolute;inset:0;width:100%;height:100%}
 header .wrap{position:relative;padding-top:calc(30px + env(safe-area-inset-top,0px))}
 header h1{font-size:clamp(32px,7vw,52px);letter-spacing:.01em;text-shadow:0 2px 12px rgba(0,0,0,.6);display:flex;align-items:center;gap:12px}
 header h1 .rojo{color:#e24a3b}
+header p.tag{font-style:italic;font-size:17px;color:#eef3ea;margin:8px 0 4px;max-width:min(26em,80%)}
 .tbook{width:clamp(48px,11vw,72px);height:auto;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
 header h1 em{font-style:normal;color:#f0b35a}
 header p{margin:6px 0 64px;color:#d3dfd0;font-size:16px;max-width:min(30em,74%);text-shadow:0 1px 6px rgba(0,0,0,.7)}
@@ -70,7 +71,8 @@ nav button[aria-selected=true]::after{content:'';display:block;height:3px;margin
 </svg>
 <div class="wrap">
 <h1><svg class="tbook" viewBox="0 0 64 48" aria-hidden="true"><path d="M4 10c9-3 19-3 28 2v32c-9-5-19-5-28-2z" fill="#9e2a22"/><path d="M60 10c-9-3-19-3-28 2v32c9-5 19-5 28-2z" fill="#b8322a"/><path d="M7 12c8-2 16-2 23 2v27c-7-4-15-4-23-2z" fill="#efe4c8"/><path d="M57 12c-8-2-16-2-23 2v27c7-4 15-4 23-2z" fill="#f6edd6"/><path d="M11 18c5-1 10-1 15 1M11 23c5-1 10-1 15 1M11 28c5-1 10-1 15 1M38 19c5-2 10-2 15-1M38 24c5-2 10-2 15-1" stroke="#c9b98f" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="45.5" cy="31" r="4.2" fill="none" stroke="#e0a43c" stroke-width="1.8"/><path d="M32 12v32" stroke="#6d1a15" stroke-width="1.5"/></svg><span>El Libro <span class="rojo">Rojo</span></span></h1>
-<p><b style="color:#f0b35a">Crónicas del LCG</b> · Diario de campañas y partidas de El Señor de los Anillos: El Juego de Cartas</p>
+<p class="tag">Mis caminos por la Tierra Media. Las victorias, las derrotas… y las que aún quedan por jugar.</p>
+<p><b style="color:#f0b35a">Crónicas del LCG</b> · El Señor de los Anillos: El Juego de Cartas</p>
 <div id="status">Cargando…</div>
 <nav role="tablist">
 <button role="tab" data-act="tab" data-v="camps" aria-selected="true">Campañas</button>
@@ -711,8 +713,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.13';
+const APP_VERSION='1.14';
 const CHANGELOG=[
+['1.14','13/12/2026',['Lema bajo el título: «Mis caminos por la Tierra Media…».']],
 ['1.13','13/12/2026',['Título con «Rojo» en rojo y un libro abierto dibujado.']],
 ['1.12','13/12/2026',['La app pasa a llamarse El Libro Rojo, con icono nuevo y acento rojo cuero.','Retratos redondos de los héroes que abarcan toda la ilustración de la carta.']],
 ['1.11','13/12/2026',['Miniaturas de las cartas de héroe en cada mazo; al tocarlas se ve la carta en grande.']],
