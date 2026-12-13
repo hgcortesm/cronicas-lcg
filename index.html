@@ -695,8 +695,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.9';
+const APP_VERSION='1.10';
 const CHANGELOG=[
+['1.10','13/12/2026',['La Guía explica qué es la app y cómo se usa paso a paso.']],
 ['1.9','13/12/2026',['Nueva pestaña Ajustes: guía, copia de seguridad, iconos, música, tus cartas y novedades.','Resumen queda solo para tus estadísticas.']],
 ['1.8','13/12/2026',['La pestaña en la que estás se marca más claramente.','Novedades y versión de la app en Resumen.','Ayudas y cargas solo en partidas de campaña.','Botones más claros: «Jugar con Turno», «Registrar a mano» y «Reiniciar sin registrar».','Los formularios ya no quedan tapados por la barra de estado del iPhone.']],
 ['1.7','13/12/2026',['Guía de la app con el estado del teléfono.','Cronómetro de partida y botones Victoria, Derrota y Abandono.','Duración en partidas, fichas de escenario y Resumen.']],
@@ -720,6 +721,13 @@ function guideHtml(){
   const b=bk(),nIc=Object.keys(ICON).length,nMu=Object.keys(M.names).length;
   const st=(ok,t)=>`<li class="${ok?'ok':'no'}"><span>${ok?'✓':'!'}</span>${t}</li>`;
   return `<details class="card guide"${(!nIc||!b.at)?' open':''}><summary><h3 style="font-size:18px;margin:0">Guía de la app</h3></summary>
+  <h4>Qué es</h4><p style="margin:0;font-size:15px">Un diario para <i>El Señor de los Anillos: El Juego de Cartas</i>: apunta tus campañas y partidas, te guía turno a turno mientras juegas y calcula puntuaciones y estadísticas.</p>
+  <h4>Cómo se usa</h4><ol>
+  <li><b>Mazos:</b> importa tus mazos desde RingsDB (o escribe los héroes).</li>
+  <li><b>Campañas:</b> crea la campaña con sus jugadores y mazos. Las partidas sueltas no necesitan campaña.</li>
+  <li><b>Turno:</b> elige escenario y campaña, sigue los pasos de preparación y pulsa «Iniciar partida». Avanza fase a fase.</li>
+  <li><b>Al terminar:</b> pulsa Victoria, Derrota o Abandono, completa lo que falte (héroes muertos, daño, puntos de victoria, ayudas y cargas) y guarda.</li>
+  <li><b>Resumen:</b> mira tus estadísticas; en cada campaña verás su ruta, su reserva y su puntuación.</li></ol>
   <h4>Estado de este teléfono</h4><ul class="st">
   ${st(b.at,b.at?`Última copia de seguridad: ${new Date(b.at).toLocaleDateString('es')}`:'Aún no has hecho ninguna copia de seguridad')}
   ${st(nIc,nIc?`${nIc} iconos de conjuntos cargados`:'Iconos de conjuntos sin cargar')}
