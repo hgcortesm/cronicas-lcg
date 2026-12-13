@@ -118,6 +118,11 @@ main{padding:20px 0 60px}
 .empty h3{font-size:22px;margin-bottom:8px}
 .eic{width:64px;height:64px;color:var(--gold);margin-bottom:10px}
 .pend{border-style:dashed}
+.clock{margin:0 0 10px;font-size:15px;color:var(--mut)}.clock b{color:var(--ink)}
+.fin{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fin button{min-height:56px;font-size:18px}
+.guide{margin-top:12px}.guide summary{cursor:pointer;list-style:none;display:flex;align-items:center;min-height:36px}.guide summary::after{content:'▾';margin-left:auto;opacity:.6}.guide[open] summary::after{content:'▴'}
+.guide h4{margin:14px 0 6px;font-size:15px;color:var(--gold)}.guide ol,.guide ul{margin:0;padding-left:20px}.guide li{margin:4px 0;font-size:15px}
+.st{list-style:none;padding:0!important}.st li{display:flex;gap:8px;align-items:center}.st span{width:22px;height:22px;border-radius:11px;display:inline-grid;place-items:center;font-size:13px;color:#fff;background:#3f7a3a;flex:none}.st .no span{background:var(--ember)}
 .esets{margin:10px 0 10px;padding:8px 0 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px}.emore summary{cursor:pointer;font-size:14px;color:var(--mut);margin-top:6px;min-height:32px;display:flex;align-items:center}.esl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .eset{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;padding:3px 10px 3px 3px;font-size:14px}.eset img{width:30px;height:30px;border-radius:50%}.eset:not(:has(img)){padding-left:10px}
 .bkb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:light-dark(#fbe9e1,#3a1d13);border:1px solid var(--ember);border-radius:14px;padding:12px 14px;margin-bottom:16px}.bkb div{flex:1 1 200px}.bkb span{display:block;font-size:14px;color:var(--mut)}
@@ -307,8 +312,8 @@ function setsFor(n){
 function setsHtml(n){const r=setsFor(n);if(!r)return'';
   const chip=i=>typeof i==='string'?`<span class="eset"><span>${esc(i.slice(2))}</span></span>`:`<span class="eset">${ICON[i]?`<img src="${ICON[i]}" alt="">`:''}<span>${esc(ESETS[i][0])}</span></span>`;
   return `<div class="esets"><b>${r.ok?'Conjuntos de encuentro':'Conjuntos de la caja'}</b>${r.ok?'':' <span class="mut">· sin comprobar, el del escenario primero</span>'}${r.ok||r.list.length<=4?`<div class="esl">${r.list.map(chip).join('')}</div>`:`<div class="esl">${(r.own&&r.own.length?r.own:r.list.slice(0,1)).map(chip).join('')}</div><details class="emore"><summary>Ver los ${r.list.length-((r.own&&r.own.length)||1)} conjuntos restantes de la caja</summary><div class="esl">${r.list.slice((r.own&&r.own.length)||1).map(chip).join('')}</div></details>`}${Object.keys(ICON).length?'':'<p class="mut" style="margin:6px 0 0;font-size:13px">Carga los iconos en Resumen → Iconos de conjuntos.</p>'}</div>`}
-function hist(n){const gs=Object.values(S.games).filter(g=>g.scenario===n),w=gs.filter(g=>g.result==='win'),sc=w.map(scoreOf).filter(v=>v!=null);return{n:gs.length,w:w.length,best:sc.length?Math.min(...sc):null,last:gs.map(g=>g.date).sort().pop()}}
-function histHtml(n){const h=hist(n);return `<p class="hist">${h.n?`<b>Tu historial:</b> ${h.n} ${h.n===1?'partida':'partidas'} · ${h.w} ${h.w===1?'victoria':'victorias'}${h.best!=null?` · mejor ${h.best} pts`:''}${h.last?` · última ${fdate(h.last)}`:''}`:'<b>Aún no lo has jugado.</b>'}</p>`}
+function hist(n){const gs=Object.values(S.games).filter(g=>g.scenario===n),w=gs.filter(g=>g.result==='win'),sc=w.map(scoreOf).filter(v=>v!=null);const ds=gs.map(g=>num(g.dur)).filter(Boolean);return{n:gs.length,w:w.length,best:sc.length?Math.min(...sc):null,last:gs.map(g=>g.date).sort().pop(),dur:ds.length?ds.reduce((a,b)=>a+b,0)/ds.length:0}}
+function histHtml(n){const h=hist(n);return `<p class="hist">${h.n?`<b>Tu historial:</b> ${h.n} ${h.n===1?'partida':'partidas'} · ${h.w} ${h.w===1?'victoria':'victorias'}${h.best!=null?` · mejor ${h.best} pts`:''}${h.last?` · última ${fdate(h.last)}`:''}${h.dur?` · ⏱ media ${fmtDur(h.dur)}`:''}`:'<b>Aún no lo has jugado.</b>'}</p>`}
 function sinfo(n){const d0=SDATA[n],e=ESD[n];if(!n)return'';if(!d0&&!e)return`<div class="sinfo">${histHtml(n)}${setsHtml(n)}</div>`;const d=d0?d0.slice():[null,null,null,null,null,null,null,null];if(e)d[7]=e[1];
   const sk=v=>v==null?'<span class="mut">—</span><b></b>':`<span class="sk" style="--w:${v*10}%" aria-label="${v} de 10"></span><b>${v}</b>`;
   const pair=(a,b,u)=>a==null?'—':`${a}${u||''} <span class="mut">/ ${b}${u||''}</span>`;
@@ -397,7 +402,7 @@ function campList(){
 
 function gameRow(g,showCamp){
   const c=S.camps[g.campaignId],sc=scoreOf(g);
-  return `<div class="row"><div><b>${esc(esName(g.scenario)||g.scenario||'Escenario')}</b> ${resTxt(g.result)}<div class="mut">${fdate(g.date)}${g.rounds?' · '+esc(g.rounds)+' rondas':''}${has(g.vp)&&+g.vp?' · '+esc(g.vp)+' PV':''}${g.xp?' · '+esc(g.xp)+' PX':''}${showCamp&&c?' · '+esc(c.name):''}${g.diff?' · '+esc(g.diff):''}</div>
+  return `<div class="row"><div><b>${esc(esName(g.scenario)||g.scenario||'Escenario')}</b> ${resTxt(g.result)}<div class="mut">${fdate(g.date)}${g.rounds?' · '+esc(g.rounds)+' rondas':''}${has(g.vp)&&+g.vp?' · '+esc(g.vp)+' PV':''}${g.xp?' · '+esc(g.xp)+' PX':''}${g.dur?' · ⏱ '+fmtDur(g.dur):''}${showCamp&&c?' · '+esc(c.name):''}${g.diff?' · '+esc(g.diff):''}</div>
   ${playersBlock(g.players)}
   ${(g.earned||[]).length?`<div class="clist" style="margin:6px 0">${g.earned.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}</div>`).join('')}</div>`:''}
   ${g.notes?`<div class="mut" style="white-space:pre-wrap">${esc(g.notes)}</div>`:''}</div>
@@ -588,6 +593,13 @@ function setupView(){
   <button class="pri big2" data-act="t-start">▶ Iniciar partida${M.on&&Object.keys(M.names).length?' · con música':''}</button>
   <div class="mbar" style="margin-top:10px"><button data-act="m-toggle" aria-pressed="${M.on}" class="${M.on?'pri':''}">♪ Música ${M.on?'activada':'desactivada'}</button><button data-act="m-setup">Configurar música</button></div>`;
 }
+const fmtDur=m=>{m=Math.round(num(m));if(!m)return'';const h=Math.floor(m/60),r=m%60;return h?`${h} h${r?` ${r} min`:''}`:`${r} min`};
+const elapsed=()=>T.startAt?Math.max(1,Math.round((Date.now()-T.startAt)/60000)):0;
+setInterval(()=>{const c=document.getElementById('tclock');if(c)c.textContent=fmtDur(elapsed())||'menos de 1 min'},30000);
+function finishGame(res){
+  T.finishing=true;saveT();
+  gameForm({date:today(),result:res,scenario:T.scn||'',campaignId:T.camp||'',diff:(T.camp&&S.camps[T.camp]?.diff)||'Normal',rounds:String(T.round),dur:String(elapsed()||''),players:T.pl.slice(0,T.n).map(p=>{const d=p.deckId&&S.decks[p.deckId];return{name:p.name,deckId:p.deckId||'',deck:d?d.name:'',link:d?d.url:'',heroes:d?(d.heroes||[]).map(h=>h.name).join(', '):'',threat:String(num(p.threat))}})});
+}
 function turnView(){
   if(!T.started)return setupView();
   if(T.phase==null)T.phase=0;if(!T.chk)T.chk=[];
@@ -605,6 +617,7 @@ function turnView(){
   <div class="mbar"><button data-act="m-toggle" aria-pressed="${M.on}" class="${M.on?'pri':''}">♪ Música ${M.on?'activada':'desactivada'}</button>
   ${M.on?`<input type="range" id="mvol" min="0" max="1" step="0.05" value="${M.vol}" aria-label="Volumen">`:''}<button data-act="m-setup">Configurar</button></div>
   ${M.on?`<p class="mut" style="margin:-4px 0 10px;font-size:14px">${M.names[pi]?'♪ '+esc(M.names[pi]):MMAP[pi]?'El teléfono olvidó los archivos: Configurar → Elegir varias pistas.':'Sin música asignada para '+ph.toLowerCase()+'.'}</p>`:''}
+  ${T.startAt?`<p class="clock">⏱ Jugando desde las ${new Date(T.startAt).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})} · <b id="tclock">${fmtDur(elapsed())||'menos de 1 min'}</b></p>`:''}
   <div class="step2">${ico(ph,'bgi')}
     <div class="k">${T.scn?esc(esName(T.scn)||T.scn)+' · ':''}Fase ${pi+1} de 7 · Jugador inicial: <b>${esc(tName(T.first))}</b></div>
     <h3>${ph}</h3>
@@ -613,7 +626,9 @@ function turnView(){
   <div class="nav2"><button data-act="t-prev">← Atrás</button><button class="pri" data-act="t-next">${pi===6?'Nueva ronda →':PHASES[pi+1]+' →'}</button></div>
   <div class="bar"><h2 style="font-size:20px">Amenaza</h2><button data-act="t-setup">Jugadores</button></div>
   <div class="thr">${T.pl.slice(0,T.n).map((p,i)=>`<div class="card tp" style="border-top:6px solid ${PCOL[i]}"><div class="nm">${i===T.first?'★ ':''}${esc(tName(i))}</div>${dk(i)&&dk(i)!==tName(i)?`<div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(dk(i))}</div>`:''}${dial(num(p.threat))}${num(p.threat)>=50?'<div class="loss">Eliminado</div>':''}<div class="b"><button data-act="t-thr" data-i="${i}" data-d="-1" aria-label="Bajar amenaza">−</button><button data-act="t-thr" data-i="${i}" data-d="1" aria-label="Subir amenaza">+</button></div></div>`).join('')}</div>
-  <div class="bar" style="margin-top:18px"><button data-act="t-save">Registrar partida con estos datos</button><button data-act="t-reset">Nueva partida</button></div>`;
+  <h2 style="font-size:20px;margin:22px 0 8px">Terminar partida</h2>
+  <div class="fin"><button class="pri" data-act="t-win">🏆 Victoria</button><button data-act="t-loss">Derrota</button></div>
+  <div class="bar" style="margin-top:12px"><button data-act="t-save">Registrar sin terminar</button><button data-act="t-reset">Nueva partida</button></div>`;
 }
 function dial(v){const r=40,c=2*Math.PI*r,f=Math.min(v,50)/50,col=v>=45?'#d2512a':v>=35?'#d9a52b':'var(--moss)';
   return `<svg class="dial" viewBox="0 0 100 100" role="img" aria-label="Amenaza ${v}"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--soft)" stroke-width="9"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="59" text-anchor="middle" font-family="Cinzel,serif" font-size="30" fill="${v>=45?'#d2512a':'currentColor'}">${v}</text></svg>`}
@@ -677,6 +692,25 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
+function guideHtml(){
+  const b=bk(),nIc=Object.keys(ICON).length,nMu=Object.keys(M.names).length;
+  const st=(ok,t)=>`<li class="${ok?'ok':'no'}"><span>${ok?'✓':'!'}</span>${t}</li>`;
+  return `<details class="card guide"${(!nIc||!b.at)?' open':''}><summary><h3 style="font-size:18px;margin:0">Guía de la app</h3></summary>
+  <h4>Estado de este teléfono</h4><ul class="st">
+  ${st(b.at,b.at?`Última copia de seguridad: ${new Date(b.at).toLocaleDateString('es')}`:'Aún no has hecho ninguna copia de seguridad')}
+  ${st(nIc,nIc?`${nIc} iconos de conjuntos cargados`:'Iconos de conjuntos sin cargar')}
+  ${st(nMu,nMu?`${nMu} de 7 fases con música`:'Música sin asignar')}</ul>
+  <h4>Si cambias de teléfono o borras los datos</h4><ol>
+  <li><b>Instala la app:</b> abre <span class="mut">hgcortesm.github.io/cronicas-lcg</span> en Safari → Compartir → Añadir a pantalla de inicio.</li>
+  <li><b>Recupera tus datos:</b> Resumen → Copia de seguridad → «Cargar copia» y elige el último archivo <span class="mut">cronicas-lcg-FECHA.json</span> (en Archivos/iCloud).</li>
+  <li><b>Iconos:</b> Resumen → Iconos de conjuntos → elige el PDF «conjuntos de encuentro».</li>
+  <li><b>Música:</b> Turno → Configurar música → «Elegir varias pistas» y selecciona tus MP3 a la vez.</li>
+  <li><b>Mazos:</b> ya vienen en la copia; si cambian en RingsDB, pulsa «Actualizar» en cada mazo.</li></ol>
+  <h4>Bueno saber</h4><ul>
+  <li>Todo se guarda solo en este teléfono: <b>descarga una copia después de jugar</b> y guárdala en iCloud.</li>
+  <li>Funciona sin conexión, salvo importar mazos, ver cartas nuevas y los enlaces externos.</li>
+  <li>Las actualizaciones llegan al abrir la app con internet (a veces hay que cerrarla y abrirla dos veces).</li>
+  <li>En Turno, «Iniciar partida» empieza el cronómetro y «Victoria» o «Derrota» lo para y registra la partida con su duración.</li></ul></details>`}
 function iconsHtml(){const n=Object.keys(ICON).length;return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Iconos de conjuntos</h3><p class="mut" style="margin:0 0 8px">${n?`${n} iconos cargados en este teléfono.`:'Elige el PDF «conjuntos de encuentro» desde Archivos/iCloud. La app recorta los iconos y los guarda; solo hace falta una vez.'}</p><label class="mfile">${n?'Volver a cargar el PDF':'Cargar iconos desde el PDF'}<input type="file" accept=".pdf,application/pdf" data-icpdf="1"></label><p class="mut" id="icm" style="margin:6px 0 0"></p></div>`}
 function customHtml(){const cc=customCards();if(!cc.length)return'';
   return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Tus cartas</h3><p class="mut" style="margin:0 0 6px">Ayudas y cargas personalizadas. Renombrar o borrar aquí las cambia en todas tus campañas y partidas.</p>
@@ -685,7 +719,7 @@ function bars(rows,max){return rows.map(([k,n,v])=>`<div class="hb"><span>${esc(
 function stats(){
   const gs=Object.values(S.games);
   let h=`<div class="bar"><h2>Estadísticas</h2><button data-act="export">Copia de seguridad</button></div>`;
-  if(!gs.length)return h+`<div class="card empty"><h3>Sin datos aún</h3><p class="mut">Las estadísticas aparecen al registrar partidas.</p></div>`+iconsHtml()+customHtml();
+  if(!gs.length)return h+`<div class="card empty"><h3>Sin datos aún</h3><p class="mut">Las estadísticas aparecen al registrar partidas.</p></div>`+guideHtml()+iconsHtml()+customHtml();
   const w=gs.filter(g=>g.result==='win');const scs=w.map(scoreOf).filter(v=>v!=null);
   const best=scs.length?Math.min(...scs):'—',avg=scs.length?Math.round(scs.reduce((a,b)=>a+b,0)/scs.length):'—';
   const byS={},byH={},byD={};
@@ -698,8 +732,9 @@ function stats(){
   return h+`<div class="kpis"><div class="card"><div class="mut">Partidas</div><div class="big">${gs.length}</div></div>
   <div class="card"><div class="mut">Victorias</div><div class="big">${Math.round(w.length/gs.length*100)}%</div><div class="mut">${w.length} de ${gs.length}</div></div>
   <div class="card"><div class="mut">Mejor puntuación</div><div class="big">${best}</div><div class="mut">media ${avg}</div></div>
-  <div class="card"><div class="mut">Campañas</div><div class="big">${Object.keys(S.camps).length}</div></div></div>
-  <div class="sec">${blk('Escenarios más jugados',s,'')}${blk('Mazos más usados',dk,'Elige mazos al registrar partidas.')}${blk('Héroes más usados',hr,'Anota los héroes en las partidas.')}</div>`+iconsHtml()+customHtml();
+  <div class="card"><div class="mut">Campañas</div><div class="big">${Object.keys(S.camps).length}</div></div>
+  ${(()=>{const ds=gs.map(g=>num(g.dur)).filter(Boolean);return ds.length?`<div class="card"><div class="mut">Tiempo jugado</div><div class="big" style="font-size:30px">${fmtDur(ds.reduce((a,b)=>a+b,0))}</div><div class="mut">media ${fmtDur(ds.reduce((a,b)=>a+b,0)/ds.length)} por partida</div></div>`:''})()}</div>
+  <div class="sec">${blk('Escenarios más jugados',s,'')}${blk('Mazos más usados',dk,'Elige mazos al registrar partidas.')}${blk('Héroes más usados',hr,'Anota los héroes en las partidas.')}</div>`+guideHtml()+iconsHtml()+customHtml();
 }
 
 function fillLists(){
@@ -807,7 +842,8 @@ function gameForm(g,campId){
   ${npSel(n)}<div id="pls">${[0,1,2,3].map(i=>playerFs(i,(g.players||[])[i],true)).join('')}</div>
   <div class="two"><div><label for="gn">Rondas</label><input id="gn" name="rounds" type="number" inputmode="numeric" value="${esc(g.rounds)}"></div>
   <div><label for="gv">Puntos de victoria</label><input id="gv" name="vp" type="number" inputmode="numeric" value="${esc(g.vp)}"></div>
-  <div><label for="gx">Experiencia (PX)</label><input id="gx" name="xp" type="number" inputmode="numeric" value="${esc(g.xp)}"></div></div>
+  <div><label for="gx">Experiencia (PX)</label><input id="gx" name="xp" type="number" inputmode="numeric" value="${esc(g.xp)}"></div>
+  <div><label for="gdu">Duración (minutos)</label><input id="gdu" name="dur" type="number" inputmode="numeric" value="${esc(g.dur)}"></div></div>
   <div class="scorebox"><div><b>Puntuación del escenario</b><div style="font-size:14px;color:#b9cbb5">Amenaza + héroes muertos + daño + 10 × rondas − PV</div></div><div class="big" id="sc">—</div></div>
   <label>Ayudas ganadas</label><p class="sub" style="margin:0 0 6px">Se añaden a la reserva de campaña; cada ayuda va al mazo de un jugador.</p><div id="earnedb">${(g.earned||[]).filter(x=>x.type!=='burden').map(x=>cardRow(x,'eb',(S.camps[g.campaignId]||camp)?.cycle,'boon')).join('')}</div>
   <button type="button" data-act="add-row" data-grp="eb" data-to="earnedb" data-only="boon">+ Añadir ayuda</button>
@@ -871,11 +907,12 @@ F.addEventListener('submit',e=>{
     ['name','cycle','diff','fallen','threatPenalty','notes'].forEach(k=>o[k]=val(k));delete o.boons;delete o.burdens;
     o.players=readPlayers(F,false);o.cards=readCards('c');
   }else{
-    ['scenario','date','result','campaignId','diff','rounds','vp','xp','notes'].forEach(k=>o[k]=val(k));
+    ['scenario','date','result','campaignId','diff','rounds','vp','xp','dur','notes'].forEach(k=>o[k]=val(k));
     o.players=readPlayers(F,true);o.earned=readCards('e');
     const s=calcScore({...o,score:''});o.score=o.result==='win'&&s!=null?s:'';
   }
   put(kind,o);closeSheet();
+  if(kind==='games'&&T.finishing){T.started=false;T.startAt=null;T.finishing=false;T.schk=[];T.phase=0;T.chk=[];T.round=1;saveT();render()}
 });
 
 function exportForm(){
@@ -917,7 +954,7 @@ document.addEventListener('click',e=>{
   else if(a==='t-go'){T.phase=+b.dataset.i;T.chk=[];saveT();render();music()}
   else if(a==='m-toggle'){M.on=!M.on;saveM();render();music()}
   else if(a==='s-chk'){e.preventDefault();const i=+b.dataset.i;T.schk=T.schk.includes(i)?T.schk.filter(x=>x!==i):[...T.schk,i];saveT();render()}
-  else if(a==='t-start'){for(let i=0;i<T.n;i++)T.pl[i].threat=startThreat(i);T.started=true;T.phase=0;T.round=1;T.chk=[];saveT();render();music();window.scrollTo({top:0})}
+  else if(a==='t-start'){for(let i=0;i<T.n;i++)T.pl[i].threat=startThreat(i);T.started=true;T.startAt=Date.now();T.finishing=false;T.phase=0;T.round=1;T.chk=[];saveT();render();music();window.scrollTo({top:0})}
   else if(a==='m-setup')musicForm();
   else if(a==='m-rm'){setTrack(+b.dataset.i,null).then(musicForm)}
   else if(a==='t-chk'){e.preventDefault();const i=+b.dataset.i;T.chk=T.chk||[];T.chk=T.chk.includes(i)?T.chk.filter(x=>x!==i):[...T.chk,i];saveT();render()}
@@ -925,7 +962,9 @@ document.addEventListener('click',e=>{
   else if(a==='t-thr'){const p=T.pl[+b.dataset.i];p.threat=Math.max(0,num(p.threat)+ +b.dataset.d);saveT();render()}
   else if(a==='t-setup')turnForm();
   else if(a==='t-reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Toca otra vez';b.classList.add('pri');return}
-    T.started=false;T.schk=[];T.phase=0;T.chk=[];T.round=1;T.pl.forEach(p=>{const d=p.deckId&&S.decks[p.deckId];p.threat=d&&d.threat?num(d.threat):p.threat});saveT();render()}
+    T.started=false;T.startAt=null;T.finishing=false;T.schk=[];T.phase=0;T.chk=[];T.round=1;T.pl.forEach(p=>{const d=p.deckId&&S.decks[p.deckId];p.threat=d&&d.threat?num(d.threat):p.threat});saveT();render()}
+  else if(a==='t-win')finishGame('win');
+  else if(a==='t-loss')finishGame('loss');
   else if(a==='t-save'){gameForm({date:today(),result:'win',scenario:T.scn||'',campaignId:T.camp||'',diff:(T.camp&&S.camps[T.camp]?.diff)||'Normal',rounds:String(T.round),players:T.pl.slice(0,T.n).map(p=>{const d=p.deckId&&S.decks[p.deckId];return{name:p.name,deckId:p.deckId||'',deck:d?d.name:'',link:d?d.url:'',heroes:d?(d.heroes||[]).map(h=>h.name).join(', '):'',threat:String(num(p.threat))}})})}
   else if(a==='card')showCard(b.dataset.code,b.dataset.name);
   else if(a==='dl-backup'){const blob=new Blob([JSON.stringify({app:'cronicas-lcg',fecha:new Date().toISOString(),camps:S.camps,games:S.games,decks:S.decks},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='cronicas-lcg-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);setBk({at:Date.now(),snooze:0});const m=$('#bkm');if(m)m.textContent='Copia descargada.';else render()}
