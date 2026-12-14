@@ -128,6 +128,8 @@ main{padding:20px 0 60px}
 .eic{width:64px;height:64px;color:var(--gold);margin-bottom:10px}
 .pend{border-style:dashed}
 .pprev .hport{margin:8px 0 2px}
+#hpick .hp.sel .ph2{outline:3px solid var(--gold,#c9a227);outline-offset:3px}#hpick .hport{margin:4px 0 0}
+.hres{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:6px 8px;margin:6px 0 0;min-height:56px;font-weight:400}.hres .ph2{--d:44px;flex:none;border-width:2px}
 .phprev{width:100%;max-height:260px;object-fit:cover;border-radius:12px;display:block}.phth{display:block;padding:0;border:0;background:none;min-height:0;margin:8px 0 2px}.phth img{width:120px;height:90px;object-fit:cover;border-radius:10px;display:block;box-shadow:0 2px 8px rgba(0,0,0,.25)}.hp.dead .ph2{filter:grayscale(1);opacity:.55}.hp.dead .hn{text-decoration:line-through;opacity:.7}.pprev .ph2{--d:60px}.pprev .ht{right:calc(50% - 36px)}
 .hport{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 .hp{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;min-height:0;font-weight:400;position:relative}
@@ -408,7 +410,7 @@ function heroChips(p,deadSet){
   return list.map(h=>`<span class="chip${deadSet&&deadSet.has((h.name||'').toLowerCase())?' dead':''}" style="--sp:${SPH[h.sphere]||'transparent'}">${esc(h.name)}${h.threat!=null?`<small>${esc(h.threat)}</small>`:''}</span>`).join('');
 }
 function playersBlock(players,fallen,still){
-  const dead0=new Set(splitH(fallen).map(s=>s.toLowerCase()));
+  const dead0=new Set(splitH(fallen).map(s=>normN(s)));
   return (players||[]).filter(p=>p.name||p.heroes||p.deck||p.deckId).map(p=>{
     const d=p.deckId&&S.decks[p.deckId];const dn=p.deck||(d&&d.name)||'';const link=still?'':safeUrl(p.link||(d&&d.url));
     return `<div class="pdeck"><b>${esc(p.name||'Jugador')}</b>${dn?` · <span class="mut">${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(dn)}</a>`:esc(dn)}</span>`:''}${(()=>{const list=d&&d.heroes&&d.heroes.length?d.heroes:splitH(p.heroes).map(n=>({name:n}));return list.length?`<div class="pprev">${heroPortraits({heroes:list},new Set([...dead0,...(p.deadHeroes||[]).map(x=>x.toLowerCase())]),still)}</div>`:''})()}</div>`}).join('');
@@ -623,7 +625,7 @@ const SETUP=[
 const CSETUP=['Modo campaña','Añade las cargas de la reserva de campaña al mazo de encuentros y cada ayuda al mazo de su jugador. La penalización de amenaza de la campaña se suma a la amenaza inicial.'];
 function startThreat(i){const p=T.pl[i];const d=p.deckId&&S.decks[p.deckId];const c=T.camp&&S.camps[T.camp];return (d&&d.threat?num(d.threat):num(p.threat))+(c?num(c.threatPenalty):0)}
 function nextScn(c){const r=c&&ROUTES.find(x=>x[0]===c.cycle);if(!r)return'';const done=new Set(campGames(c.id).filter(g=>g.result==='win').map(g=>g.scenario));return r[1].find(x=>!done.has(x))||''}
-function fallenSet(c){return new Set(splitH(c&&c.fallen||'').map(x=>x.trim().toLowerCase()).filter(Boolean))}
+function fallenSet(c){return new Set(splitH(c&&c.fallen||'').map(x=>normN(x)).filter(Boolean))}
 function setCampT(id){T.camp=id;const c=S.camps[id];if(c&&(c.players||[]).length){T.n=Math.min(4,c.players.length);c.players.slice(0,4).forEach((p,i)=>{T.pl[i]={...T.pl[i],name:p.name||'',deckId:p.deckId||''}});T.first=Math.min(T.first,T.n-1)}const nx=nextScn(c);if(nx)T.scn=nx}
 function setupView(){
   if(!T.schk)T.schk=[];
@@ -637,7 +639,7 @@ function setupView(){
     <label for="tc">Campaña</label><select id="tc" name="tcamp"><option value="">Partida suelta</option>${Object.values(S.camps).map(x=>`<option value="${esc(x.id)}"${T.camp===x.id?' selected':''}>${esc(x.name||'Sin nombre')}</option>`).join('')}</select>
     ${c?`<div class="sinfo"><b>Reserva de campaña</b>${cards.length?`<div class="clist" style="margin-top:6px">${cards.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}</div>`).join('')}</div>`:'<p class="mut" style="margin:4px 0 0">Sin ayudas ni cargas todavía.</p>'}<p style="margin:6px 0 0">Penalización de amenaza: <b>+${num(c.threatPenalty)}</b></p></div>`:''}
   </div>
-  ${(()=>{const fs=fallenSet(c);if(!fs.size)return'';const bad=[],badD=[];T.pl.slice(0,T.n).forEach((p,i)=>{const d=p.deckId&&S.decks[p.deckId];(d&&d.heroes||[]).forEach(h=>{if(fs.has((h.name||'').toLowerCase())){bad.push(`${h.name} (${tName(i)})`);badD.push(p.deckId)}})});return bad.length?`<div class="sinfo" style="margin:0 0 12px;border:1px solid #c0392b;background:rgba(192,57,43,.13)"><b style="color:#c0392b">⚠ Héroes caídos en esta campaña</b><p class="sub" style="margin:2px 0 0">${esc(bad.join(', '))} ${bad.length===1?'cayó':'cayeron'} en esta campaña y no ${bad.length===1?'puede':'pueden'} volver a usarse. Cámbia${bad.length===1?'lo':'los'} en el mazo: cada sustituto suma +1 a la penalización de amenaza de la campaña.</p><div class="bar" style="margin:8px 0 0">${[...new Set(badD)].map(id=>`<button type="button" data-act="edit-deck" data-id="${esc(id)}">Cambiar héroe en «${esc(S.decks[id].name||'mazo')}»</button>`).join('')}<button type="button" data-act="edit-camp" data-id="${esc(c.id)}">Editar campaña</button></div></div>`:''})()}
+  ${(()=>{const fs=fallenSet(c);if(!fs.size)return'';const bad=[],badD=[];T.pl.slice(0,T.n).forEach((p,i)=>{const d=p.deckId&&S.decks[p.deckId];(d&&d.heroes||[]).forEach(h=>{if(fs.has(normN(h.name))){bad.push(`${h.name} (${tName(i)})`);badD.push(p.deckId)}})});return bad.length?`<div class="sinfo" style="margin:0 0 12px;border:1px solid #c0392b;background:rgba(192,57,43,.13)"><b style="color:#c0392b">⚠ Héroes caídos en esta campaña</b><p class="sub" style="margin:2px 0 0">${esc(bad.join(', '))} ${bad.length===1?'cayó':'cayeron'} en esta campaña y no ${bad.length===1?'puede':'pueden'} volver a usarse. Cámbia${bad.length===1?'lo':'los'} en el mazo: cada sustituto suma +1 a la penalización de amenaza de la campaña.</p><div class="bar" style="margin:8px 0 0">${[...new Set(badD)].map(id=>`<button type="button" data-act="edit-deck" data-id="${esc(id)}">Cambiar héroe en «${esc(S.decks[id].name||'mazo')}»</button>`).join('')}<button type="button" data-act="edit-camp" data-id="${esc(c.id)}">Editar campaña</button></div></div>`:''})()}
   <div class="bar"><h2 style="font-size:20px">Jugadores</h2><button data-act="t-setup">Editar</button></div>
   <div class="card" style="margin-bottom:12px">${T.pl.slice(0,T.n).map((p,i)=>{const d=p.deckId&&S.decks[p.deckId];return `<div class="pdeck" style="border-left-color:${PCOL[i]}"><b>${i===T.first?'★ ':''}${esc(tName(i))}</b>${d&&d.name!==tName(i)?` · <span class="mut">${esc(d.name)}</span>`:''}${d?`<div class="pprev">${heroPortraits(d,fallenSet(c))}</div>`:''}<span class="mut">Amenaza inicial: <b>${startThreat(i)}</b></span></div>`}).join('')}</div>
   <div class="step2"><div class="k">Antes de la primera ronda</div><h3>Preparación</h3><div class="slist">${steps.map((x,i)=>{const ck=T.schk.includes(i);return `<details class="srow${ck?' ck':''}"><summary><button class="tick" data-act="s-chk" data-i="${i}" aria-pressed="${ck}" aria-label="Marcar paso">${ck?'✓':''}</button><span>${x[0]}</span></summary><p>${x[1]}</p></details>`}).join('')}</div></div>
@@ -724,13 +726,36 @@ async function showCard(code,name){
   box.innerHTML=`<img alt="${esc(c.name)}" src="${esc(cardImg(c))}"><p class="mut"><a href="${RDB}/card/${esc(c.code)}" target="_blank" rel="noopener">Ver en RingsDB</a></p>`;
   box.querySelector('img').onerror=function(){this.replaceWith(Object.assign(document.createElement('p'),{className:'mut',textContent:'Esta carta no tiene imagen en RingsDB.'}))};
 }
-function heroCode(h){if(h.code)return h.code;if(!CARDDB)return'';const c=[...CARDDB.values()].filter(x=>x.type_code==='hero'&&x.name===h.name);return((h.sphere&&c.find(x=>x.sphere_code===h.sphere))||c[0]||{}).code||''}
+function heroCode(h){if(h.code)return h.code;if(!CARDDB)return'';const c=findHero(h.name,h.sphere);return c?c.code:''}
+/* ---- búsqueda de héroes tolerante a errores ---- */
+const normN=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+let HEROIX=null;const HEROFIND=new Map();
+function heroIndex(){if(HEROIX||!CARDDB)return HEROIX||[];const seen=new Set();HEROIX=[];for(const c of CARDDB.values()){if(c.type_code!=='hero')continue;const k=c.name+'|'+c.sphere_code;if(seen.has(k))continue;seen.add(k);HEROIX.push({c,n:normN(c.name)})}return HEROIX}
+function searchHeroes(q,max=8){const n=normN(q);if(!n)return[];const ix=heroIndex();const out=[];
+  for(const h of ix){let sc=null;if(h.n===n)sc=0;else if(h.n.startsWith(n))sc=1;else if(h.n.includes(n))sc=2;else{const w=h.n.split(' ');const d=Math.min(lev(n,h.n),...w.map(x=>lev(n,x)));if(d<=Math.max(1,Math.floor(n.length/4)))sc=3+d}
+    if(sc!=null)out.push([sc,h.c])}
+  return out.sort((a,b)=>a[0]-b[0]||a[1].name.localeCompare(b[1].name)).slice(0,max).map(x=>x[1])}
+function findHero(name,sphere){const k=normN(name)+'|'+(sphere||'');if(HEROFIND.has(k))return HEROFIND.get(k);if(!CARDDB)return null;
+  const r=searchHeroes(name,20);const best=r.length?(r.filter(c=>normN(c.name)===normN(r[0].name)).find(c=>!sphere||c.sphere_code===sphere)||r[0]):null;HEROFIND.set(k,best);return best}
+/* selector de héroes en el formulario del mazo */
+const DH={list:[],sel:null};
+function dhRender(){const box=$('#hpick');if(!box)return;
+  box.innerHTML=DH.list.length?`<div class="hport">${DH.list.map((h,i)=>{const c=h.code&&CARDDB&&CARDDB.get(h.code);const img=h.code?cardImg(c||{code:h.code}):'';
+    return `<button type="button" class="hp${DH.sel===i?' sel':''}" data-act="dh-sel" data-i="${i}" style="--sp:${SPH[h.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((h.name||'?')[0])}</span><span class="hn">${esc(h.name)}</span>${h.threat!=null?`<span class="ht">${esc(h.threat)}</span>`:''}</button>`}).join('')}</div>`:'';
+  const tip=$('#hqtip');if(tip)tip.textContent=DH.sel!=null?`Busca el héroe que sustituye a ${DH.list[DH.sel].name}. Toca otra vez su retrato para cancelar.`:DH.list.length<3?'Busca un héroe para añadirlo, o toca un retrato para sustituirlo.':'Toca el retrato del héroe que quieres sustituir.';
+  const dh=$('#dh');if(dh)dh.value=DH.list.map(h=>h.name).join(', ')}
+function dhResults(){const q=$('#hq')?.value||'',box=$('#hres');if(!box)return;
+  if(!q.trim()){box.innerHTML='';return}
+  if(!CARDDB){box.innerHTML='<p class="mut">Cargando cartas de RingsDB…</p>';cardsDB().then(dhResults).catch(()=>{box.innerHTML='<p class="loss">Sin conexión: no puedo buscar héroes ahora.</p>'});return}
+  const r=searchHeroes(q);
+  box.innerHTML=r.length?r.map(c=>`<button type="button" class="hres" data-act="dh-pick" data-code="${esc(c.code)}"><span class="ph2" style="--sp:${SPH[c.sphere_code]||'var(--line)'};background-image:url('${esc(cardImg(c))}')"></span><span><b>${esc(c.name)}</b><br><span class="mut">${esc(c.sphere_name||c.sphere_code||'')} · amenaza ${esc(c.threat??'?')}${c.pack_name?' · '+esc(c.pack_name):''}</span></span></button>`).join(''):'<p class="mut">Ningún héroe se parece a eso.</p>'}
 let heroLookup=false;
 function heroPortraits(d,dead,still,pick){
   const hs=d.heroes&&d.heroes.length?d.heroes:splitH(d.heroesText).map(n=>({name:n}));if(!hs.length)return'';
   if(!CARDDB&&!heroLookup&&hs.some(h=>!h.code)){heroLookup=true;cardsDB().then(()=>{if(['decks','games','camps','turn'].includes(S.view))render()}).catch(()=>{})}
   return `<div class="hport">${hs.map(h=>{const code=heroCode(h);const img=code?cardImg((CARDDB&&CARDDB.get(code))||{code}):'';
-    const rip=dead&&dead.has((h.name||'').toLowerCase());
+    const rip=dead&&(dead.has((h.name||'').toLowerCase())||dead.has(normN(h.name)));
     const tg=still?'span':'button';
     const pk=pick!=null?` type="button" data-act="dead-h" data-i="${pick}" data-name="${esc(h.name)}" data-th="${esc(h.threat??'')}" aria-pressed="${!!rip}"`:'';
     return `<${tg} class="hp${rip?' dead':''}"${still?'':pk||` data-act="card" data-code="${esc(code)}" data-name="${esc(h.name)}"`} style="--sp:${SPH[h.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((h.name||'?')[0])}</span><span class="hn">${rip&&pick!=null?'☠ ':''}${esc(h.name)}</span>${h.threat!=null?`<span class="ht">${esc(h.threat)}</span>`:''}</${tg}>`}).join('')}</div>`}
@@ -761,8 +786,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.35';
+const APP_VERSION='1.36';
 const CHANGELOG=[
+['1.36','14/12/2026',['Buscador de héroes con retratos al editar un mazo: vale con parte del nombre, sin tildes o con algún error.','Toca un héroe del mazo y elige su sustituto en el buscador.','Los nombres de héroes escritos a mano se reconocen aunque no sean exactos.']],
 ['1.35','14/12/2026',['Sustituir héroes: al editar un mazo, cambia el nombre del héroe y la app busca su carta, retrato, esfera y amenaza.','El aviso de héroes caídos tiene botones para cambiar el héroe en el mazo o editar la campaña.']],
 ['1.34','14/12/2026',['Al guardar una partida, toca los retratos de los héroes que murieron: se calcula «Muertos» y, si ganáis una partida de campaña, pasan solos a héroes caídos.','Los héroes muertos salen en gris en el historial de partidas.']],
 ['1.33','14/12/2026',['Campañas: botón «Jugar el siguiente escenario», que prepara el Turno con escenario, jugadores, mazos y amenaza.','Al elegir una campaña en el Turno se preselecciona su siguiente escenario.','Aviso si algún mazo lleva un héroe caído en la campaña (y su retrato sale en gris).']],
@@ -1179,10 +1205,15 @@ function deckForm(d){
   <label for="du">Enlace RingsDB</label><input id="du" name="url" type="url" inputmode="url" placeholder="https://ringsdb.com/decklist/view/…" value="${esc(d.url)}">
   <div class="bar" style="margin:8px 0 0"><button type="button" class="pri" data-act="d-import">Importar desde RingsDB</button><span class="mut" id="dimp"></span></div>
   <label for="dn">Nombre del mazo</label><input id="dn" name="name" value="${esc(d.name)}">
-  <label for="dh">Héroes</label><p class="sub" style="margin:0 0 6px">Separados por comas. Para sustituir a un héroe (por ejemplo, uno caído en campaña), cambia aquí su nombre. Ojo: «Actualizar» desde RingsDB volvería a poner los héroes de allí.</p><input id="dh" name="heroesText" list="dl-hero" value="${esc(d.heroesText||(d.heroes||[]).map(h=>h.name).join(', '))}">
+  <label for="hq">Héroes</label><div id="hpick"></div><p class="sub" id="hqtip" style="margin:4px 0 6px"></p>
+  <input id="hq" type="search" placeholder="Buscar héroe (vale con parte del nombre)…" autocomplete="off"><div id="hres"></div>
+  <input id="dh" name="heroesText" type="hidden" value="${esc(d.heroesText||(d.heroes||[]).map(h=>h.name).join(', '))}">
+  <p class="sub" style="margin:6px 0 0">Para sustituir a un héroe caído, toca su retrato y busca el nuevo. Ojo: «Actualizar» desde RingsDB volvería a poner los héroes de allí.</p>
   <label for="dt">Lista de cartas</label><textarea id="dt" name="listText" style="min-height:140px" placeholder="Pega aquí la exportación del mazo de RingsDB (texto o Markdown), por ejemplo:&#10;Hero (3)&#10;1x Aragorn (Core Set)&#10;Ally (20)&#10;3x Gandalf (Core Set)">${esc(d.listText)}</textarea>
   <p class="sub">Si no puedes importar, pega la lista exportada de RingsDB; los héroes se toman de la lista si los dejas vacíos.</p>
   ${foot}`,'decks',d.id);
+  DH.list=(d.heroes&&d.heroes.length?d.heroes:splitH(d.heroesText).map(n=>({name:n}))).map(h=>({...h}));DH.sel=null;dhRender();
+  if(DH.list.some(h=>!h.code))cardsDB().then(()=>{DH.list.forEach(h=>{if(!h.code){const c=findHero(h.name,h.sphere);if(c)Object.assign(h,{name:c.name,code:c.code,sphere:c.sphere_code,threat:c.threat})}});dhRender()}).catch(()=>{});
 }
 
 const F=$('#f');
@@ -1224,9 +1255,10 @@ F.addEventListener('submit',e=>{
     const m=o.url.match(/ringsdb\.com\/(decklist|deck)\/view\/(\d+)/);o.rkind=m?m[1]:'';o.rid=m?m[2]:'';
     o.pending=false;
     if(!o.name&&!o.url&&!o.list.length){closeSheet();return}
-    if(o.heroes&&o.heroes.length){const names=splitH(o.heroesText);const cur=o.heroes.map(h=>h.name);
+    if(DH.list.length&&DH.list.every(h=>h.code)&&DH.list.map(h=>h.name).join('|')!==(o.heroes||[]).map(h=>h.name).join('|')){o.heroes=DH.list.map(h=>({...h}));o.threat=o.heroes.reduce((a,h)=>a+(+h.threat||0),0);o.edited=true}
+    else if(o.heroes&&o.heroes.length){const names=splitH(o.heroesText);const cur=o.heroes.map(h=>h.name);
       if(names.length&&names.join('|')!==cur.join('|')){const by=new Map(o.heroes.map(h=>[h.name.toLowerCase(),h]));o.heroes=names.map(n=>by.get(n.toLowerCase())||{name:n});o.edited=true;
-        const fill=()=>{let ch=false;o.heroes.forEach(h=>{if(h.code)return;const c=heroCode(h)&&CARDDB.get(heroCode(h));if(c){h.code=c.code;h.sphere=c.sphere_code;h.threat=c.threat;ch=true}});
+        const fill=()=>{let ch=false;o.heroes.forEach(h=>{if(h.code)return;const c=findHero(h.name,h.sphere);if(c){h.name=c.name;h.code=c.code;h.sphere=c.sphere_code;h.threat=c.threat;ch=true}});
           const t=o.heroes.reduce((a,h)=>a+(+h.threat||0),0);if(o.heroes.every(h=>h.threat!=null))o.threat=t;if(ch)put('decks',S.decks[o.id]?{...S.decks[o.id],heroes:o.heroes,threat:o.threat}:o)};
         if(CARDDB)setTimeout(fill,0);else cardsDB().then(fill).catch(()=>{})}}
   }else if(kind==='camps'){
@@ -1238,7 +1270,7 @@ F.addEventListener('submit',e=>{
     o.players=readPlayers(F,true);o.earned=o.campaignId?readCards('e'):[];
     const s=calcScore({...o,score:''});o.score=o.result==='win'&&s!=null?s:'';
     const cmp=o.campaignId&&S.camps[o.campaignId];
-    if(cmp&&o.result==='win'){const add=o.players.flatMap(p=>p.deadHeroes||[]);if(add.length){const cur=splitH(cmp.fallen||'');const low=new Set(cur.map(x=>x.toLowerCase()));const nw=add.filter(x=>!low.has(x.toLowerCase()));if(nw.length){put('camps',{...cmp,fallen:[...cur,...nw].join(', ')},true);setTimeout(()=>status(`${nw.join(', ')} ${nw.length===1?'pasa':'pasan'} a héroes caídos de la campaña`),50)}}}
+    if(cmp&&o.result==='win'){const add=o.players.flatMap(p=>p.deadHeroes||[]);if(add.length){const cur=splitH(cmp.fallen||'');const low=new Set(cur.map(x=>normN(x)));const nw=add.filter(x=>!low.has(normN(x)));if(nw.length){put('camps',{...cmp,fallen:[...cur,...nw].join(', ')},true);setTimeout(()=>status(`${nw.join(', ')} ${nw.length===1?'pasa':'pasan'} a héroes caídos de la campaña`),50)}}}
     if(PH.form!==undefined){if(PH.form){phPut(id,PH.form).then(render);o.photo=true}else{phDel(id);delete o.photo}PH.form=undefined;if(PH.formUrl){URL.revokeObjectURL(PH.formUrl);PH.formUrl=''}}
   }
   put(kind,o);closeSheet();
@@ -1291,6 +1323,10 @@ document.addEventListener('click',e=>{
   else if(a==='share-game')shareGame(id);
   else if(a==='sh-go'){if(SHARE)navigator.share({files:[SHARE.file],title:'El Libro Rojo · partida'}).catch(()=>{})}
   else if(a==='gloss')glossForm();
+  else if(a==='dh-sel'){const i=+b.dataset.i;DH.sel=DH.sel===i?null:i;dhRender();if(DH.sel!=null)$('#hq')?.focus()}
+  else if(a==='dh-pick'){const c=CARDDB&&CARDDB.get(b.dataset.code);if(!c)return;const h={name:c.name,code:c.code,sphere:c.sphere_code,threat:c.threat};
+    if(DH.sel!=null)DH.list[DH.sel]=h;else if(DH.list.length<3)DH.list.push(h);else{$('#hqtip').textContent='Ya hay 3 héroes: toca primero el que quieres sustituir.';return}
+    DH.sel=null;$('#hq').value='';$('#hres').innerHTML='';dhRender()}
   else if(a==='dead-h'){const i=b.dataset.i,inp=F['p'+i+'k'];if(!inp)return;const set=new Set(inp.value?inp.value.split('|'):[]),nm=b.dataset.name;
     if(set.has(nm))set.delete(nm);else set.add(nm);inp.value=[...set].join('|');
     const on=set.has(nm);b.classList.toggle('dead',on);b.setAttribute('aria-pressed',on);b.querySelector('.hn').textContent=(on?'☠ ':'')+nm;
@@ -1329,7 +1365,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset&&t.dataset.icpdf&&t.files&&t.files[0]){const m=x=>{const el=$('#icm');if(el)el.textContent=x};loadIconsPdf(t.files[0],m).then(n=>{render();setTimeout(()=>m(n+' iconos cargados ✓'),0)}).catch(err=>m(err.message||'No se pudo leer el PDF.'));return}
   if(t.id==='ts'){T.scn=t.value;saveT();render()}
   else if(t.id==='tc'){setCampT(t.value);saveT();render()}});
-document.addEventListener('input',e=>{if(e.target.id==='gq'){const q=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll('.gitem').forEach(x=>{const ok=!q||x.dataset.q.includes(q);x.hidden=!ok;if(ok)n++});document.querySelectorAll('.gsec').forEach(sec=>sec.hidden=![...sec.querySelectorAll('.gitem')].some(x=>!x.hidden));$('#gnone').hidden=n>0;return}if(e.target.id==='mvol'){M.vol=+e.target.value;saveM();if(!M.a[M.ai].paused)vol(M.ai,M.vol,80)}});
+document.addEventListener('input',e=>{if(e.target.id==='hq'){dhResults();return}if(e.target.id==='gq'){const q=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll('.gitem').forEach(x=>{const ok=!q||x.dataset.q.includes(q);x.hidden=!ok;if(ok)n++});document.querySelectorAll('.gsec').forEach(sec=>sec.hidden=![...sec.querySelectorAll('.gitem')].some(x=>!x.hidden));$('#gnone').hidden=n>0;return}if(e.target.id==='mvol'){M.vol=+e.target.value;saveM();if(!M.a[M.ai].paused)vol(M.ai,M.vol,80)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();else if($('#sheet').hidden&&S.view==='turn'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();tMove(1)}else if(e.key==='ArrowLeft')tMove(-1)}});
 
 render();
