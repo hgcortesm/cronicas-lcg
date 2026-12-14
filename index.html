@@ -457,7 +457,7 @@ function campDetail(id){
   <div class="card"><div class="mut">Puntuación total</div><div class="big">${sc}</div><div class="mut">más baja es mejor</div></div>
   <div class="card"><div class="mut">Penalización de amenaza</div><div class="big">+${num(c.threatPenalty)}</div></div>
   ${xp?`<div class="card"><div class="mut">Experiencia</div><div class="big">${xp}</div></div>`:''}</div>
-  ${prod?(()=>{const nx=prod[1].find(x=>!done.has(x));return `<div class="card" style="margin-bottom:12px"><h4 class="mut" style="margin:0 0 6px">Ruta de la campaña</h4><div class="heroes">${prod[1].map(s=>`<span class="chip" style="--sp:${done.has(s)?'var(--moss)':s===nx?'var(--gold)':'var(--line)'}">${done.has(s)?'✓ ':''}${esc(esName(s)||s)}</span>`).join('')}</div>${nx&&(SDATA[nx]||ESD[nx])?`<h4 style="margin:12px 0 0">Siguiente: ${esc(nx)}</h4>${sinfo(nx)}`:''}</div>`})():''}
+  ${prod?(()=>{const nx=prod[1].find(x=>!done.has(x));return `<div class="card" style="margin-bottom:12px"><h4 class="mut" style="margin:0 0 6px">Ruta de la campaña</h4><div class="heroes">${prod[1].map(s=>`<span class="chip" style="--sp:${done.has(s)?'var(--moss)':s===nx?'var(--gold)':'var(--line)'}">${done.has(s)?'✓ ':''}${esc(esName(s)||s)}</span>`).join('')}</div>${nx?`<h4 style="margin:12px 0 0">Siguiente: ${esc(esName(nx)||nx)}</h4>${SDATA[nx]||ESD[nx]?sinfo(nx):''}<button class="pri" data-act="play-next" data-id="${esc(id)}" style="margin-top:10px;width:100%">▶ Jugar el siguiente escenario</button>`:''}</div>`})():''}
   <div class="card">${playersBlock(c.players,c.fallen)||'<span class="mut">Sin jugadores anotados</span>'}</div>
   <h3 class="rsv">Reserva de campaña</h3><div class="sec" style="margin-top:6px">${[['boon','Ayudas'],['burden','Cargas']].map(([t,tt])=>{const l=cards.filter(x=>(x.type==='burden')===(t==='burden'));return `<div class="card"><h4>${tt}${t==='boon'?' (por jugador)':' (mazo de encuentros)'}</h4>${l.length?`<div class="clist">${l.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}${x.from?`<span class="mut">· ${esc(x.from)}</span>`:''}</div>`).join('')}</div>`:'<p class="mut">Ninguna todavía</p>'}</div>`}).join('')}
   ${box('Héroes caídos',c.fallen)}${box('Notas de campaña',[c.boons,c.burdens,c.notes].filter(Boolean).join('\n'))}</div>
@@ -622,6 +622,9 @@ const SETUP=[
 ['Preparación del escenario','Sigue las instrucciones de «Preparación» de la carta de misión 1A.']];
 const CSETUP=['Modo campaña','Añade las cargas de la reserva de campaña al mazo de encuentros y cada ayuda al mazo de su jugador. La penalización de amenaza de la campaña se suma a la amenaza inicial.'];
 function startThreat(i){const p=T.pl[i];const d=p.deckId&&S.decks[p.deckId];const c=T.camp&&S.camps[T.camp];return (d&&d.threat?num(d.threat):num(p.threat))+(c?num(c.threatPenalty):0)}
+function nextScn(c){const r=c&&ROUTES.find(x=>x[0]===c.cycle);if(!r)return'';const done=new Set(campGames(c.id).filter(g=>g.result==='win').map(g=>g.scenario));return r[1].find(x=>!done.has(x))||''}
+function fallenSet(c){return new Set(splitH(c&&c.fallen||'').map(x=>x.trim().toLowerCase()).filter(Boolean))}
+function setCampT(id){T.camp=id;const c=S.camps[id];if(c&&(c.players||[]).length){T.n=Math.min(4,c.players.length);c.players.slice(0,4).forEach((p,i)=>{T.pl[i]={...T.pl[i],name:p.name||'',deckId:p.deckId||''}});T.first=Math.min(T.first,T.n-1)}const nx=nextScn(c);if(nx)T.scn=nx}
 function setupView(){
   if(!T.schk)T.schk=[];
   const c=T.camp&&S.camps[T.camp];
@@ -634,8 +637,9 @@ function setupView(){
     <label for="tc">Campaña</label><select id="tc" name="tcamp"><option value="">Partida suelta</option>${Object.values(S.camps).map(x=>`<option value="${esc(x.id)}"${T.camp===x.id?' selected':''}>${esc(x.name||'Sin nombre')}</option>`).join('')}</select>
     ${c?`<div class="sinfo"><b>Reserva de campaña</b>${cards.length?`<div class="clist" style="margin-top:6px">${cards.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}</div>`).join('')}</div>`:'<p class="mut" style="margin:4px 0 0">Sin ayudas ni cargas todavía.</p>'}<p style="margin:6px 0 0">Penalización de amenaza: <b>+${num(c.threatPenalty)}</b></p></div>`:''}
   </div>
+  ${(()=>{const fs=fallenSet(c);if(!fs.size)return'';const bad=[];T.pl.slice(0,T.n).forEach((p,i)=>{const d=p.deckId&&S.decks[p.deckId];(d&&d.heroes||[]).forEach(h=>{if(fs.has((h.name||'').toLowerCase()))bad.push(`${h.name} (${tName(i)})`)})});return bad.length?`<div class="sinfo" style="margin:0 0 12px;border:1px solid #c0392b;background:rgba(192,57,43,.13)"><b style="color:#c0392b">⚠ Héroes caídos en esta campaña</b><p class="sub" style="margin:2px 0 0">${esc(bad.join(', '))} ${bad.length===1?'cayó':'cayeron'} en esta campaña y no ${bad.length===1?'puede':'pueden'} volver a usarse. Cámbia${bad.length===1?'lo':'los'} en el mazo: cada sustituto suma +1 a la penalización de amenaza de la campaña.</p></div>`:''})()}
   <div class="bar"><h2 style="font-size:20px">Jugadores</h2><button data-act="t-setup">Editar</button></div>
-  <div class="card" style="margin-bottom:12px">${T.pl.slice(0,T.n).map((p,i)=>{const d=p.deckId&&S.decks[p.deckId];return `<div class="pdeck" style="border-left-color:${PCOL[i]}"><b>${i===T.first?'★ ':''}${esc(tName(i))}</b>${d&&d.name!==tName(i)?` · <span class="mut">${esc(d.name)}</span>`:''}${d?`<div class="pprev">${heroPortraits(d)}</div>`:''}<span class="mut">Amenaza inicial: <b>${startThreat(i)}</b></span></div>`}).join('')}</div>
+  <div class="card" style="margin-bottom:12px">${T.pl.slice(0,T.n).map((p,i)=>{const d=p.deckId&&S.decks[p.deckId];return `<div class="pdeck" style="border-left-color:${PCOL[i]}"><b>${i===T.first?'★ ':''}${esc(tName(i))}</b>${d&&d.name!==tName(i)?` · <span class="mut">${esc(d.name)}</span>`:''}${d?`<div class="pprev">${heroPortraits(d,fallenSet(c))}</div>`:''}<span class="mut">Amenaza inicial: <b>${startThreat(i)}</b></span></div>`}).join('')}</div>
   <div class="step2"><div class="k">Antes de la primera ronda</div><h3>Preparación</h3><div class="slist">${steps.map((x,i)=>{const ck=T.schk.includes(i);return `<details class="srow${ck?' ck':''}"><summary><button class="tick" data-act="s-chk" data-i="${i}" aria-pressed="${ck}" aria-label="Marcar paso">${ck?'✓':''}</button><span>${x[0]}</span></summary><p>${x[1]}</p></details>`}).join('')}</div></div>
   <button class="pri big2" data-act="t-start">▶ Iniciar partida${M.on&&Object.keys(M.names).length?' · con música':''}</button>
   <div class="mbar" style="margin-top:10px"><button data-act="m-toggle" aria-pressed="${M.on}" class="${M.on?'pri':''}">♪ Música ${M.on?'activada':'desactivada'}</button><button data-act="m-setup">Configurar música</button></div>`;
@@ -756,8 +760,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.32';
+const APP_VERSION='1.33';
 const CHANGELOG=[
+['1.33','14/12/2026',['Campañas: botón «Jugar el siguiente escenario», que prepara el Turno con escenario, jugadores, mazos y amenaza.','Al elegir una campaña en el Turno se preselecciona su siguiente escenario.','Aviso si algún mazo lleva un héroe caído en la campaña (y su retrato sale en gris).']],
 ['1.32','14/12/2026',['Guía de la app actualizada con todas las funciones: glosario, fotos, tarjeta para compartir, pantalla encendida, retratos y Resumen ampliado.']],
 ['1.31','14/12/2026',['Aviso al guardar una partida sin escenario.']],
 ['1.30','14/12/2026',['Foto opcional en cada partida: se guarda reducida en el teléfono, se ve en Partidas y aparece como polaroid en la tarjeta para compartir.','Copia de seguridad: puedes elegir si incluir las fotos.']],
@@ -1275,6 +1280,7 @@ document.addEventListener('click',e=>{
   else if(a==='share-game')shareGame(id);
   else if(a==='sh-go'){if(SHARE)navigator.share({files:[SHARE.file],title:'El Libro Rojo · partida'}).catch(()=>{})}
   else if(a==='gloss')glossForm();
+  else if(a==='play-next'){if(T.started){status('Hay una partida en curso en el Turno: termínala antes.');S.view='turn';S.open=null;render();return}setCampT(id);T.schk=[];saveT();S.view='turn';S.open=null;render();music();scrollTo(0,0)}
   else if(a==='wake'){localStorage.setItem('lcg-wake',wlOn()?'0':'1');render()}
   else if(a==='m-rm'){setTrack(+b.dataset.i,null).then(musicForm)}
   else if(a==='t-chk'){e.preventDefault();const i=+b.dataset.i;T.chk=T.chk||[];T.chk=T.chk.includes(i)?T.chk.filter(x=>x!==i):[...T.chk,i];saveT();render()}
@@ -1306,7 +1312,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()})
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset&&t.dataset.icpdf&&t.files&&t.files[0]){const m=x=>{const el=$('#icm');if(el)el.textContent=x};loadIconsPdf(t.files[0],m).then(n=>{render();setTimeout(()=>m(n+' iconos cargados ✓'),0)}).catch(err=>m(err.message||'No se pudo leer el PDF.'));return}
   if(t.id==='ts'){T.scn=t.value;saveT();render()}
-  else if(t.id==='tc'){T.camp=t.value;const c=S.camps[t.value];if(c&&(c.players||[]).length){T.n=Math.min(4,c.players.length);c.players.slice(0,4).forEach((p,i)=>{T.pl[i]={...T.pl[i],name:p.name||'',deckId:p.deckId||''}});T.first=Math.min(T.first,T.n-1)}saveT();render()}});
+  else if(t.id==='tc'){setCampT(t.value);saveT();render()}});
 document.addEventListener('input',e=>{if(e.target.id==='gq'){const q=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll('.gitem').forEach(x=>{const ok=!q||x.dataset.q.includes(q);x.hidden=!ok;if(ok)n++});document.querySelectorAll('.gsec').forEach(sec=>sec.hidden=![...sec.querySelectorAll('.gitem')].some(x=>!x.hidden));$('#gnone').hidden=n>0;return}if(e.target.id==='mvol'){M.vol=+e.target.value;saveM();if(!M.a[M.ai].paused)vol(M.ai,M.vol,80)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();else if($('#sheet').hidden&&S.view==='turn'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();tMove(1)}else if(e.key==='ArrowLeft')tMove(-1)}});
 
