@@ -584,9 +584,9 @@ function music(){
   nw.play().then(()=>vol(ni,M.vol,1500)).catch(()=>{});
 }
 function musicForm(){
-  openSheet(`<h2>Música por fase</h2><p class="mut">Elige un archivo de audio de tu teléfono para cada fase. Se guardan solo en este dispositivo.${M.ok?'':' <b>Este navegador no permite guardarlos: se olvidarán al cerrar la app.</b>'}</p>
+  openSheet(`<h2>Música por fase</h2><p class="mut">Ambienta la partida con una canción distinta en cada fase del turno. Puedes usar cualquier canción descargada en el móvil (MP3, M4A…); las de Spotify o Apple Music no sirven porque no son archivos. Si tienes las bandas sonoras de las películas, en cada fase verás una pista recomendada. Los archivos se guardan solo en este dispositivo.${M.ok?'':' <b>Este navegador no permite guardarlos: se olvidarán al cerrar la app.</b>'}</p>
   <div class="sinfo" style="margin-bottom:8px"><b>Cargar varias a la vez</b><p class="sub" style="margin:2px 0 8px">Selecciona todas tus pistas juntas. La app recuerda qué archivo va en cada fase; si no, las reparte según la sugerencia o en orden.</p><label class="mfile">Elegir varias pistas<input type="file" multiple data-mall="1"></label><p class="merr" id="mallm" style="margin:6px 0 0"></p></div>
-  ${PHASES.map((x,i)=>`<fieldset><legend>${ico(x)} ${x}</legend><p class="sub" style="margin:0 0 6px">Sugerencia: ${MSUG[i]}</p>
+  ${PHASES.map((x,i)=>`<fieldset><legend>${ico(x)} ${x}</legend><p class="sub" style="margin:0 0 6px">Recomendada de la banda sonora: <i>${MSUG[i]}</i></p>
   ${M.names[i]?`<div class="mrow"><span>♪ ${esc(M.names[i])}</span><button type="button" data-act="m-rm" data-i="${i}">Quitar</button></div>`:MMAP[i]?`<p class="sub" style="margin:0 0 6px">Antes: ${esc(MMAP[i])} (vuelve a elegirlo)</p>`:''}
   <label class="mfile">${M.names[i]?'Cambiar archivo':'Elegir archivo'}<input type="file" data-mph="${i}"></label><p class="merr loss" style="background:none;color:var(--ember);padding:0;margin:4px 0 0"></p></fieldset>`).join('')}
   <div class="foot"><button type="button" class="pri" data-act="close">Listo</button></div>`,'music');
@@ -725,8 +725,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.18';
+const APP_VERSION='1.19';
 const CHANGELOG=[
+['1.19','14/12/2026',['La guía indica dónde descargar el PDF de iconos (El refugio del dúnadan).','Instrucciones de la música más claras, con las pistas recomendadas de la banda sonora.']],
 ['1.18','14/12/2026',['Consejos en español para 117 escenarios, resumidos de Vision of the Palantír con permiso de su autor, con jugadores recomendados y si convienen misiones secundarias y cartas Custodiado.']],
 ['1.17','13/12/2026',['Créditos de las fuentes y aviso legal en Ajustes.']],
 ['1.16','13/12/2026',['Al elegir un mazo guardado para un jugador, se ven sus héroes y ya no hace falta escribirlos.']],
@@ -751,7 +752,7 @@ function appView(){
   return `<div class="bar"><h2>Ajustes</h2></div>`+guideHtml()+
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Copia de seguridad</h3><p class="mut" style="margin:0 0 8px">${b.at?`Última copia: ${new Date(b.at).toLocaleDateString('es')}.`:'Aún no has hecho ninguna.'} Guarda el archivo en iCloud para no perder tus campañas.</p><div class="bar" style="margin:0"><button class="pri" data-act="dl-backup">Descargar copia</button><button data-act="export">Cargar o copiar como texto</button></div></div>`+
   iconsHtml()+
-  `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Música por fase</h3><p class="mut" style="margin:0 0 8px">${nMu?`${nMu} de 7 fases con música en este teléfono.`:'Sin música asignada en este teléfono.'}</p><button data-act="m-setup">Configurar música</button></div>`+
+  `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Música por fase</h3><p class="mut" style="margin:0 0 8px">Para ambientar la partida: cada fase del turno puede tener su propia canción. ${nMu?`${nMu} de 7 fases con música en este teléfono.`:'Sin música asignada en este teléfono.'}</p><button data-act="m-setup">Configurar música</button></div>`+
   customHtml()+creditsHtml()+changelogHtml();
 }
 function creditsHtml(){const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
@@ -761,7 +762,8 @@ function creditsHtml(){const L=(u,t)=>`<a href="${u}" target="_blank" rel="noope
   <li><b>Conjuntos de encuentro de cada escenario:</b> ${L('https://hallofbeorn.com','Hall of Beorn')} y la hoja «LOTR Quest List».</li>
   <li><b>Cartas, sombras, amenaza media y consejos:</b> <i>A Field Guide to LOTR LCG</i>, de ${L('https://visionofthepalantir.com','Vision of the Palantír')} (Daan Prins). Los consejos están resumidos en español con su permiso; el análisis completo está en su blog.</li>
   <li><b>Dificultad de la comunidad:</b> ${L('https://lotr-lcg-quest-companion.gamersdungeon.net','LOTR LCG Quest Companion')}.</li>
-  <li><b>Nombres de los escenarios en español:</b> <i>Tomo de Atanatar</i>, compendio de reglas hecho por aficionados.</li>
+  <li><b>Nombres de los escenarios en español:</b> <i>Tomo de Atanatar</i>, de José Manuel Sanz, en <a href="https://geografiaesdlalcg.wordpress.com/descargas/" target="_blank" rel="noopener">El refugio del dúnadan</a>.</li>
+  <li><b>Iconos de los conjuntos de encuentro:</b> los carga cada usuario desde el PDF «Fajas para los conjuntos de encuentro», de José Manuel Sanz, en El refugio del dúnadan.</li>
   <li><b>Escenarios de A Long-extended Party (ALeP):</b> contenido de la comunidad, no oficial.</li>
   <li><b>Lectura del PDF de iconos:</b> ${L('https://github.com/mozilla/pdf.js','pdf.js')} (licencia Apache 2.0).</li></ul>
   <p style="font-size:15px;margin:8px 0 0">Los resúmenes de cada escenario y los textos de la app son propios. Los consejos de Vision of the Palantír se usan con permiso de su autor.</p>
@@ -789,15 +791,15 @@ function guideHtml(){
   <h4>Si cambias de teléfono o borras los datos</h4><ol>
   <li><b>Instala la app:</b> abre <span class="mut">hgcortesm.github.io/cronicas-lcg</span> en Safari → Compartir → Añadir a pantalla de inicio.</li>
   <li><b>Recupera tus datos:</b> Ajustes → Copia de seguridad → «Cargar copia» y elige el último archivo <span class="mut">cronicas-lcg-FECHA.json</span> (en Archivos/iCloud).</li>
-  <li><b>Iconos:</b> Ajustes → Iconos de conjuntos → elige el PDF «conjuntos de encuentro».</li>
-  <li><b>Música:</b> Ajustes → Configurar música → «Elegir varias pistas» y selecciona tus MP3 a la vez.</li>
+  <li><b>Iconos:</b> descarga el PDF «Fajas para los conjuntos de encuentro» de <a href="https://geografiaesdlalcg.wordpress.com/descargas/" target="_blank" rel="noopener">El refugio del dúnadan</a> y guárdalo en Archivos/iCloud. Luego, Ajustes → Iconos de conjuntos → elige ese PDF.</li>
+  <li><b>Música (opcional):</b> sirve para ambientar la partida. Ajustes → Configurar música → «Elegir varias pistas» y selecciona canciones descargadas en el móvil (MP3, M4A…).</li>
   <li><b>Mazos:</b> ya vienen en la copia; si cambian en RingsDB, pulsa «Actualizar» en cada mazo.</li></ol>
   <h4>Bueno saber</h4><ul>
   <li>Todo se guarda solo en este teléfono: <b>descarga una copia después de jugar</b> y guárdala en iCloud.</li>
   <li>Funciona sin conexión, salvo importar mazos, ver cartas nuevas y los enlaces externos.</li>
   <li>Las actualizaciones llegan al abrir la app con internet (a veces hay que cerrarla y abrirla dos veces).</li>
   <li>En Turno, «Iniciar partida» empieza el cronómetro y «Victoria», «Derrota» o «Abandono» lo para y registra la partida con su duración.</li></ul></details>`}
-function iconsHtml(){const n=Object.keys(ICON).length;return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Iconos de conjuntos</h3><p class="mut" style="margin:0 0 8px">${n?`${n} iconos cargados en este teléfono.`:'Elige el PDF «conjuntos de encuentro» desde Archivos/iCloud. La app recorta los iconos y los guarda; solo hace falta una vez.'}</p><label class="mfile">${n?'Volver a cargar el PDF':'Cargar iconos desde el PDF'}<input type="file" accept=".pdf,application/pdf" data-icpdf="1"></label><p class="mut" id="icm" style="margin:6px 0 0"></p></div>`}
+function iconsHtml(){const n=Object.keys(ICON).length;return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Iconos de conjuntos</h3><p class="mut" style="margin:0 0 8px">${n?`${n} iconos cargados en este teléfono.`:`Descarga el PDF «Fajas para los conjuntos de encuentro» de <a href="https://geografiaesdlalcg.wordpress.com/descargas/" target="_blank" rel="noopener">El refugio del dúnadan</a>, guárdalo en Archivos/iCloud y elígelo aquí. La app recorta los iconos y los guarda; solo hace falta una vez.`}</p><label class="mfile">${n?'Volver a cargar el PDF':'Cargar iconos desde el PDF'}<input type="file" accept=".pdf,application/pdf" data-icpdf="1"></label><p class="mut" id="icm" style="margin:6px 0 0"></p></div>`}
 function customHtml(){const cc=customCards();if(!cc.length)return'';
   return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Tus cartas</h3><p class="mut" style="margin:0 0 6px">Ayudas y cargas personalizadas. Renombrar o borrar aquí las cambia en todas tus campañas y partidas.</p>
   ${cc.map(c=>`<div class="ccrow">${cardTag(c)}<span class="nm">${esc(c.name)} <span class="mut">· ${c.n} ${c.n===1?'vez':'veces'}</span></span><button data-act="cc-ren" data-t="${esc(c.type)}" data-n="${esc(c.name)}">Renombrar</button><button data-act="cc-del" data-t="${esc(c.type)}" data-n="${esc(c.name)}">Borrar</button></div>`).join('')}</div>`}
