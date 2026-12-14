@@ -743,11 +743,11 @@ function searchHeroes(q,max=8){const n=normN(q);if(!n)return[];const ix=heroInde
 function findHero(name,sphere){const k=normN(name)+'|'+(sphere||'');if(HEROFIND.has(k))return HEROFIND.get(k);if(!CARDDB)return null;
   const r=searchHeroes(name,20);const best=r.length?(r.filter(c=>normN(c.name)===normN(r[0].name)).find(c=>!sphere||c.sphere_code===sphere)||r[0]):null;HEROFIND.set(k,best);return best}
 /* selector de héroes en el formulario del mazo */
-const DH={list:[],sel:null};
+const DH={list:[],sel:null,pend:null};
 function dhRender(){const box=$('#hpick');if(!box)return;
   box.innerHTML=DH.list.length?`<div class="hport">${DH.list.map((h,i)=>{const c=h.code&&CARDDB&&CARDDB.get(h.code);const img=h.code?cardImg(c||{code:h.code}):'';
     return `<button type="button" class="hp${DH.sel===i?' sel':''}" data-act="dh-sel" data-i="${i}" style="--sp:${SPH[h.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((h.name||'?')[0])}</span><span class="hn">${esc(h.name)}</span>${h.threat!=null?`<span class="ht">${esc(h.threat)}</span>`:''}</button>`}).join('')}</div>`:'';
-  const tip=$('#hqtip');if(tip)tip.textContent=DH.sel!=null?`Busca el héroe que sustituye a ${DH.list[DH.sel].name}. Toca otra vez su retrato para cancelar.`:DH.list.length<3?'Busca un héroe para añadirlo, o toca un retrato para sustituirlo.':'Toca el retrato del héroe que quieres sustituir.';
+  const tip=$('#hqtip');if(tip)tip.textContent=DH.sel!=null?`Busca el héroe que sustituye a ${DH.list[DH.sel].name}. Toca otra vez su retrato para cancelar.`:DH.list.length<3?'Busca un héroe para añadirlo, o toca un retrato para sustituirlo.':'Busca el nuevo héroe y elige a quién sustituye.';
   const dh=$('#dh');if(dh)dh.value=DH.list.map(h=>h.name).join(', ')}
 function dhResults(){const q=$('#hq')?.value||'',box=$('#hres');if(!box)return;
   if(!q.trim()){box.innerHTML='';return}
@@ -790,8 +790,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.38';
+const APP_VERSION='1.39';
 const CHANGELOG=[
+['1.39','14/12/2026',['Corregido: al elegir un héroe en el buscador de un mazo completo no pasaba nada. Ahora sustituye solo al héroe caído o te pregunta a quién sustituye.']],
 ['1.38','14/12/2026',['Al sustituir en un mazo a un héroe caído en campaña, la penalización de amenaza de esa campaña sube +1 automáticamente (una sola vez por héroe).']],
 ['1.37','14/12/2026',['Resumen: total de victorias, derrotas y abandonos.','Ajustes: «Borrar el registro» elimina todas las campañas y partidas, con aviso, copia de seguridad previa y confirmación escribiendo BORRAR.']],
 ['1.36','14/12/2026',['Buscador de héroes con retratos al editar un mazo: vale con parte del nombre, sin tildes o con algún error.','Toca un héroe del mazo y elige su sustituto en el buscador.','Los nombres de héroes escritos a mano se reconocen aunque no sean exactos.']],
@@ -1353,8 +1354,14 @@ document.addEventListener('click',e=>{
     if(T.camp){T.camp='';saveT()}S.open=null;closeSheet();render();status('Registro borrado: campañas y partidas eliminadas.')}
   else if(a==='dh-sel'){const i=+b.dataset.i;DH.sel=DH.sel===i?null:i;dhRender();if(DH.sel!=null)$('#hq')?.focus()}
   else if(a==='dh-pick'){const c=CARDDB&&CARDDB.get(b.dataset.code);if(!c)return;const h={name:c.name,code:c.code,sphere:c.sphere_code,threat:c.threat};
-    if(DH.sel!=null)DH.list[DH.sel]=h;else if(DH.list.length<3)DH.list.push(h);else{$('#hqtip').textContent='Ya hay 3 héroes: toca primero el que quieres sustituir.';return}
-    DH.sel=null;$('#hq').value='';$('#hres').innerHTML='';dhRender()}
+    let at=DH.sel;
+    if(at==null&&DH.list.length>=3){const did=F.dataset.id;const fs=new Set();Object.values(S.camps).forEach(c=>{if((c.players||[]).some(p=>p.deckId===did))fallenSet(c).forEach(x=>fs.add(x))});
+      const fi=DH.list.map((x,i)=>fs.has(normN(x.name))?i:-1).filter(i=>i>=0);
+      if(fi.length===1)at=fi[0];
+      else{DH.pend=h;$('#hres').innerHTML=`<div class="sinfo" style="margin-top:8px"><b>¿A quién sustituye ${esc(h.name)}?</b><div class="hport" style="margin-top:6px">${DH.list.map((x,i)=>{const img=x.code?cardImg((CARDDB&&CARDDB.get(x.code))||{code:x.code}):'';return `<button type="button" class="hp" data-act="dh-rep" data-i="${i}" style="--sp:${SPH[x.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((x.name||'?')[0])}</span><span class="hn">${esc(x.name)}</span></button>`}).join('')}</div></div>`;$('#hres').scrollIntoView({block:'nearest',behavior:'smooth'});return}}
+    const was=at!=null?DH.list[at].name:'';if(at!=null)DH.list[at]=h;else DH.list.push(h);
+    DH.sel=null;DH.pend=null;$('#hq').value='';$('#hres').innerHTML='';dhRender();toast(was?`${h.name} sustituye a ${was}. Pulsa Guardar.`:`${h.name} añadido al mazo. Pulsa Guardar.`)}
+  else if(a==='dh-rep'){if(!DH.pend)return;const i=+b.dataset.i,was=DH.list[i].name;DH.list[i]=DH.pend;const nm=DH.pend.name;DH.pend=null;DH.sel=null;$('#hq').value='';$('#hres').innerHTML='';dhRender();toast(`${nm} sustituye a ${was}. Pulsa Guardar.`)}
   else if(a==='dead-h'){const i=b.dataset.i,inp=F['p'+i+'k'];if(!inp)return;const set=new Set(inp.value?inp.value.split('|'):[]),nm=b.dataset.name;
     if(set.has(nm))set.delete(nm);else set.add(nm);inp.value=[...set].join('|');
     const on=set.has(nm);b.classList.toggle('dead',on);b.setAttribute('aria-pressed',on);b.querySelector('.hn').textContent=(on?'☠ ':'')+nm;
