@@ -406,11 +406,11 @@ function heroChips(p,deadSet){
   const list=d&&d.heroes&&d.heroes.length?d.heroes:splitH(p.heroes).map(n=>({name:n}));
   return list.map(h=>`<span class="chip${deadSet&&deadSet.has((h.name||'').toLowerCase())?' dead':''}" style="--sp:${SPH[h.sphere]||'transparent'}">${esc(h.name)}${h.threat!=null?`<small>${esc(h.threat)}</small>`:''}</span>`).join('');
 }
-function playersBlock(players,fallen){
+function playersBlock(players,fallen,still){
   const dead=new Set(splitH(fallen).map(s=>s.toLowerCase()));
   return (players||[]).filter(p=>p.name||p.heroes||p.deck||p.deckId).map(p=>{
-    const d=p.deckId&&S.decks[p.deckId];const dn=p.deck||(d&&d.name)||'';const link=safeUrl(p.link||(d&&d.url));
-    return `<div class="pdeck"><b>${esc(p.name||'Jugador')}</b>${dn?` · <span class="mut">${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(dn)}</a>`:esc(dn)}</span>`:''}${(()=>{const list=d&&d.heroes&&d.heroes.length?d.heroes:splitH(p.heroes).map(n=>({name:n}));return list.length?`<div class="pprev">${heroPortraits({heroes:list},dead)}</div>`:''})()}</div>`}).join('');
+    const d=p.deckId&&S.decks[p.deckId];const dn=p.deck||(d&&d.name)||'';const link=still?'':safeUrl(p.link||(d&&d.url));
+    return `<div class="pdeck"><b>${esc(p.name||'Jugador')}</b>${dn?` · <span class="mut">${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(dn)}</a>`:esc(dn)}</span>`:''}${(()=>{const list=d&&d.heroes&&d.heroes.length?d.heroes:splitH(p.heroes).map(n=>({name:n}));return list.length?`<div class="pprev">${heroPortraits({heroes:list},dead,still)}</div>`:''})()}</div>`}).join('');
 }
 const resTxt=r=>`<span class="${r==='win'?'win':r==='loss'?'loss':'mut'}">${RES[r]||'—'}</span>`;
 const cardTag=c=>`<span class="ccard ${c.type==='burden'?'burden':'boon'}">${c.type==='burden'?'Carga':'Ayuda'}</span>`;
@@ -429,7 +429,7 @@ function campList(){
     const gs=campGames(c.id),w=gs.filter(g=>g.result==='win'),sc=w.reduce((a,g)=>a+(scoreOf(g)||0),0);
     const sp=[...new Set((c.players||[]).flatMap(p=>{const d=p.deckId&&S.decks[p.deckId];return d&&d.heroes?d.heroes.map(h=>SPH[h.sphere]).filter(Boolean):[]}))];
     const strip=sp.length?`linear-gradient(90deg,${sp.map((c,i)=>`${c} ${i/sp.length*100}% ${(i+1)/sp.length*100}%`).join(',')})`:'linear-gradient(90deg,var(--moss),var(--gold))';
-    return `<button class="card tap camp" data-act="open-camp" data-id="${esc(c.id)}"><i class="strip" style="background:${strip}"></i><h3>${esc(c.name||'Sin nombre')}</h3><div class="mut">${esc(c.cycle||'')}${c.diff?' · '+esc(c.diff):''}</div>${playersBlock(c.players,c.fallen)}<div class="mut">${w.length}/${gs.length} escenarios superados · ${sc} puntos</div></button>`}).join('')+`</div>`;
+    return `<button class="card tap camp" data-act="open-camp" data-id="${esc(c.id)}"><i class="strip" style="background:${strip}"></i><h3>${esc(c.name||'Sin nombre')}</h3><div class="mut">${esc(c.cycle||'')}${c.diff?' · '+esc(c.diff):''}</div>${playersBlock(c.players,c.fallen,true)}<div class="mut">${w.length}/${gs.length} escenarios superados · ${sc} puntos</div></button>`}).join('')+`</div>`;
 }
 
 function gameRow(g,showCamp){
@@ -721,12 +721,13 @@ async function showCard(code,name){
 }
 function heroCode(h){if(h.code)return h.code;if(!CARDDB)return'';const c=[...CARDDB.values()].filter(x=>x.type_code==='hero'&&x.name===h.name);return((h.sphere&&c.find(x=>x.sphere_code===h.sphere))||c[0]||{}).code||''}
 let heroLookup=false;
-function heroPortraits(d,dead){
+function heroPortraits(d,dead,still){
   const hs=d.heroes&&d.heroes.length?d.heroes:splitH(d.heroesText).map(n=>({name:n}));if(!hs.length)return'';
   if(!CARDDB&&!heroLookup&&hs.some(h=>!h.code)){heroLookup=true;cardsDB().then(()=>{if(['decks','games','camps','turn'].includes(S.view))render()}).catch(()=>{})}
   return `<div class="hport">${hs.map(h=>{const code=heroCode(h);const img=code?cardImg((CARDDB&&CARDDB.get(code))||{code}):'';
     const rip=dead&&dead.has((h.name||'').toLowerCase());
-    return `<button class="hp${rip?' dead':''}" data-act="card" data-code="${esc(code)}" data-name="${esc(h.name)}" style="--sp:${SPH[h.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((h.name||'?')[0])}</span><span class="hn">${esc(h.name)}</span>${h.threat!=null?`<span class="ht">${esc(h.threat)}</span>`:''}</button>`}).join('')}</div>`}
+    const tg=still?'span':'button';
+    return `<${tg} class="hp${rip?' dead':''}"${still?'':` data-act="card" data-code="${esc(code)}" data-name="${esc(h.name)}"`} style="--sp:${SPH[h.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((h.name||'?')[0])}</span><span class="hn">${esc(h.name)}</span>${h.threat!=null?`<span class="ht">${esc(h.threat)}</span>`:''}</${tg}>`}).join('')}</div>`}
 function deckList(){
   const ds=Object.values(S.decks).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
   let h=`<div class="bar"><h2>Mazos</h2><button class="pri" data-act="new-deck">+ Añadir mazo</button></div>
@@ -754,8 +755,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.27';
+const APP_VERSION='1.28';
 const CHANGELOG=[
+['1.28','14/12/2026',['Corregido: en la lista de campañas, los retratos del primer jugador se salían de la tarjeta y salían más grandes.']],
 ['1.27','14/12/2026',['Turno: la pantalla no se apaga mientras juegas. Se activa o desactiva con un botón y la app recuerda tu elección.']],
 ['1.26','14/12/2026',['Turno y preparación de la partida: cada jugador muestra los retratos de sus héroes; al tocarlos se ve la carta sin salir del Turno.']],
 ['1.25','14/12/2026',['Partidas y campañas muestran los retratos de los héroes, como en Mazos (los caídos, en gris).','La tarjeta para compartir intenta poner los retratos de los héroes.']],
