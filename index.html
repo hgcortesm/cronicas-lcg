@@ -756,8 +756,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.30';
+const APP_VERSION='1.31';
 const CHANGELOG=[
+['1.31','14/12/2026',['Aviso al guardar una partida sin escenario.']],
 ['1.30','14/12/2026',['Foto opcional en cada partida: se guarda reducida en el teléfono, se ve en Partidas y aparece como polaroid en la tarjeta para compartir.','Copia de seguridad: puedes elegir si incluir las fotos.']],
 ['1.29','14/12/2026',['Turno con los nombres oficiales de la Guía de referencia en español: «Asignar personajes», «Fase de Encuentros», «Adjudicar cartas de Sombra», «Resolver ataques enemigos»… y el paso «Opción de ataques a distancia».','Glosario revisado con la Guía de referencia: más de 100 términos, con «Restringido», «Victoria X» y un apartado de modo campaña.','«Comprometer» pasa a «asignar» en toda la app.']],
 ['1.28','14/12/2026',['Corregido: en la lista de campañas, los retratos del primer jugador se salían de la tarjeta y salían más grandes.']],
@@ -1088,7 +1089,7 @@ const curCycle=()=>{const f=$('#f');if(f.cycle)return f.cycle.value;const c=f.ca
 const scnSelect=v=>{const known=SCN.some(s=>s[1].includes(v));return `<select id="gs" name="scenario"><option value="">— Elige escenario —</option>${SCN.map(([p,l])=>`<optgroup label="${esc(p)}">${l.map(s=>{const h=hist(s);return `<option value="${esc(s)}"${s===v?' selected':''}>${h.w?'✓ ':h.n?'✗ ':''}${esName(s)?esc(esName(s))+' — ':''}${esc(s)}</option>`}).join('')}</optgroup>`).join('')}${v&&!known?`<option selected>${esc(v)}</option>`:''}</select>`};
 const diffSel=(v,id)=>`<select id="${id}" name="diff">${['Normal','Fácil','Pesadilla','Épica multijugador'].map(d=>`<option${v===d?' selected':''}>${d}</option>`).join('')}</select>`;
 
-function openSheet(html,kind,id){const f=$('#f');f.innerHTML=html;f.dataset.kind=kind;f.dataset.id=id||'';$('#sheet').hidden=false;showPlayers();updScore();f.scrollTop=0}
+function openSheet(html,kind,id){const f=$('#f');f.innerHTML=html;delete f.dataset.noscn;f.dataset.kind=kind;f.dataset.id=id||'';$('#sheet').hidden=false;showPlayers();updScore();f.scrollTop=0}
 function closeSheet(){$('#sheet').hidden=true;$('#f').innerHTML=''}
 const foot=`<div class="foot"><button type="button" data-act="close">Cancelar</button><button class="pri" type="submit">Guardar</button></div>`;
 
@@ -1212,6 +1213,7 @@ F.addEventListener('submit',e=>{
     ['name','cycle','diff','fallen','threatPenalty','notes'].forEach(k=>o[k]=val(k));delete o.boons;delete o.burdens;
     o.players=readPlayers(F,false);o.cards=readCards('c');
   }else{
+    if(!val('scenario')&&!F.dataset.noscn){F.dataset.noscn='1';const w=document.createElement('div');w.className='sinfo';w.id='noscn';w.style.cssText='margin:10px 0;border-color:#c0392b';w.innerHTML='<b>No has elegido escenario.</b><p class="sub" style="margin:2px 0 0">Sin escenario, la partida no cuenta en el progreso ni en las estadísticas. Elígelo arriba, o pulsa Guardar otra vez para guardarla así.</p>';F.querySelector('.foot').before(w);w.scrollIntoView({block:'center',behavior:'smooth'});return}
     ['scenario','date','result','campaignId','diff','rounds','vp','xp','dur','notes'].forEach(k=>o[k]=val(k));
     o.players=readPlayers(F,true);o.earned=o.campaignId?readCards('e'):[];
     const s=calcScore({...o,score:''});o.score=o.result==='win'&&s!=null?s:'';
