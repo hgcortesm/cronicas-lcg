@@ -408,10 +408,10 @@ function heroChips(p,deadSet){
   return list.map(h=>`<span class="chip${deadSet&&deadSet.has((h.name||'').toLowerCase())?' dead':''}" style="--sp:${SPH[h.sphere]||'transparent'}">${esc(h.name)}${h.threat!=null?`<small>${esc(h.threat)}</small>`:''}</span>`).join('');
 }
 function playersBlock(players,fallen,still){
-  const dead=new Set(splitH(fallen).map(s=>s.toLowerCase()));
+  const dead0=new Set(splitH(fallen).map(s=>s.toLowerCase()));
   return (players||[]).filter(p=>p.name||p.heroes||p.deck||p.deckId).map(p=>{
     const d=p.deckId&&S.decks[p.deckId];const dn=p.deck||(d&&d.name)||'';const link=still?'':safeUrl(p.link||(d&&d.url));
-    return `<div class="pdeck"><b>${esc(p.name||'Jugador')}</b>${dn?` · <span class="mut">${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(dn)}</a>`:esc(dn)}</span>`:''}${(()=>{const list=d&&d.heroes&&d.heroes.length?d.heroes:splitH(p.heroes).map(n=>({name:n}));return list.length?`<div class="pprev">${heroPortraits({heroes:list},dead,still)}</div>`:''})()}</div>`}).join('');
+    return `<div class="pdeck"><b>${esc(p.name||'Jugador')}</b>${dn?` · <span class="mut">${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(dn)}</a>`:esc(dn)}</span>`:''}${(()=>{const list=d&&d.heroes&&d.heroes.length?d.heroes:splitH(p.heroes).map(n=>({name:n}));return list.length?`<div class="pprev">${heroPortraits({heroes:list},new Set([...dead0,...(p.deadHeroes||[]).map(x=>x.toLowerCase())]),still)}</div>`:''})()}</div>`}).join('');
 }
 const resTxt=r=>`<span class="${r==='win'?'win':r==='loss'?'loss':'mut'}">${RES[r]||'—'}</span>`;
 const cardTag=c=>`<span class="ccard ${c.type==='burden'?'burden':'boon'}">${c.type==='burden'?'Carga':'Ayuda'}</span>`;
@@ -726,13 +726,14 @@ async function showCard(code,name){
 }
 function heroCode(h){if(h.code)return h.code;if(!CARDDB)return'';const c=[...CARDDB.values()].filter(x=>x.type_code==='hero'&&x.name===h.name);return((h.sphere&&c.find(x=>x.sphere_code===h.sphere))||c[0]||{}).code||''}
 let heroLookup=false;
-function heroPortraits(d,dead,still){
+function heroPortraits(d,dead,still,pick){
   const hs=d.heroes&&d.heroes.length?d.heroes:splitH(d.heroesText).map(n=>({name:n}));if(!hs.length)return'';
   if(!CARDDB&&!heroLookup&&hs.some(h=>!h.code)){heroLookup=true;cardsDB().then(()=>{if(['decks','games','camps','turn'].includes(S.view))render()}).catch(()=>{})}
   return `<div class="hport">${hs.map(h=>{const code=heroCode(h);const img=code?cardImg((CARDDB&&CARDDB.get(code))||{code}):'';
     const rip=dead&&dead.has((h.name||'').toLowerCase());
     const tg=still?'span':'button';
-    return `<${tg} class="hp${rip?' dead':''}"${still?'':` data-act="card" data-code="${esc(code)}" data-name="${esc(h.name)}"`} style="--sp:${SPH[h.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((h.name||'?')[0])}</span><span class="hn">${esc(h.name)}</span>${h.threat!=null?`<span class="ht">${esc(h.threat)}</span>`:''}</${tg}>`}).join('')}</div>`}
+    const pk=pick!=null?` type="button" data-act="dead-h" data-i="${pick}" data-name="${esc(h.name)}" data-th="${esc(h.threat??'')}" aria-pressed="${!!rip}"`:'';
+    return `<${tg} class="hp${rip?' dead':''}"${still?'':pk||` data-act="card" data-code="${esc(code)}" data-name="${esc(h.name)}"`} style="--sp:${SPH[h.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((h.name||'?')[0])}</span><span class="hn">${rip&&pick!=null?'☠ ':''}${esc(h.name)}</span>${h.threat!=null?`<span class="ht">${esc(h.threat)}</span>`:''}</${tg}>`}).join('')}</div>`}
 function deckList(){
   const ds=Object.values(S.decks).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
   let h=`<div class="bar"><h2>Mazos</h2><button class="pri" data-act="new-deck">+ Añadir mazo</button></div>
@@ -760,8 +761,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.33';
+const APP_VERSION='1.34';
 const CHANGELOG=[
+['1.34','14/12/2026',['Al guardar una partida, toca los retratos de los héroes que murieron: se calcula «Muertos» y, si ganáis una partida de campaña, pasan solos a héroes caídos.','Los héroes muertos salen en gris en el historial de partidas.']],
 ['1.33','14/12/2026',['Campañas: botón «Jugar el siguiente escenario», que prepara el Turno con escenario, jugadores, mazos y amenaza.','Al elegir una campaña en el Turno se preselecciona su siguiente escenario.','Aviso si algún mazo lleva un héroe caído en la campaña (y su retrato sale en gris).']],
 ['1.32','14/12/2026',['Guía de la app actualizada con todas las funciones: glosario, fotos, tarjeta para compartir, pantalla encendida, retratos y Resumen ampliado.']],
 ['1.31','14/12/2026',['Aviso al guardar una partida sin escenario.']],
@@ -935,7 +937,7 @@ function guideHtml(){
   <li><b>Campañas:</b> crea la campaña con su ciclo, dificultad, jugadores y mazos. Dentro verás la ruta de escenarios, la reserva de campaña (ayudas y cargas), los héroes caídos y la puntuación acumulada. Las partidas sueltas no necesitan campaña.</li>
   <li><b>Turno, antes de jugar:</b> elige escenario, campaña y jugadores, revisa la ficha del escenario (resumen, conjuntos de encuentro y consejos) y sigue los pasos de preparación. «Iniciar partida» pone en marcha el cronómetro.</li>
   <li><b>Turno, durante la partida:</b> avanza fase a fase con los pasos y ventanas de acción oficiales; toca un paso para ver qué hacer y márcalo al terminar. Lleva la amenaza de cada jugador y la ronda. Arriba tienes la música, el <b>📖 Glosario</b> y el botón de pantalla siempre encendida.</li>
-  <li><b>Al terminar:</b> pulsa Victoria, Derrota o Abandono, completa lo que falte (amenaza final, héroes muertos, daño, puntos de victoria, ayudas y cargas) y guarda. Puedes añadir una foto de la partida.</li>
+  <li><b>Al terminar:</b> pulsa Victoria, Derrota o Abandono, completa lo que falte (amenaza final, daño, puntos de victoria, ayudas y cargas) y guarda. Toca los retratos de los héroes que murieron: en una campaña ganada pasan solos a héroes caídos. Puedes añadir una foto de la partida.</li>
   <li><b>Partidas:</b> tu historial completo. En cada partida, «Compartir» crea una tarjeta con el resultado, los héroes y la foto, lista para WhatsApp.</li>
   <li><b>Resumen:</b> victorias, rachas, mejores puntuaciones, progreso por ciclo, escenarios más duros y pendientes, mazos y héroes más usados, y actividad del último año.</li>
   <li><b>Ajustes:</b> copia de seguridad, glosario, música, iconos de conjuntos, tus cartas personalizadas, créditos y novedades.</li></ol>
@@ -1058,7 +1060,7 @@ function playerFs(i,p,withScore){
   return `<fieldset class="pb" data-i="${i}"><legend>Jugador ${i+1}</legend>
   <div class="two"><div><label for="p${i}n">Nombre</label><input id="p${i}n" name="p${i}n" list="dl-name" value="${esc(p.name)}"></div>
   <div><label for="p${i}s">Mazo guardado</label><select id="p${i}s" name="p${i}s" data-deck="${i}">${deckOpts(p.deckId)}</select></div></div>
-  <div class="pprev" id="pv${i}">${p.deckId&&S.decks[p.deckId]?heroPortraits(S.decks[p.deckId]):''}</div>
+  <div class="pprev" id="pv${i}">${p.deckId&&S.decks[p.deckId]?heroPortraits(S.decks[p.deckId],withScore?new Set((p.deadHeroes||[]).map(x=>x.toLowerCase())):null,false,withScore?i:null):''}</div>${withScore?`<input type="hidden" name="p${i}k" value="${esc((p.deadHeroes||[]).join('|'))}"><p class="sub" id="pk${i}" style="margin:2px 0 0"${p.deckId&&S.decks[p.deckId]?'':' hidden'}>Toca los héroes que murieron: se calcula «Muertos» y, si ganáis en campaña, pasan a héroes caídos.</p>`:''}
   <div class="pman" id="pm${i}"${p.deckId&&S.decks[p.deckId]?' hidden':''}>
   <div class="two"><div><label for="p${i}d">Nombre del mazo</label><input id="p${i}d" name="p${i}d" value="${esc(p.deck)}"></div>
   <div><label for="p${i}l">Enlace RingsDB</label><input id="p${i}l" name="p${i}l" type="url" inputmode="url" placeholder="https://ringsdb.com/…" value="${esc(p.link)}"></div></div>
@@ -1073,7 +1075,7 @@ function readPlayers(f,withScore){
   const n=+f.np.value||1,out=[];
   for(let i=0;i<n;i++){const g=k=>(f['p'+i+k]?.value||'').trim();
     const p={name:g('n'),deckId:g('s'),deck:g('d'),link:g('l'),heroes:g('h')};
-    if(withScore){p.threat=g('t');p.dead=g('x');p.damage=g('g')}
+    if(withScore){p.threat=g('t');p.dead=g('x');p.damage=g('g');const k=f['p'+i+'k']?.value||'';if(k)p.deadHeroes=k.split('|')}
     out.push(p)}
   return out;
 }
@@ -1202,7 +1204,8 @@ F.addEventListener('change',e=>{
   if(t.dataset.tdeck!=null&&t.value){const d=S.decks[t.value];if(d&&d.threat)F['t'+t.dataset.tdeck+'t'].value=d.threat}
   if(t.dataset.deck!=null){const i=t.dataset.deck,d=S.decks[t.value];
     if(d){F['p'+i+'d'].value=d.name||'';F['p'+i+'l'].value=d.url||'';F['p'+i+'h'].value=(d.heroes||[]).map(h=>h.name).join(', ')||d.heroesText||''}
-    $('#pm'+i).hidden=!!d;$('#pv'+i).innerHTML=d?heroPortraits(d):'';if(typeof refreshWho==='function')refreshWho()}
+    const ws=!!F['p'+i+'k'];if(ws){F['p'+i+'k'].value='';$('#pk'+i).hidden=!d}
+    $('#pm'+i).hidden=!!d;$('#pv'+i).innerHTML=d?heroPortraits(d,ws?new Set():null,false,ws?i:null):'';if(typeof refreshWho==='function')refreshWho()}
   if(t.name==='campaignId'&&F.dataset.kind==='games'&&$('#earnw'))$('#earnw').hidden=!t.value;
   if(t.name==='campaignId'&&t.value&&F.dataset.kind==='games'&&!F.dataset.id){const c=S.camps[t.value];if(c){$('#pls').innerHTML=[0,1,2,3].map(i=>playerFs(i,(c.players||[])[i],true)).join('');F.np.value=Math.max(1,(c.players||[]).length);F.diff.value=c.diff||'Normal';showPlayers()}}
   refreshWho();updScore();
@@ -1228,6 +1231,8 @@ F.addEventListener('submit',e=>{
     ['scenario','date','result','campaignId','diff','rounds','vp','xp','dur','notes'].forEach(k=>o[k]=val(k));
     o.players=readPlayers(F,true);o.earned=o.campaignId?readCards('e'):[];
     const s=calcScore({...o,score:''});o.score=o.result==='win'&&s!=null?s:'';
+    const cmp=o.campaignId&&S.camps[o.campaignId];
+    if(cmp&&o.result==='win'){const add=o.players.flatMap(p=>p.deadHeroes||[]);if(add.length){const cur=splitH(cmp.fallen||'');const low=new Set(cur.map(x=>x.toLowerCase()));const nw=add.filter(x=>!low.has(x.toLowerCase()));if(nw.length){put('camps',{...cmp,fallen:[...cur,...nw].join(', ')},true);setTimeout(()=>status(`${nw.join(', ')} ${nw.length===1?'pasa':'pasan'} a héroes caídos de la campaña`),50)}}}
     if(PH.form!==undefined){if(PH.form){phPut(id,PH.form).then(render);o.photo=true}else{phDel(id);delete o.photo}PH.form=undefined;if(PH.formUrl){URL.revokeObjectURL(PH.formUrl);PH.formUrl=''}}
   }
   put(kind,o);closeSheet();
@@ -1280,6 +1285,11 @@ document.addEventListener('click',e=>{
   else if(a==='share-game')shareGame(id);
   else if(a==='sh-go'){if(SHARE)navigator.share({files:[SHARE.file],title:'El Libro Rojo · partida'}).catch(()=>{})}
   else if(a==='gloss')glossForm();
+  else if(a==='dead-h'){const i=b.dataset.i,inp=F['p'+i+'k'];if(!inp)return;const set=new Set(inp.value?inp.value.split('|'):[]),nm=b.dataset.name;
+    if(set.has(nm))set.delete(nm);else set.add(nm);inp.value=[...set].join('|');
+    const on=set.has(nm);b.classList.toggle('dead',on);b.setAttribute('aria-pressed',on);b.querySelector('.hn').textContent=(on?'☠ ':'')+nm;
+    let sum=0,known=true;$('#pv'+i).querySelectorAll('[data-act=dead-h]').forEach(x=>{if(set.has(x.dataset.name)){if(x.dataset.th==='')known=false;sum+=num(x.dataset.th)}});
+    if(known)F['p'+i+'x'].value=set.size?sum:'';updScore()}
   else if(a==='play-next'){if(T.started){status('Hay una partida en curso en el Turno: termínala antes.');S.view='turn';S.open=null;render();return}setCampT(id);T.schk=[];saveT();S.view='turn';S.open=null;render();music();scrollTo(0,0)}
   else if(a==='wake'){localStorage.setItem('lcg-wake',wlOn()?'0':'1');render()}
   else if(a==='m-rm'){setTrack(+b.dataset.i,null).then(musicForm)}
