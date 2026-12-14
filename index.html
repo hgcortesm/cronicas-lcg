@@ -778,6 +778,7 @@ function deckList(){
     <div class="mut">${d.pending?'Pendiente de importar · ':''}${d.threat?'Amenaza inicial '+esc(d.threat)+' · ':''}${d.cards?esc(d.cards)+' cartas · ':''}${used.length} partidas, ${w} victorias</div>
     ${listHtml(d.list)}
     ${url?`<p style="margin:6px 0 0"><a href="${esc(url)}" target="_blank" rel="noopener">Ver en RingsDB</a></p>`:''}
+    ${url?`<p class="sub" style="margin:8px 0 0">${d.edited?'<b style="color:#c0392b">Modificado en la app.</b> ':''}«Actualizar» vuelve a cargar el mazo desde RingsDB: se pierden los cambios hechos aquí (por ejemplo, héroes sustituidos). Si cambiaste un héroe, cámbialo también en RingsDB.</p>`:''}
     <div class="act" style="margin-top:8px">${url?`<button data-act="d-refresh" data-id="${esc(d.id)}">Actualizar</button>`:''}<button data-act="edit-deck" data-id="${esc(d.id)}">Editar</button><button data-act="del-deck" data-id="${esc(d.id)}">Borrar</button></div></div>`}).join('')+`</div>`;
 }
 
@@ -790,8 +791,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.40';
+const APP_VERSION='1.41';
 const CHANGELOG=[
+['1.41','14/12/2026',['Corregido: al editar un mazo importado de RingsDB se perdía la lista de cartas y solo quedaban los héroes.','Al sustituir un héroe, la lista de cartas del mazo también se actualiza.','Aviso en cada mazo: «Actualizar» recarga desde RingsDB y descarta los cambios hechos en la app; si el mazo está modificado, pide confirmación.']],
 ['1.40','14/12/2026',['Guía y créditos aclaran que la app registra y guía, pero no valida las reglas ni la secuencia de juego.']],
 ['1.39','14/12/2026',['Corregido: al elegir un héroe en el buscador de un mazo completo no pasaba nada. Ahora sustituye solo al héroe caído o te pregunta a quién sustituye.']],
 ['1.38','14/12/2026',['Al sustituir en un mazo a un héroe caído en campaña, la penalización de amenaza de esa campaña sube +1 automáticamente (una sola vez por héroe).']],
@@ -1262,16 +1264,17 @@ F.addEventListener('submit',e=>{
   const val=n=>(F[n]?.value||'').trim();
   const oldHeroes=kind==='decks'?((old.heroes&&old.heroes.length?old.heroes.map(h=>h.name):splitH(old.heroesText))):[];
   if(kind==='decks'){
-    o.url=val('url');o.name=val('name');o.heroesText=val('heroesText');o.listText=F.listText.value;o.list=parseList(o.listText);
+    o.url=val('url');o.name=val('name');o.heroesText=val('heroesText');o.listText=F.listText.value;o.list=o.listText.trim()?parseList(o.listText):(old.list||[]);
     const lh=o.list.filter(c=>c.type==='hero').map(c=>c.name);if(!o.heroesText&&lh.length&&!(o.heroes&&o.heroes.length))o.heroesText=lh.join(', ');
     const m=o.url.match(/ringsdb\.com\/(decklist|deck)\/view\/(\d+)/);o.rkind=m?m[1]:'';o.rid=m?m[2]:'';
     o.pending=false;
     if(!o.name&&!o.url&&!o.list.length){closeSheet();return}
-    if(DH.list.length&&DH.list.every(h=>h.code)&&DH.list.map(h=>h.name).join('|')!==(o.heroes||[]).map(h=>h.name).join('|')){o.heroes=DH.list.map(h=>({...h}));o.threat=o.heroes.reduce((a,h)=>a+(+h.threat||0),0);o.edited=true}
+    const syncList=()=>{if(o.heroes&&o.heroes.length&&(o.list||[]).length)o.list=[...o.heroes.map(h=>({n:1,name:h.name,type:'hero',code:h.code})),...o.list.filter(x=>x.type!=='hero')]};
+    if(DH.list.length&&DH.list.every(h=>h.code)&&DH.list.map(h=>h.name).join('|')!==(o.heroes||[]).map(h=>h.name).join('|')){o.heroes=DH.list.map(h=>({...h}));o.threat=o.heroes.reduce((a,h)=>a+(+h.threat||0),0);o.edited=true;syncList()}
     else if(o.heroes&&o.heroes.length){const names=splitH(o.heroesText);const cur=o.heroes.map(h=>h.name);
       if(names.length&&names.join('|')!==cur.join('|')){const by=new Map(o.heroes.map(h=>[h.name.toLowerCase(),h]));o.heroes=names.map(n=>by.get(n.toLowerCase())||{name:n});o.edited=true;
         const fill=()=>{let ch=false;o.heroes.forEach(h=>{if(h.code)return;const c=findHero(h.name,h.sphere);if(c){h.name=c.name;h.code=c.code;h.sphere=c.sphere_code;h.threat=c.threat;ch=true}});
-          const t=o.heroes.reduce((a,h)=>a+(+h.threat||0),0);if(o.heroes.every(h=>h.threat!=null))o.threat=t;if(ch)put('decks',S.decks[o.id]?{...S.decks[o.id],heroes:o.heroes,threat:o.threat}:o)};
+          const t=o.heroes.reduce((a,h)=>a+(+h.threat||0),0);if(o.heroes.every(h=>h.threat!=null))o.threat=t;syncList();if(ch)put('decks',S.decks[o.id]?{...S.decks[o.id],heroes:o.heroes,threat:o.threat,list:o.list}:o)};
         if(CARDDB)setTimeout(fill,0);else cardsDB().then(fill).catch(()=>{})}}
   }else if(kind==='camps'){
     ['name','cycle','diff','fallen','threatPenalty','notes'].forEach(k=>o[k]=val(k));delete o.boons;delete o.burdens;
@@ -1390,7 +1393,8 @@ document.addEventListener('click',e=>{
     const blob=new Blob([JSON.stringify(data,null,withPh?0:1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='cronicas-lcg-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);setBk({at:Date.now(),snooze:0});const m=$('#bkm');if(m)m.textContent=withPh?`Copia con fotos descargada (${blob.size<1048576?Math.round(blob.size/1024)+' KB':(blob.size/1048576).toFixed(1).replace('.',',')+' MB'}).`:'Copia descargada.';else render()})()}
   else if(a==='bk-later'){setBk({snooze:Date.now()+864e5});render()}
   else if(a==='d-import'){const u=F.url.value.trim(),m=$('#dimp');m.textContent='Importando…';importRDB(u).then(x=>{const id=F.dataset.id||('rdb'+x.rid);const o={...(S.decks[id]||{created:Date.now()}),...x,id,listText:''};put('decks',o);deckForm(o);$('#dimp').textContent='Importado ✓'}).catch(err=>{m.textContent=err instanceof TypeError?'No se pudo conectar con RingsDB. Comprueba la conexión o pega la lista a mano.':(err.message||'No se pudo importar.')})}
-  else if(a==='d-refresh'){const d=S.decks[id];b.textContent='Actualizando…';importRDB(d.url).then(x=>{put('decks',{...d,...x})}).catch(err=>{b.textContent=err.message||'Error'})}
+  else if(a==='d-refresh'){const d=S.decks[id];if(d.edited&&!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se pierden los cambios: toca otra vez';b.classList.add('pri');return}
+    b.textContent='Actualizando…';importRDB(d.url).then(x=>{const n={...d,...x};delete n.edited;put('decks',n);toast('Mazo actualizado desde RingsDB')}).catch(err=>{b.textContent=err.message||'Error'})}
   else if(a==='cc-ren'){openSheet(`<h2>Renombrar carta</h2><label for="ccn">Nuevo nombre</label><input id="ccn" name="ccn" value="${esc(b.dataset.n)}"><input type="hidden" name="cct" value="${esc(b.dataset.t)}"><input type="hidden" name="cco" value="${esc(b.dataset.n)}">${foot}`,'ccren')}
   else if(a==='cc-del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Toca otra vez';b.classList.add('pri');return}editCustom(b.dataset.t,b.dataset.n,null)}
   else if(a==='close')closeSheet();
