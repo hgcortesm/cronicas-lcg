@@ -483,7 +483,7 @@ function campDetail(id){
 
 function gameList(){
   const gs=gamesSorted();
-  let h=`<div class="bar"><h2>Partidas</h2><button data-act="tab" data-v="turn" class="pri">▶ Jugar con Turno</button><button data-act="new-game">+ Registrar a mano</button></div><p class="mut" style="margin:-8px 0 14px">Al terminar una partida en Turno se registra aquí sola. «Registrar a mano» es para partidas jugadas sin Turno.</p>`;
+  let h=`<div class="bar"><h2>Partidas</h2><button data-act="play-loose" class="pri">▶ Jugar con Turno</button><button data-act="new-game">+ Registrar a mano</button></div><p class="mut" style="margin:-8px 0 14px">Al terminar una partida en Turno se registra aquí sola. «Registrar a mano» es para partidas jugadas sin Turno.</p>`;
   if(!gs.length)return h+`<div class="card empty">${ico('Combate','eic')}<h3>Ninguna partida todavía</h3><p class="mut">Anota escenarios sueltos o de campaña con su puntuación.</p></div>`;
   const camps=Object.values(S.camps).filter(c=>gs.some(g=>g.campaignId===c.id));
   let f=S.gf||'all';if(f!=='all'&&f!=='loose'&&!camps.some(c=>c.id===f))f='all';
@@ -812,8 +812,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.46';
+const APP_VERSION='1.47';
 const CHANGELOG=[
+['1.47','14/12/2026',['«Jugar con Turno» desde Partidas empieza como partida suelta y sin escenario (o con la campaña del filtro, si hay una elegida).','Al terminar una partida, el Turno queda limpio: sin escenario ni campaña para la siguiente.']],
 ['1.46','14/12/2026',['Partidas: filtro Todas · Sueltas · por campaña, con el número de partidas de cada una.']],
 ['1.45','14/12/2026',['Al terminar una partida desde el Turno, el formulario ya no repite la ficha del escenario. Al registrar una partida a mano, la ficha queda plegada.']],
 ['1.44','14/12/2026',['Guía, descripción y README al día con las últimas funciones.']],
@@ -1327,7 +1328,7 @@ F.addEventListener('submit',e=>{
       if(!PENSEL.has(c.id))return;const pen=gone.filter(n=>!done.has(normN(n)));if(!pen.length)return;
       put('camps',{...c,threatPenalty:String(num(c.threatPenalty)+pen.length),replaced:[...(c.replaced||[]),...pen]},true);msgs.push(`${c.name||'campaña'}: +${pen.length} (por ${pen.join(', ')})`)});
     if(msgs.length){render();setTimeout(()=>status('Penalización de amenaza sumada · '+msgs.join(' · ')),50);toast('Penalización de amenaza · '+msgs.join(' · '))}}
-  if(kind==='games'&&T.finishing){T.started=false;T.startAt=null;T.finishing=false;T.schk=[];T.phase=0;T.chk=[];T.round=1;saveT();render()}
+  if(kind==='games'&&T.finishing){T.started=false;T.startAt=null;T.finishing=false;T.schk=[];T.phase=0;T.chk=[];T.round=1;T.scn='';T.camp='';saveT();render()}
 });
 
 function exportForm(){
@@ -1376,6 +1377,7 @@ document.addEventListener('click',e=>{
   else if(a==='share-game')shareGame(id);
   else if(a==='sh-go'){if(SHARE)navigator.share({files:[SHARE.file],title:'El Libro Rojo · partida'}).catch(()=>{})}
   else if(a==='gloss')glossForm();
+  else if(a==='play-loose'){if(!T.started){const f=S.gf&&S.camps[S.gf]?S.gf:'';if(f)setCampT(f);else{T.camp='';T.scn=''}T.schk=[];saveT()}S.view='turn';S.open=null;render();music();scrollTo(0,0)}
   else if(a==='gfilter'){S.gf=b.dataset.f;render()}
   else if(a==='wipe'){const nc=Object.keys(S.camps).length,ng=Object.keys(S.games).length,nf=Object.keys(PH.urls).filter(k=>S.games[k]).length,b0=bk();
     openSheet(`<h2 style="color:#c0392b">Borrar el registro</h2>
