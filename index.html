@@ -378,7 +378,10 @@ const has=v=>v!==''&&v!=null;
 const splitH=s=>(s||'').split(',').map(h=>h.trim()).filter(Boolean);
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
 
-function status(t){$('#status').textContent=t}
+let STMSG='',STT=0;
+function hdr(){const el=$('#status');if(!el||STMSG)return;const nc=Object.keys(S.camps).length,ng=Object.keys(S.games).length,nd=Object.keys(S.decks).length;
+  el.textContent=`${nc} ${nc===1?'campaña':'campañas'} · ${ng} ${ng===1?'partida':'partidas'} · ${nd} ${nd===1?'mazo':'mazos'} · v${APP_VERSION}`}
+function status(t){const el=$('#status');if(!el)return;STMSG=t;el.textContent=t;clearTimeout(STT);STT=setTimeout(()=>{STMSG='';hdr()},4000)}
 function wipeUpd(){const wg=$('#wpg')?.checked,wd=$('#wpd')?.checked,go=$('[data-act=wipe-go]'),w=$('#wpwarn');if(!go)return;
   const ok=($('#wpc')?.value||'').trim().toUpperCase()==='BORRAR'&&(wg||wd);go.disabled=!ok;go.textContent=wg&&wd?'Borrar todo':wd?'Borrar mazos':wg?'Borrar campañas y partidas':'Borrar';
   if(w){const used=Object.values(S.camps).filter(c=>(c.players||[]).some(p=>p.deckId&&S.decks[p.deckId])).length;w.innerHTML=wd&&!wg&&used?`<span style="color:#c0392b">Ojo: ${used} ${used===1?'campaña usa':'campañas usan'} estos mazos y perderán los retratos de los héroes, el aviso de caídos y los mazos al preparar el Turno. Las partidas conservan sus héroes.</span>`:!wg&&!wd?'Marca al menos una opción.':''}}
@@ -386,7 +389,7 @@ function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el
 function useLocal(msg){
   if(S.mode)return;S.mode='local';
   try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');S.camps=o.camps||{};S.games=o.games||{};S.decks=o.decks||{}}catch(e){}
-  status(msg||'Guardado solo en este navegador');render();
+  if(msg)status(msg);render();
 }
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify({camps:S.camps,games:S.games,decks:S.decks}))}catch(e){}}
 const pathOf=(k,id)=>k==='decks'?'decks/'+id:BASE+k+'/'+id;
@@ -815,8 +818,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.50';
+const APP_VERSION='1.51';
 const CHANGELOG=[
+['1.51','14/12/2026',['Cabecera: recuento de campañas, partidas y mazos guardados en el teléfono.']],
 ['1.50','14/12/2026',['«Borrar el registro» permite elegir: campañas y partidas, mazos, o todo. Avisa si vas a borrar mazos que usan tus campañas.']],
 ['1.49','14/12/2026',['Campañas: «Compartir diario» genera una imagen tipo hoja de registro de campaña, con jugadores y héroes, escenarios jugados y puntuación, héroes caídos, penalización, reserva de campaña y notas.']],
 ['1.48','14/12/2026',['Ajustes: la Guía de la app aparece plegada; se abre al tocarla.']],
@@ -1199,7 +1203,7 @@ function render(){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.view));
   const v=S.view;
   $('#main').innerHTML=bkBanner()+(v==='camps'?(S.open?campDetail(S.open):campList()):v==='games'?gameList():v==='decks'?deckList():v==='turn'?turnView():v==='app'?appView():stats());
-  fillLists();wake();
+  fillLists();wake();hdr();
 }
 let WL=null;const wlOn=()=>localStorage.getItem('lcg-wake')!=='0';
 async function wake(){const need=S.view==='turn'&&T.started&&wlOn()&&document.visibilityState==='visible';
@@ -1536,7 +1540,7 @@ document.addEventListener('input',e=>{if(e.target.id==='wpc'||e.target.id==='wpg
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();else if($('#sheet').hidden&&S.view==='turn'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();tMove(1)}else if(e.key==='ArrowLeft')tMove(-1)}});
 
 render();
-useLocal('Guardado en este teléfono · versión '+APP_VERSION);
+useLocal();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
