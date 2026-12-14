@@ -669,7 +669,7 @@ function turnView(){
   return `<div class="bar"><h2>Turno</h2><div class="rnd"><span class="mut">Ronda</span><button data-act="t-round" data-d="-1" aria-label="Ronda anterior">−</button><b>${T.round}</b><button data-act="t-round" data-d="1" aria-label="Ronda siguiente">+</button></div></div>
   <div class="ph">${PHASES.map((x,i)=>`<button class="${i===pi?'on':i<pi?'done':''}" data-act="t-go" data-i="${i}">${ico(x)}${x}</button>`).join('')}</div>
   <div class="mbar"><button data-act="m-toggle" aria-pressed="${M.on}" class="${M.on?'pri':''}">♪ Música ${M.on?'activada':'desactivada'}</button>
-  ${M.on?`<input type="range" id="mvol" min="0" max="1" step="0.05" value="${M.vol}" aria-label="Volumen">`:''}<button data-act="m-setup">Configurar</button><button data-act="gloss">📖 Glosario</button></div>
+  ${M.on?`<input type="range" id="mvol" min="0" max="1" step="0.05" value="${M.vol}" aria-label="Volumen">`:''}<button data-act="m-setup">Configurar</button><button data-act="gloss">📖 Glosario</button>${'wakeLock' in navigator?`<button data-act="wake" aria-pressed="${wlOn()}">${wlOn()?'☀ Pantalla siempre encendida':'☾ Pantalla normal'}</button>`:''}</div>
   ${M.on?`<p class="mut" style="margin:-4px 0 10px;font-size:14px">${M.names[pi]?'♪ '+esc(M.names[pi]):MMAP[pi]?'El teléfono olvidó los archivos: Configurar → Elegir varias pistas.':'Sin música asignada para '+ph.toLowerCase()+'.'}</p>`:''}
   ${T.startAt?`<p class="clock">⏱ Jugando desde las ${new Date(T.startAt).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})} · <b id="tclock">${fmtDur(elapsed())||'menos de 1 min'}</b></p>`:''}
   <div class="step2">${ico(ph,'bgi')}
@@ -754,8 +754,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.26';
+const APP_VERSION='1.27';
 const CHANGELOG=[
+['1.27','14/12/2026',['Turno: la pantalla no se apaga mientras juegas. Se activa o desactiva con un botón y la app recuerda tu elección.']],
 ['1.26','14/12/2026',['Turno y preparación de la partida: cada jugador muestra los retratos de sus héroes; al tocarlos se ve la carta sin salir del Turno.']],
 ['1.25','14/12/2026',['Partidas y campañas muestran los retratos de los héroes, como en Mazos (los caídos, en gris).','La tarjeta para compartir intenta poner los retratos de los héroes.']],
 ['1.24','14/12/2026',['Compartir partida: genera una tarjeta con el resultado, el escenario, las cifras y los héroes de cada jugador, lista para WhatsApp.','Resumen ampliado: rachas, escenarios superados, progreso por ciclo, escenarios más duros y pendientes, mejores puntuaciones, resultados por número de jugadores y dificultad, y actividad del último año.']],
@@ -1019,8 +1020,13 @@ function render(){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.view));
   const v=S.view;
   $('#main').innerHTML=bkBanner()+(v==='camps'?(S.open?campDetail(S.open):campList()):v==='games'?gameList():v==='decks'?deckList():v==='turn'?turnView():v==='app'?appView():stats());
-  fillLists();
+  fillLists();wake();
 }
+let WL=null;const wlOn=()=>localStorage.getItem('lcg-wake')!=='0';
+async function wake(){const need=S.view==='turn'&&T.started&&wlOn()&&document.visibilityState==='visible';
+  if(need&&!WL&&'wakeLock' in navigator){try{WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}catch(e){}}
+  else if(!need&&WL){const w=WL;WL=null;w.release().catch(()=>{})}}
+document.addEventListener('visibilitychange',wake);
 
 /* ---------- formularios ---------- */
 const deckOpts=sel=>`<option value="">✎ Escribir a mano</option>`+Object.values(S.decks).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(d=>`<option value="${esc(d.id)}"${sel===d.id?' selected':''}>${esc(d.name||'Mazo')}</option>`).join('');
@@ -1226,6 +1232,7 @@ document.addEventListener('click',e=>{
   else if(a==='share-game')shareGame(id);
   else if(a==='sh-go'){if(SHARE)navigator.share({files:[SHARE.file],title:'El Libro Rojo · partida'}).catch(()=>{})}
   else if(a==='gloss')glossForm();
+  else if(a==='wake'){localStorage.setItem('lcg-wake',wlOn()?'0':'1');render()}
   else if(a==='m-rm'){setTrack(+b.dataset.i,null).then(musicForm)}
   else if(a==='t-chk'){e.preventDefault();const i=+b.dataset.i;T.chk=T.chk||[];T.chk=T.chk.includes(i)?T.chk.filter(x=>x!==i):[...T.chk,i];saveT();render()}
   else if(a==='t-round'){T.round=Math.max(1,T.round+ +b.dataset.d);saveT();render()}
