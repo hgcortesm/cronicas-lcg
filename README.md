@@ -10,7 +10,7 @@ Diario de campañas y partidas de *El Señor de los Anillos: El Juego de Cartas*
 - **Turno:** preparación del escenario, fases con los pasos y ventanas de acción de la Guía de referencia oficial, amenaza por jugador, cronómetro, música por fase, glosario y pantalla siempre encendida.
 - **Escenarios:** fichas con nombre en español, resumen, dificultad, conjuntos de encuentro y consejos.
 - **Resumen:** victorias, derrotas y abandonos, rachas, mejores puntuaciones, progreso por ciclo, escenarios más duros y pendientes, mazos y héroes más usados y actividad.
-- **Compartir:** tarjeta de cada partida en imagen, lista para enviar.
+- **Compartir:** tarjeta de cada partida y diario de cada campaña (jugadores, héroes, escenarios, puntuación, caídos, reserva y notas) en imagen, listos para enviar.
 - **Glosario:** términos y palabras clave oficiales en español, con buscador.
 
 ## Datos y créditos
