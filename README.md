@@ -20,6 +20,8 @@ Diario de campañas y partidas de *El Señor de los Anillos: El Juego de Cartas*
 - Nombres de escenarios y terminología en español: Guía de referencia oficial de la caja básica revisada, *Tomo de Atanatar* y FAQ oficial traducido.
 - Mazos e imágenes de cartas: RingsDB.
 
+La app registra partidas y campañas y guía los pasos del turno, pero **no valida** la correcta aplicación de las reglas ni la secuencia de juego: la referencia es siempre la Guía de referencia oficial.
+
 Proyecto personal sin ánimo de lucro, no afiliado a Fantasy Flight Games ni a Middle-earth Enterprises.
 
 ## Iconos de conjuntos de encuentro
