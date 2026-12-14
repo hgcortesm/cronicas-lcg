@@ -1,10 +1,23 @@
 # El Libro Rojo · Crónicas del LCG
 
-Diario de campañas y partidas de *El Señor de los Anillos: El Juego de Cartas*.
+Diario de campañas y partidas de *El Señor de los Anillos: El Juego de Cartas*. App web instalable (Safari → Compartir → Añadir a pantalla de inicio) que funciona sin conexión.
+
+## Qué hace
+
+- **Campañas:** ciclo, dificultad, jugadores y mazos, ruta de escenarios, reserva de campaña (ayudas y cargas), héroes caídos y puntuación acumulada.
+- **Partidas:** historial con resultado, rondas, duración, puntos de victoria, notas y foto opcional; puntuación oficial calculada automáticamente.
+- **Mazos:** importación desde RingsDB, retratos de héroes y carta completa al tocarlos.
+- **Turno:** preparación del escenario, fases con los pasos y ventanas de acción de la Guía de referencia oficial, amenaza por jugador, cronómetro, música por fase, glosario y pantalla siempre encendida.
+- **Escenarios:** fichas con nombre en español, resumen, dificultad, conjuntos de encuentro y consejos.
+- **Resumen:** victorias, rachas, mejores puntuaciones, progreso por ciclo, escenarios más duros y pendientes, mazos y héroes más usados y actividad.
+- **Compartir:** tarjeta de cada partida en imagen, lista para enviar.
+- **Glosario:** términos y palabras clave oficiales en español, con buscador.
+
+## Datos y créditos
 
 - Los datos se guardan solo en el navegador del teléfono. Haz copias de seguridad desde la pestaña **Ajustes**.
 - Datos y consejos de escenarios: *A Field Guide to LOTR LCG* (Vision of the Palantír, con permiso del autor) y LOTR LCG Quest Companion.
-- Nombres de escenarios y terminología en español: *Tomo de Atanatar* y FAQ oficial traducido.
+- Nombres de escenarios y terminología en español: Guía de referencia oficial de la caja básica revisada, *Tomo de Atanatar* y FAQ oficial traducido.
 - Mazos e imágenes de cartas: RingsDB.
 
 Proyecto personal sin ánimo de lucro, no afiliado a Fantasy Flight Games ni a Middle-earth Enterprises.

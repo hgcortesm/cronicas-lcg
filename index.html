@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>El Libro Rojo</title>
-<meta name="description" content="Registro de campañas y partidas para El Señor de los Anillos: El Juego de Cartas (LCG). Listas cerradas de escenarios oficiales y de cartas de ayuda (boons) y carga (burdens), fichas de escenario con nombre en español, resumen, cartas de encuentro, sombras, amenaza media y dificultad, mazos con enlace a RingsDB, contador de turno con las fases, música propia por fase y ventanas de acción y la amenaza de cada jugador, calculadora de puntuación (amenaza final, héroes muertos, daño, rondas y puntos de victoria), cartas de ayuda y carga de campaña y estadísticas. Diseño oscuro en verde bosque con títulos de estilo épico, como un diario de campaña o campaign log.">
+<meta name="description" content="El Libro Rojo: diario de campañas y partidas de El Señor de los Anillos: El Juego de Cartas (LCG). Escenarios oficiales con fichas y consejos en español, mazos de RingsDB con retratos de héroes, turno guiado con las fases y ventanas de acción oficiales, puntuación oficial, reserva de campaña, glosario, estadísticas, fotos y tarjetas para compartir. Funciona sin conexión.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -756,8 +756,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.31';
+const APP_VERSION='1.32';
 const CHANGELOG=[
+['1.32','14/12/2026',['Guía de la app actualizada con todas las funciones: glosario, fotos, tarjeta para compartir, pantalla encendida, retratos y Resumen ampliado.']],
 ['1.31','14/12/2026',['Aviso al guardar una partida sin escenario.']],
 ['1.30','14/12/2026',['Foto opcional en cada partida: se guarda reducida en el teléfono, se ve en Partidas y aparece como polaroid en la tarjeta para compartir.','Copia de seguridad: puedes elegir si incluir las fotos.']],
 ['1.29','14/12/2026',['Turno con los nombres oficiales de la Guía de referencia en español: «Asignar personajes», «Fase de Encuentros», «Adjudicar cartas de Sombra», «Resolver ataques enemigos»… y el paso «Opción de ataques a distancia».','Glosario revisado con la Guía de referencia: más de 100 términos, con «Restringido», «Victoria X» y un apartado de modo campaña.','«Comprometer» pasa a «asignar» en toda la app.']],
@@ -923,13 +924,16 @@ function guideHtml(){
   const b=bk(),nIc=Object.keys(ICON).length,nMu=Object.keys(M.names).length;
   const st=(ok,t)=>`<li class="${ok?'ok':'no'}"><span>${ok?'✓':'!'}</span>${t}</li>`;
   return `<details class="card guide"${(!nIc||!b.at)?' open':''}><summary><h3 style="font-size:18px;margin:0">Guía de la app</h3></summary>
-  <h4>Qué es</h4><p style="margin:0;font-size:15px"><b>El Libro Rojo</b> es un diario para <i>El Señor de los Anillos: El Juego de Cartas</i>: apunta tus campañas y partidas, te guía turno a turno mientras juegas y calcula puntuaciones y estadísticas.</p>
+  <h4>Qué es</h4><p style="margin:0;font-size:15px"><b>El Libro Rojo</b> es un diario para <i>El Señor de los Anillos: El Juego de Cartas</i>. Apunta tus campañas y partidas, te guía fase a fase mientras juegas, calcula la puntuación oficial, te da estadísticas y genera una tarjeta para compartir cada partida.</p>
   <h4>Cómo se usa</h4><ol>
-  <li><b>Mazos:</b> importa tus mazos desde RingsDB (o escribe los héroes).</li>
-  <li><b>Campañas:</b> crea la campaña con sus jugadores y mazos. Las partidas sueltas no necesitan campaña.</li>
-  <li><b>Turno:</b> elige escenario y campaña, sigue los pasos de preparación y pulsa «Iniciar partida». Avanza fase a fase.</li>
-  <li><b>Al terminar:</b> pulsa Victoria, Derrota o Abandono, completa lo que falte (héroes muertos, daño, puntos de victoria, ayudas y cargas) y guarda.</li>
-  <li><b>Resumen:</b> mira tus estadísticas; en cada campaña verás su ruta, su reserva y su puntuación.</li></ol>
+  <li><b>Mazos:</b> importa tus mazos pegando el enlace de RingsDB (o escribe los héroes a mano). Verás los retratos de los héroes; al tocar uno se abre la carta completa.</li>
+  <li><b>Campañas:</b> crea la campaña con su ciclo, dificultad, jugadores y mazos. Dentro verás la ruta de escenarios, la reserva de campaña (ayudas y cargas), los héroes caídos y la puntuación acumulada. Las partidas sueltas no necesitan campaña.</li>
+  <li><b>Turno, antes de jugar:</b> elige escenario, campaña y jugadores, revisa la ficha del escenario (resumen, conjuntos de encuentro y consejos) y sigue los pasos de preparación. «Iniciar partida» pone en marcha el cronómetro.</li>
+  <li><b>Turno, durante la partida:</b> avanza fase a fase con los pasos y ventanas de acción oficiales; toca un paso para ver qué hacer y márcalo al terminar. Lleva la amenaza de cada jugador y la ronda. Arriba tienes la música, el <b>📖 Glosario</b> y el botón de pantalla siempre encendida.</li>
+  <li><b>Al terminar:</b> pulsa Victoria, Derrota o Abandono, completa lo que falte (amenaza final, héroes muertos, daño, puntos de victoria, ayudas y cargas) y guarda. Puedes añadir una foto de la partida.</li>
+  <li><b>Partidas:</b> tu historial completo. En cada partida, «Compartir» crea una tarjeta con el resultado, los héroes y la foto, lista para WhatsApp.</li>
+  <li><b>Resumen:</b> victorias, rachas, mejores puntuaciones, progreso por ciclo, escenarios más duros y pendientes, mazos y héroes más usados, y actividad del último año.</li>
+  <li><b>Ajustes:</b> copia de seguridad, glosario, música, iconos de conjuntos, tus cartas personalizadas, créditos y novedades.</li></ol>
   <h4>Estado de este teléfono</h4><ul class="st">
   ${st(b.at,b.at?`Última copia de seguridad: ${new Date(b.at).toLocaleDateString('es')}`:'Aún no has hecho ninguna copia de seguridad')}
   ${st(nIc,nIc?`${nIc} iconos de conjuntos cargados`:'Iconos de conjuntos sin cargar')}
@@ -945,7 +949,9 @@ function guideHtml(){
   <li>Todo se guarda solo en este teléfono: <b>descarga una copia después de jugar</b> y guárdala en iCloud.</li>
   <li>Funciona sin conexión, salvo importar mazos, ver cartas nuevas y los enlaces externos.</li>
   <li>Las actualizaciones llegan al abrir la app con internet (a veces hay que cerrarla y abrirla dos veces).</li>
-  <li>En Turno, «Iniciar partida» empieza el cronómetro y «Victoria», «Derrota» o «Abandono» lo para y registra la partida con su duración.</li></ul></details>`}
+  <li>Las fotos, la música y los iconos ocupan espacio y se guardan solo en este teléfono; la copia de seguridad puede incluir las fotos si marcas la casilla.</li>
+  <li>Con la pantalla siempre encendida el móvil gasta más batería; se desactiva sola al salir del Turno.</li>
+  <li>Toca cualquier retrato de héroe, en cualquier pestaña, para ver su carta.</li></ul></details>`}
 function iconsHtml(){const n=Object.keys(ICON).length;return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Iconos de conjuntos</h3><p class="mut" style="margin:0 0 8px">${n?`${n} iconos cargados en este teléfono.`:`Descarga el PDF «Fajas para los conjuntos de encuentro» de <a href="https://geografiaesdlalcg.wordpress.com/descargas/" target="_blank" rel="noopener">El refugio del dúnadan</a>, guárdalo en Archivos/iCloud y elígelo aquí. La app recorta los iconos y los guarda; solo hace falta una vez.`}</p><label class="mfile">${n?'Volver a cargar el PDF':'Cargar iconos desde el PDF'}<input type="file" accept=".pdf,application/pdf" data-icpdf="1"></label><p class="mut" id="icm" style="margin:6px 0 0"></p></div>`}
 function customHtml(){const cc=customCards();if(!cc.length)return'';
   return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Tus cartas</h3><p class="mut" style="margin:0 0 6px">Ayudas y cargas personalizadas. Renombrar o borrar aquí las cambia en todas tus campañas y partidas.</p>
