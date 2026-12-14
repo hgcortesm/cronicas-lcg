@@ -457,7 +457,7 @@ function campList(){
 
 function gameRow(g,showCamp){
   const c=S.camps[g.campaignId],sc=scoreOf(g);
-  return `<div class="row"><div><b>${esc(esName(g.scenario)||g.scenario||'Escenario')}</b> ${resTxt(g.result)}<div class="mut">${fdate(g.date)}${g.rounds?' · '+esc(g.rounds)+' rondas':''}${has(g.vp)&&+g.vp?' · '+esc(g.vp)+' PV':''}${g.xp?' · '+esc(g.xp)+' PX':''}${g.dur?' · ⏱ '+fmtDur(g.dur):''}${showCamp&&c?' · '+esc(c.name):''}${g.diff?' · '+esc(g.diff):''}</div>
+  return `<div class="row"><div><b>${esc(esName(g.scenario)||g.scenario||'Escenario')}</b> ${resTxt(g.result)}<div class="mut">${fdate(g.date)}${g.twoHanded?' · A dos manos':''}${g.rounds?' · '+esc(g.rounds)+' rondas':''}${has(g.vp)&&+g.vp?' · '+esc(g.vp)+' PV':''}${g.xp?' · '+esc(g.xp)+' PX':''}${g.dur?' · ⏱ '+fmtDur(g.dur):''}${showCamp&&c?' · '+esc(c.name):''}${g.diff?' · '+esc(g.diff):''}</div>
   ${playersBlock(g.players,'',false,g)}
   ${(g.earned||[]).length?`<div class="clist" style="margin:6px 0">${g.earned.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}</div>`).join('')}</div>`:''}
   ${g.notes?`<div class="mut" style="white-space:pre-wrap">${esc(g.notes)}</div>`:''}${PH.urls[g.id]?`<button class="phth" data-act="ph-view" data-id="${esc(g.id)}" aria-label="Ver foto de la partida"><img src="${PH.urls[g.id]}" alt=""></button>`:''}</div>
@@ -581,7 +581,7 @@ function tMove(d){
   }
   T.chk=[];TOPEN.clear();saveT();render();music();window.scrollTo({top:0})
 }
-const tName=i=>{const p=T.pl[i];const d=p.deckId&&S.decks[p.deckId];return p.name||(d&&d.name)||('Jugador '+(i+1))};
+const tName=i=>{const p=T.pl[i];const d=p.deckId&&S.decks[p.deckId];if(T.th&&T.n===2)return (d&&d.name)||('Mazo '+(i+1));return p.name||(d&&d.name)||('Jugador '+(i+1))};
 const MSUG=['Concerning Hobbits','The Council of Elrond','The Ring Goes South','The Breaking of the Fellowship','The Black Rider','The Bridge of Khazad-dûm','Many Meetings'];
 const M={on:false,vol:.6,names:{},urls:{},db:null,ok:true,cur:-1,a:[new Audio(),new Audio()],ai:0,fade:null};
 M.a.forEach(x=>{x.loop=true;x.preload='auto'});
@@ -652,7 +652,7 @@ const CSETUP=['Modo campaña','Añade las cargas de la reserva de campaña al ma
 function startThreat(i){const p=T.pl[i];const d=p.deckId&&S.decks[p.deckId];const c=T.camp&&S.camps[T.camp];return (d&&d.threat?num(d.threat):num(p.threat))+(c?num(c.threatPenalty):0)}
 function nextScn(c){const r=c&&ROUTES.find(x=>x[0]===c.cycle);if(!r)return'';const done=new Set(campGames(c.id).filter(g=>g.result==='win').map(g=>g.scenario));return r[1].find(x=>!done.has(x))||''}
 function fallenSet(c){return new Set(splitH(c&&c.fallen||'').map(x=>normN(x)).filter(Boolean))}
-function setCampT(id){T.camp=id;const c=S.camps[id];if(c&&(c.players||[]).length){T.n=Math.min(4,c.players.length);c.players.slice(0,4).forEach((p,i)=>{T.pl[i]={...T.pl[i],name:p.name||'',deckId:p.deckId||''}});T.first=Math.min(T.first,T.n-1)}const nx=nextScn(c);if(nx)T.scn=nx}
+function setCampT(id){T.camp=id;const c=S.camps[id];if(c&&(c.players||[]).length){T.n=Math.min(4,c.players.length);T.th=!!c.twoHanded&&T.n===2;c.players.slice(0,4).forEach((p,i)=>{T.pl[i]={...T.pl[i],name:p.name||'',deckId:p.deckId||''}});T.first=Math.min(T.first,T.n-1)}const nx=nextScn(c);if(nx)T.scn=nx}
 function setupView(){
   if(!T.schk)T.schk=[];
   const c=T.camp&&S.camps[T.camp];
@@ -677,7 +677,7 @@ const elapsed=()=>T.startAt?Math.max(1,Math.round((Date.now()-T.startAt)/60000))
 setInterval(()=>{const c=document.getElementById('tclock');if(c)c.textContent=fmtDur(elapsed())||'menos de 1 min'},30000);
 function finishGame(res){
   T.finishing=true;saveT();
-  gameForm({date:today(),result:res,scenario:T.scn||'',campaignId:T.camp||'',diff:(T.camp&&S.camps[T.camp]?.diff)||'Normal',rounds:String(T.round),dur:String(elapsed()||''),players:T.pl.slice(0,T.n).map(p=>{const d=p.deckId&&S.decks[p.deckId];return{name:p.name,deckId:p.deckId||'',deck:d?d.name:'',link:d?d.url:'',heroes:d?(d.heroes||[]).map(h=>h.name).join(', '):'',threat:String(num(p.threat))}})},null,true);
+  gameForm({date:today(),result:res,twoHanded:!!(T.th&&T.n===2),scenario:T.scn||'',campaignId:T.camp||'',diff:(T.camp&&S.camps[T.camp]?.diff)||'Normal',rounds:String(T.round),dur:String(elapsed()||''),players:T.pl.slice(0,T.n).map(p=>{const d=p.deckId&&S.decks[p.deckId];return{name:p.name,deckId:p.deckId||'',deck:d?d.name:'',link:d?d.url:'',heroes:d?(d.heroes||[]).map(h=>h.name).join(', '):'',threat:String(num(p.threat))}})},null,true);
 }
 function turnView(){
   if(!T.started)return setupView();
@@ -720,7 +720,7 @@ function turnView(){
 function dial(v){const r=40,c=2*Math.PI*r,f=Math.min(v,50)/50,col=v>=45?'#c93a2e':v>=35?'#d9a52b':'var(--moss)';
   return `<svg class="dial" viewBox="0 0 100 100" role="img" aria-label="Amenaza ${v}"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--soft)" stroke-width="9"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="59" text-anchor="middle" font-family="Cinzel,serif" font-size="30" fill="${v>=45?'#c93a2e':'currentColor'}">${v}</text></svg>`}
 function turnForm(){
-  openSheet(`<h2>Jugadores</h2>${npSel(T.n)}
+  openSheet(`<h2>Jugadores</h2>${npSel(T.n,T.th)}
   ${[0,1,2,3].map(i=>{const p=T.pl[i];return `<fieldset class="pb" data-i="${i}"><legend>Jugador ${i+1}</legend><div class="two"><div><label for="t${i}n">Nombre</label><input id="t${i}n" name="t${i}n" list="dl-name" value="${esc(p.name)}"></div>
   <div><label for="t${i}s">Mazo</label><select id="t${i}s" name="t${i}s" data-tdeck="${i}">${deckOpts(p.deckId)}</select></div>
   <div><label for="t${i}t">Amenaza</label><input id="t${i}t" name="t${i}t" type="number" inputmode="numeric" value="${esc(p.threat)}"></div></div></fieldset>`}).join('')}
@@ -818,8 +818,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.54';
+const APP_VERSION='1.55';
 const CHANGELOG=[
+['1.55','14/12/2026',['Modo de juego: Solitario, A dos manos, 2, 3 o 4 jugadores. A dos manos escribes tu nombre una vez y el orden de turno muestra los mazos.','Las partidas a dos manos se distinguen en el historial, las tarjetas y el Resumen.']],
 ['1.54','14/12/2026',['«Jugador inicial» solo ofrece los jugadores de la partida, con sus nombres; en solitario no aparece.']],
 ['1.53','14/12/2026',['La pestaña «Turno» pasa a llamarse «Jugar»; durante la partida su título es «Partida en curso».']],
 ['1.52','14/12/2026',['«Registrar a mano» pasa a llamarse «Registrar resultado».']],
@@ -928,7 +929,7 @@ async function gameCard(g){
   const es=esName(g.scenario)||g.scenario||'Escenario';let y=440;
   x.font=`700 56px ${CZ}`;const sl=wrapText(x,es,W-200).slice(0,2);x.fillStyle=CREAM;sl.forEach(l=>{x.fillText(l,W/2,y);y+=64});
   if(g.scenario&&es!==g.scenario){x.font=`italic 400 32px ${AS}`;x.fillStyle=MUT;x.fillText(g.scenario,W/2,y-14);y+=36}
-  const c=S.camps[g.campaignId];const sub=[c&&c.name,g.diff].filter(Boolean).join(' · ');
+  const c=S.camps[g.campaignId];const sub=[c&&c.name,g.diff,g.twoHanded&&'A dos manos'].filter(Boolean).join(' · ');
   if(sub){x.font=`400 30px ${AS}`;x.fillStyle=GOLD;x.fillText(sub,W/2,y);y+=30}
   if(phb){const fw=470,pw=434,phh=300,fh=phh+18+58,cx=W/2,cy=y+40+fh/2;
     x.save();x.translate(cx,cy);x.rotate(-0.045);x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=26;x.shadowOffsetY=10;x.fillStyle='#f6f1e4';x.fillRect(-fw/2,-fh/2,fw,fh);x.shadowColor='transparent';
@@ -1011,7 +1012,7 @@ async function campCard(c){
   x.font=`italic 400 30px ${AS}`;x.fillStyle=GOLD;x.fillText('Diario de campaña',W/2,152);
   x.strokeStyle=GOLD;x.lineWidth=2;x.beginPath();x.moveTo(W/2-200,185);x.lineTo(W/2-14,185);x.moveTo(W/2+14,185);x.lineTo(W/2+200,185);x.stroke();x.fillStyle=GOLD;dia(W/2,185,7);
   let y=262;x.font=`700 54px ${CZ}`;x.fillStyle=INK;wrap(c.name||'Campaña',`700 54px ${CZ}`,IW).slice(0,2).forEach(l=>{x.fillText(l,W/2,y);y+=62});
-  x.font=`400 28px ${AS}`;x.fillStyle=MUTI;x.fillText([c.cycle,c.diff].filter(Boolean).join(' · ')||' ',W/2,y);y+=50;
+  x.font=`400 28px ${AS}`;x.fillStyle=MUTI;x.fillText([c.cycle,c.diff,c.twoHanded&&'A dos manos'].filter(Boolean).join(' · ')||' ',W/2,y);y+=50;
   // cifras
   const st=[[`${wins.length}/${route.length||scnRows.length}`,'escenarios'],[String(total),'puntuación'],[`+${num(c.threatPenalty)}`,'penalización'],[String(gs.length),'partidas']];
   const gap=18,bw=(IW-gap*3)/4;st.forEach(([v,l],k)=>{const bx=P+k*(bw+gap);x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.roundRect(bx,y,bw,130,14);x.fill();x.strokeStyle=LINE;x.lineWidth=1.5;x.stroke();
@@ -1095,7 +1096,7 @@ function guideHtml(){
   <h4>Cómo se usa</h4><ol>
   <li><b>Mazos:</b> importa tus mazos pegando el enlace de RingsDB (o escribe los héroes a mano). Verás los retratos de los héroes; al tocar uno se abre la carta completa. Para sustituir un héroe, en Editar busca el nuevo (vale con parte del nombre o con errores) y elige a quién reemplaza. «Actualizar» recarga el mazo desde RingsDB y descarta los cambios hechos aquí.</li>
   <li><b>Campañas:</b> crea la campaña con su ciclo, dificultad, jugadores y mazos. Dentro verás la ruta de escenarios, la reserva de campaña (ayudas y cargas), los héroes caídos, la penalización de amenaza y la puntuación acumulada, y el botón «Jugar el siguiente escenario», que deja la partida preparada en Jugar. «Compartir diario» crea una imagen con todo el registro de la campaña. Al sustituir un héroe de un mazo de la campaña (haya caído o no), la app te propone sumar +1 a la penalización. Las partidas sueltas no necesitan campaña.</li>
-  <li><b>Jugar, antes de empezar:</b> elige escenario, campaña y jugadores, revisa la ficha del escenario (resumen, conjuntos de encuentro y consejos) y sigue los pasos de preparación. Si un mazo lleva un héroe caído en la campaña, verás un aviso en rojo. «Iniciar partida» pone en marcha el cronómetro.</li>
+  <li><b>Jugar, antes de empezar:</b> elige escenario, campaña, modo de juego (solitario, a dos manos o de 2 a 4 jugadores) y mazos, revisa la ficha del escenario (resumen, conjuntos de encuentro y consejos) y sigue los pasos de preparación. Si un mazo lleva un héroe caído en la campaña, verás un aviso en rojo. «Iniciar partida» pone en marcha el cronómetro.</li>
   <li><b>Jugar, durante la partida:</b> avanza fase a fase con los pasos y ventanas de acción oficiales; toca un paso para ver qué hacer y márcalo al terminar. Lleva la amenaza de cada jugador y la ronda. Arriba tienes la música, el <b>📖 Glosario</b> y el botón de pantalla siempre encendida.</li>
   <li><b>Al terminar:</b> pulsa Victoria, Derrota o Abandono, completa lo que falte (amenaza final, daño, puntos de victoria, ayudas y cargas) y guarda. Toca los retratos de los héroes que murieron: en una campaña ganada pasan solos a héroes caídos. Puedes añadir una foto de la partida.</li>
   <li><b>Partidas:</b> tu historial completo, con filtro para ver todas, solo las sueltas o las de una campaña (dentro de cada campaña ves también las suyas). Cada partida guarda los héroes con los que se jugó, aunque luego cambies el mazo (se corrigen en «Héroes en esta partida»). «Compartir» crea una tarjeta con el resultado, los héroes y la foto, lista para WhatsApp.</li>
@@ -1172,10 +1173,10 @@ function moreStats(gs){
   const bestH=bestS.length?`<div class="card"><h3 style="font-size:18px;margin-bottom:4px">Mejores puntuaciones</h3><ul class="lst">${bestS.map(([g,v])=>`<li><span>${nm(g.scenario)}<span class="mut"> · ${fdate(g.date)}</span></span><b>${v}</b></li>`).join('')}</ul><p class="mut">menos puntos es mejor</p></div>`:'';
   // jugadores y dificultad
   const grp=f=>{const o={};gs.forEach(g=>{const k=f(g);if(!k)return;(o[k]??=[0,0])[0]++;if(g.result==='win')o[k][1]++});return o};
-  const np=grp(g=>{const n=(g.players||[]).filter(p=>p.name||p.heroes||p.deck||p.deckId).length;return n?n+(n===1?' jugador':' jugadores'):''});
+  const np=grp(g=>{const n=(g.players||[]).filter(p=>p.name||p.heroes||p.deck||p.deckId).length;return n?modeTxt(n,g.twoHanded):''});
   const df=grp(g=>g.diff||'');
-  const tbl=(t,o)=>{const r=Object.entries(o).sort();return r.length?`<h4 style="margin:10px 0 2px">${t}</h4><ul class="lst">${r.map(([k,[n,v]])=>`<li><span>${esc(k)}</span><span class="mut">${pct(v,n)} victorias · ${n} ${n===1?'partida':'partidas'}</span></li>`).join('')}</ul>`:''};
-  const modeH=Object.keys(np).length||Object.keys(df).length?`<div class="card"><h3 style="font-size:18px;margin-bottom:0">Cómo te va según…</h3>${tbl('Número de jugadores',np)}${tbl('Dificultad',df)}</div>`:'';
+  const ORD=['Solitario','A dos manos','2 jugadores','3 jugadores','4 jugadores'];const tbl=(t,o)=>{const r=Object.entries(o).sort((a,b)=>(ORD.indexOf(a[0])+1||99)-(ORD.indexOf(b[0])+1||99)||a[0].localeCompare(b[0]));return r.length?`<h4 style="margin:10px 0 2px">${t}</h4><ul class="lst">${r.map(([k,[n,v]])=>`<li><span>${esc(k)}</span><span class="mut">${pct(v,n)} victorias · ${n} ${n===1?'partida':'partidas'}</span></li>`).join('')}</ul>`:''};
+  const modeH=Object.keys(np).length||Object.keys(df).length?`<div class="card"><h3 style="font-size:18px;margin-bottom:0">Cómo te va según…</h3>${tbl('Modo de juego',np)}${tbl('Dificultad',df)}</div>`:'';
   // actividad 12 meses
   const now=new Date(),ms=[];for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push([d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),d])}
   const cnt=ms.map(([k])=>{const g=gs.filter(x=>(x.date||'').startsWith(k));return[g.length,g.filter(x=>x.result==='win').length]});const mx=Math.max(1,...cnt.map(c=>c[0]));
@@ -1233,18 +1234,22 @@ function playerFs(i,p,withScore){
   </fieldset>`;
 }
 function readPlayers(f,withScore){
-  const n=+f.np.value||1,out=[];
+  const n=npN(f),th=npTH(f),out=[];
   for(let i=0;i<n;i++){const g=k=>(f['p'+i+k]?.value||'').trim();
     const p={name:g('n'),deckId:g('s'),deck:g('d'),link:g('l'),heroes:g('h')};
     if(withScore){p.threat=g('t');p.dead=g('x');p.damage=g('g');const k=f['p'+i+'k']?.value||'';if(k)p.deadHeroes=k.split('|');
       const d=p.deckId&&S.decks[p.deckId];if(d){const nm=splitH(g('hh'));const dh=deckHeroes(d);const names=nm.length?nm:dh.map(h=>h.name);
         p.heroList=names.map(n=>{const x=dh.find(h=>normN(h.name)===normN(n));if(x)return{name:x.name,code:x.code,sphere:x.sphere,threat:x.threat};const c=findHero(n);return c?{name:c.name,code:c.code,sphere:c.sphere_code,threat:c.threat}:{name:n}});p.heroes=p.heroList.map(h=>h.name).join(', ')}}
     out.push(p)}
-  return out;
+  if(th&&out[1]&&out[0])out[1].name=out[0].name;return out;
 }
-const npSel=n=>`<label for="np">Número de jugadores</label><select id="np" name="np">${[1,2,3,4].map(k=>`<option${k===n?' selected':''}>${k}</option>`).join('')}</select>`;
-function showPlayers(){const f=$('#f');if(!f.np)return;const n=+f.np.value;f.querySelectorAll('.pb').forEach(x=>x.hidden=+x.dataset.i>=n);
-  if(f.tf){[...f.tf.options].forEach((o,i)=>{const nm=(f['t'+i+'n']?.value||'').trim();o.textContent=nm||`Jugador ${i+1}`;o.hidden=o.disabled=i>=n});if(+f.tf.value>=n)f.tf.value='0';f.tf.closest('div')&&(f.tf.previousElementSibling.hidden=f.tf.hidden=n<2)}}
+const NPM=[['1','Solitario'],['2h','A dos manos (un jugador, dos mazos)'],['2','2 jugadores'],['3','3 jugadores'],['4','4 jugadores']];
+const npSel=(n,th)=>{const v=th&&n===2?'2h':String(n||1);return `<label for="np">Modo de juego</label><select id="np" name="np">${NPM.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${t}</option>`).join('')}</select>`};
+const npN=f=>parseInt(f.np.value)||1,npTH=f=>f.np.value==='2h';
+const modeTxt=(n,th)=>th&&n===2?'A dos manos':n===1?'Solitario':n+' jugadores';
+function showPlayers(){const f=$('#f');if(!f.np)return;const n=npN(f),th=npTH(f);f.querySelectorAll('.pb').forEach(x=>{x.hidden=+x.dataset.i>=n;const i=+x.dataset.i,lg=x.querySelector('legend');if(lg)lg.textContent=th?`Mazo ${i+1}`:`Jugador ${i+1}`;
+    const nm=x.querySelector(`[name=t${i}n],[name=p${i}n]`);if(nm&&i===1){const box=nm.closest('div');if(box)box.hidden=th}if(nm&&i===0){const lb=x.querySelector(`label[for=${nm.id}]`);if(lb)lb.textContent=th?'Tu nombre':'Nombre'}});
+  if(f.tf){[...f.tf.options].forEach((o,i)=>{const ds=f['t'+i+'s'];const dn=ds&&ds.value&&S.decks[ds.value]?S.decks[ds.value].name:'';const nm=th?(dn||`Mazo ${i+1}`):(f['t'+i+'n']?.value||'').trim();o.textContent=nm||`Jugador ${i+1}`;o.hidden=o.disabled=i>=n});if(+f.tf.value>=n)f.tf.value='0';f.tf.closest('div')&&(f.tf.previousElementSibling.hidden=f.tf.hidden=n<2)}}
 let CUR_PL=[];
 const plName=(p,i)=>p.name||('Jugador '+(i+1));
 function whoOpts(sel){const ns=CUR_PL.map((p,i)=>[plName(p,i),p.deck]);const known=ns.some(n=>n[0]===sel);
@@ -1276,7 +1281,7 @@ function campForm(c){
   <label for="cn">Nombre</label><input id="cn" name="name" value="${esc(c.name)}" placeholder="p. ej. Bosque Negro con Laura">
   <div class="two"><div><label for="cc">Ciclo o caja</label><select id="cc" name="cycle"><option value="">—</option>${PRODUCTS.map(p=>`<option${c.cycle===p?' selected':''}>${esc(p)}</option>`).join('')}${c.cycle&&!PRODUCTS.includes(c.cycle)?`<option selected>${esc(c.cycle)}</option>`:''}</select></div>
   <div><label for="cd">Dificultad</label>${diffSel(c.diff,'cd')}</div></div>
-  ${npSel(n)}${[0,1,2,3].map(i=>playerFs(i,(c.players||[])[i],false)).join('')}
+  ${npSel(n,c.twoHanded)}${[0,1,2,3].map(i=>playerFs(i,(c.players||[])[i],false)).join('')}
   <h3 class="rsv" style="margin-top:16px">Reserva de campaña</h3><p class="sub">Ayudas y cargas iniciales o extra. Las que ganéis en cada escenario se apuntan al registrar la partida y se suman aquí solas.</p>
   <label>Ayudas</label><div id="cardsb">${(c.cards||[]).filter(x=>x.type!=='burden').map(x=>cardRow(x,'cb',c.cycle,'boon')).join('')}</div>
   <button type="button" data-act="add-row" data-grp="cb" data-to="cardsb" data-only="boon">+ Añadir ayuda</button>
@@ -1317,7 +1322,7 @@ function gameForm(g,campId,fin){
   <div><label for="gr">Resultado</label><select id="gr" name="result">${Object.entries(RES).map(([k,v])=>`<option value="${k}"${g.result===k?' selected':''}>${v}</option>`).join('')}</select></div>
   <div><label for="gc">Campaña</label><select id="gc" name="campaignId"><option value="">Partida suelta</option>${Object.values(S.camps).map(c=>`<option value="${esc(c.id)}"${g.campaignId===c.id?' selected':''}>${esc(c.name||'Sin nombre')}</option>`).join('')}</select></div>
   <div><label for="gf">Dificultad</label>${diffSel(g.diff,'gf')}</div></div>
-  ${npSel(n)}<div id="pls">${[0,1,2,3].map(i=>playerFs(i,(g.players||[])[i],true)).join('')}</div>
+  ${npSel(n,g.twoHanded)}<div id="pls">${[0,1,2,3].map(i=>playerFs(i,(g.players||[])[i],true)).join('')}</div>
   <div class="two"><div><label for="gn">Rondas</label><input id="gn" name="rounds" type="number" inputmode="numeric" value="${esc(g.rounds)}"></div>
   <div><label for="gv">Puntos de victoria</label><input id="gv" name="vp" type="number" inputmode="numeric" value="${esc(g.vp)}"></div>
   <div><label for="gx">Experiencia (PX)</label><input id="gx" name="xp" type="number" inputmode="numeric" value="${esc(g.xp)}"></div>
@@ -1372,20 +1377,20 @@ F.addEventListener('change',e=>{
   if(t.closest&&t.closest('.crow')&&t.tagName==='SELECT'&&!t.classList.contains('who')){const ni=t.closest('.crow').querySelector('.cnew');if(ni){ni.hidden=t.value!=='__new';if(!ni.hidden)ni.focus()}}
   if(t.name==='scenario'&&$('#sinf'))$('#sinf').innerHTML=sinfo(t.value);
   if(t.name==='np')showPlayers();
-  if(t.dataset.tdeck!=null&&t.value){const d=S.decks[t.value];if(d&&d.threat)F['t'+t.dataset.tdeck+'t'].value=d.threat}
+  if(t.dataset.tdeck!=null){if(t.value){const d=S.decks[t.value];if(d&&d.threat)F['t'+t.dataset.tdeck+'t'].value=d.threat}showPlayers()}
   if(t.dataset.deck!=null){const i=t.dataset.deck,d=S.decks[t.value];
     if(d){F['p'+i+'d'].value=d.name||'';F['p'+i+'l'].value=d.url||'';F['p'+i+'h'].value=(d.heroes||[]).map(h=>h.name).join(', ')||d.heroesText||''}
     const ws=!!F['p'+i+'k'];if(ws){F['p'+i+'k'].value='';$('#pk'+i).hidden=!d;$('#phh'+i).hidden=!d;F['p'+i+'hh'].value=d?deckHeroes(d).map(h=>h.name).join(', '):''}
     $('#pm'+i).hidden=!!d;$('#pv'+i).innerHTML=d?heroPortraits(d,ws?new Set():null,false,ws?i:null):'';if(typeof refreshWho==='function')refreshWho()}
   if(t.name==='campaignId'&&F.dataset.kind==='games'&&$('#earnw'))$('#earnw').hidden=!t.value;
-  if(t.name==='campaignId'&&t.value&&F.dataset.kind==='games'&&!F.dataset.id){const c=S.camps[t.value];if(c){$('#pls').innerHTML=[0,1,2,3].map(i=>playerFs(i,(c.players||[])[i],true)).join('');F.np.value=Math.max(1,(c.players||[]).length);F.diff.value=c.diff||'Normal';showPlayers()}}
+  if(t.name==='campaignId'&&t.value&&F.dataset.kind==='games'&&!F.dataset.id){const c=S.camps[t.value];if(c){$('#pls').innerHTML=[0,1,2,3].map(i=>playerFs(i,(c.players||[])[i],true)).join('');F.np.value=c.twoHanded&&(c.players||[]).length===2?'2h':String(Math.max(1,(c.players||[]).length));F.diff.value=c.diff||'Normal';showPlayers()}}
   refreshWho();updScore();
 });
 F.addEventListener('submit',e=>{
   e.preventDefault();const kind=F.dataset.kind;
   if(kind==='import'){importData(F.json.value);return}
   if(kind==='ccren'){const to=F.ccn.value.trim();if(to&&to!==F.cco.value)editCustom(F.cct.value,F.cco.value,to);closeSheet();return}
-  if(kind==='turn'){T.n=+F.np.value||1;for(let i=0;i<4;i++){T.pl[i]={name:F['t'+i+'n'].value.trim(),deckId:F['t'+i+'s'].value,threat:num(F['t'+i+'t'].value)}}T.first=Math.min(+F.tf.value||0,T.n-1);saveT();closeSheet();render();return}
+  if(kind==='turn'){T.n=npN(F);T.th=npTH(F);for(let i=0;i<4;i++){T.pl[i]={name:(T.th&&i===1?F.t0n:F['t'+i+'n']).value.trim(),deckId:F['t'+i+'s'].value,threat:num(F['t'+i+'t'].value)}}T.first=Math.min(+F.tf.value||0,T.n-1);saveT();closeSheet();render();return}
   const id=F.dataset.id||uid(),old=S[kind][id]||{created:Date.now()},o={...old,id};
   const val=n=>(F[n]?.value||'').trim();
   const oldHeroes=kind==='decks'?((old.heroes&&old.heroes.length?old.heroes.map(h=>h.name):splitH(old.heroesText))):[];
@@ -1405,11 +1410,11 @@ F.addEventListener('submit',e=>{
         if(CARDDB)setTimeout(fill,0);else cardsDB().then(fill).catch(()=>{})}}
   }else if(kind==='camps'){
     ['name','cycle','diff','fallen','threatPenalty','notes'].forEach(k=>o[k]=val(k));delete o.boons;delete o.burdens;
-    o.players=readPlayers(F,false);o.cards=readCards('c');
+    o.players=readPlayers(F,false);o.cards=readCards('c');o.twoHanded=npTH(F);
   }else{
     if(!val('scenario')&&!F.dataset.noscn){F.dataset.noscn='1';const w=document.createElement('div');w.className='sinfo';w.id='noscn';w.style.cssText='margin:10px 0;border-color:#c0392b';w.innerHTML='<b>No has elegido escenario.</b><p class="sub" style="margin:2px 0 0">Sin escenario, la partida no cuenta en el progreso ni en las estadísticas. Elígelo arriba, o pulsa Guardar otra vez para guardarla así.</p>';F.querySelector('.foot').before(w);w.scrollIntoView({block:'center',behavior:'smooth'});return}
     ['scenario','date','result','campaignId','diff','rounds','vp','xp','dur','notes'].forEach(k=>o[k]=val(k));
-    o.players=readPlayers(F,true);o.earned=o.campaignId?readCards('e'):[];
+    o.players=readPlayers(F,true);o.twoHanded=npTH(F);o.earned=o.campaignId?readCards('e'):[];
     const s=calcScore({...o,score:''});o.score=o.result==='win'&&s!=null?s:'';
     const cmp=o.campaignId&&S.camps[o.campaignId];
     if(cmp&&o.result==='win'){const add=o.players.flatMap(p=>p.deadHeroes||[]);if(add.length){const cur=splitH(cmp.fallen||'');const low=new Set(cur.map(x=>normN(x)));const nw=add.filter(x=>!low.has(normN(x)));if(nw.length){put('camps',{...cmp,fallen:[...cur,...nw].join(', ')},true);setTimeout(()=>status(`${nw.join(', ')} ${nw.length===1?'pasa':'pasan'} a héroes caídos de la campaña`),50)}}}
