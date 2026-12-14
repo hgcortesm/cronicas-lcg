@@ -128,6 +128,7 @@ main{padding:20px 0 60px}
 .eic{width:64px;height:64px;color:var(--gold);margin-bottom:10px}
 .pend{border-style:dashed}
 .pprev .hport{margin:8px 0 2px}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:92vw;background:#1f2a24;color:#f4ead3;border:1px solid #c9a227;border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.25s;z-index:99}#toast.on{opacity:1;transform:translate(-50%,0)}
 .res3{display:flex;gap:6px;justify-content:space-between;margin-top:4px}.res3 div{display:flex;flex-direction:column;align-items:center;flex:1}.res3 b{font-family:Cinzel,Georgia,serif;font-size:28px;line-height:1.1}.res3 b.win{color:var(--moss,#4d7a52)}.res3 b.loss{color:#c0392b}.res3 b.quit{color:#8a8f86}.res3 span{font-size:12px;color:var(--mut,#777)}
 .danger{border:1px solid #c0392b}.danger h3{color:#c0392b}button.dng{background:#c0392b;color:#fff;border-color:#c0392b}button.dng:disabled{opacity:.4}
 #hpick .hp.sel .ph2{outline:3px solid var(--gold,#c9a227);outline-offset:3px}#hpick .hport{margin:4px 0 0}
@@ -376,6 +377,7 @@ const splitH=s=>(s||'').split(',').map(h=>h.trim()).filter(Boolean);
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
 
 function status(t){$('#status').textContent=t}
+function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),4500)}
 function useLocal(msg){
   if(S.mode)return;S.mode='local';
   try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');S.camps=o.camps||{};S.games=o.games||{};S.decks=o.decks||{}}catch(e){}
@@ -641,7 +643,7 @@ function setupView(){
     <label for="tc">Campaña</label><select id="tc" name="tcamp"><option value="">Partida suelta</option>${Object.values(S.camps).map(x=>`<option value="${esc(x.id)}"${T.camp===x.id?' selected':''}>${esc(x.name||'Sin nombre')}</option>`).join('')}</select>
     ${c?`<div class="sinfo"><b>Reserva de campaña</b>${cards.length?`<div class="clist" style="margin-top:6px">${cards.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}</div>`).join('')}</div>`:'<p class="mut" style="margin:4px 0 0">Sin ayudas ni cargas todavía.</p>'}<p style="margin:6px 0 0">Penalización de amenaza: <b>+${num(c.threatPenalty)}</b></p></div>`:''}
   </div>
-  ${(()=>{const fs=fallenSet(c);if(!fs.size)return'';const bad=[],badD=[];T.pl.slice(0,T.n).forEach((p,i)=>{const d=p.deckId&&S.decks[p.deckId];(d&&d.heroes||[]).forEach(h=>{if(fs.has(normN(h.name))){bad.push(`${h.name} (${tName(i)})`);badD.push(p.deckId)}})});return bad.length?`<div class="sinfo" style="margin:0 0 12px;border:1px solid #c0392b;background:rgba(192,57,43,.13)"><b style="color:#c0392b">⚠ Héroes caídos en esta campaña</b><p class="sub" style="margin:2px 0 0">${esc(bad.join(', '))} ${bad.length===1?'cayó':'cayeron'} en esta campaña y no ${bad.length===1?'puede':'pueden'} volver a usarse. Cámbia${bad.length===1?'lo':'los'} en el mazo: cada sustituto suma +1 a la penalización de amenaza de la campaña.</p><div class="bar" style="margin:8px 0 0">${[...new Set(badD)].map(id=>`<button type="button" data-act="edit-deck" data-id="${esc(id)}">Cambiar héroe en «${esc(S.decks[id].name||'mazo')}»</button>`).join('')}<button type="button" data-act="edit-camp" data-id="${esc(c.id)}">Editar campaña</button></div></div>`:''})()}
+  ${(()=>{const fs=fallenSet(c);if(!fs.size)return'';const bad=[],badD=[];T.pl.slice(0,T.n).forEach((p,i)=>{const d=p.deckId&&S.decks[p.deckId];(d&&d.heroes||[]).forEach(h=>{if(fs.has(normN(h.name))){bad.push(`${h.name} (${tName(i)})`);badD.push(p.deckId)}})});return bad.length?`<div class="sinfo" style="margin:0 0 12px;border:1px solid #c0392b;background:rgba(192,57,43,.13)"><b style="color:#c0392b">⚠ Héroes caídos en esta campaña</b><p class="sub" style="margin:2px 0 0">${esc(bad.join(', '))} ${bad.length===1?'cayó':'cayeron'} en esta campaña y no ${bad.length===1?'puede':'pueden'} volver a usarse. Cámbia${bad.length===1?'lo':'los'} en el mazo: al guardar el cambio, la app suma +1 a la penalización de amenaza de la campaña por cada uno.</p><div class="bar" style="margin:8px 0 0">${[...new Set(badD)].map(id=>`<button type="button" data-act="edit-deck" data-id="${esc(id)}">Cambiar héroe en «${esc(S.decks[id].name||'mazo')}»</button>`).join('')}<button type="button" data-act="edit-camp" data-id="${esc(c.id)}">Editar campaña</button></div></div>`:''})()}
   <div class="bar"><h2 style="font-size:20px">Jugadores</h2><button data-act="t-setup">Editar</button></div>
   <div class="card" style="margin-bottom:12px">${T.pl.slice(0,T.n).map((p,i)=>{const d=p.deckId&&S.decks[p.deckId];return `<div class="pdeck" style="border-left-color:${PCOL[i]}"><b>${i===T.first?'★ ':''}${esc(tName(i))}</b>${d&&d.name!==tName(i)?` · <span class="mut">${esc(d.name)}</span>`:''}${d?`<div class="pprev">${heroPortraits(d,fallenSet(c))}</div>`:''}<span class="mut">Amenaza inicial: <b>${startThreat(i)}</b></span></div>`}).join('')}</div>
   <div class="step2"><div class="k">Antes de la primera ronda</div><h3>Preparación</h3><div class="slist">${steps.map((x,i)=>{const ck=T.schk.includes(i);return `<details class="srow${ck?' ck':''}"><summary><button class="tick" data-act="s-chk" data-i="${i}" aria-pressed="${ck}" aria-label="Marcar paso">${ck?'✓':''}</button><span>${x[0]}</span></summary><p>${x[1]}</p></details>`}).join('')}</div></div>
@@ -788,8 +790,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.37';
+const APP_VERSION='1.38';
 const CHANGELOG=[
+['1.38','14/12/2026',['Al sustituir en un mazo a un héroe caído en campaña, la penalización de amenaza de esa campaña sube +1 automáticamente (una sola vez por héroe).']],
 ['1.37','14/12/2026',['Resumen: total de victorias, derrotas y abandonos.','Ajustes: «Borrar el registro» elimina todas las campañas y partidas, con aviso, copia de seguridad previa y confirmación escribiendo BORRAR.']],
 ['1.36','14/12/2026',['Buscador de héroes con retratos al editar un mazo: vale con parte del nombre, sin tildes o con algún error.','Toca un héroe del mazo y elige su sustituto en el buscador.','Los nombres de héroes escritos a mano se reconocen aunque no sean exactos.']],
 ['1.35','14/12/2026',['Sustituir héroes: al editar un mazo, cambia el nombre del héroe y la app busca su carta, retrato, esfera y amenaza.','El aviso de héroes caídos tiene botones para cambiar el héroe en el mazo o editar la campaña.']],
@@ -1254,6 +1257,7 @@ F.addEventListener('submit',e=>{
   if(kind==='turn'){T.n=+F.np.value||1;for(let i=0;i<4;i++){T.pl[i]={name:F['t'+i+'n'].value.trim(),deckId:F['t'+i+'s'].value,threat:num(F['t'+i+'t'].value)}}T.first=Math.min(+F.tf.value||0,T.n-1);saveT();closeSheet();render();return}
   const id=F.dataset.id||uid(),old=S[kind][id]||{created:Date.now()},o={...old,id};
   const val=n=>(F[n]?.value||'').trim();
+  const oldHeroes=kind==='decks'?((old.heroes&&old.heroes.length?old.heroes.map(h=>h.name):splitH(old.heroesText))):[];
   if(kind==='decks'){
     o.url=val('url');o.name=val('name');o.heroesText=val('heroesText');o.listText=F.listText.value;o.list=parseList(o.listText);
     const lh=o.list.filter(c=>c.type==='hero').map(c=>c.name);if(!o.heroesText&&lh.length&&!(o.heroes&&o.heroes.length))o.heroesText=lh.join(', ');
@@ -1279,6 +1283,12 @@ F.addEventListener('submit',e=>{
     if(PH.form!==undefined){if(PH.form){phPut(id,PH.form).then(render);o.photo=true}else{phDel(id);delete o.photo}PH.form=undefined;if(PH.formUrl){URL.revokeObjectURL(PH.formUrl);PH.formUrl=''}}
   }
   put(kind,o);closeSheet();
+  if(kind==='decks'&&oldHeroes.length){const nowH=new Set((o.heroes&&o.heroes.length?o.heroes.map(h=>h.name):splitH(o.heroesText)).map(normN));
+    const gone=oldHeroes.filter(n=>!nowH.has(normN(n)));const msgs=[];
+    if(gone.length)Object.values(S.camps).forEach(c=>{if(!(c.players||[]).some(p=>p.deckId===o.id))return;const fs=fallenSet(c),done=new Set((c.replaced||[]).map(normN));
+      const pen=gone.filter(n=>fs.has(normN(n))&&!done.has(normN(n)));if(!pen.length)return;
+      put('camps',{...c,threatPenalty:String(num(c.threatPenalty)+pen.length),replaced:[...(c.replaced||[]),...pen]},true);msgs.push(`${c.name||'campaña'}: +${pen.length} (por ${pen.join(', ')})`)});
+    if(msgs.length){render();setTimeout(()=>status('Penalización de amenaza sumada · '+msgs.join(' · ')),50);toast('Penalización de amenaza · '+msgs.join(' · '))}}
   if(kind==='games'&&T.finishing){T.started=false;T.startAt=null;T.finishing=false;T.schk=[];T.phase=0;T.chk=[];T.round=1;saveT();render()}
 });
 
