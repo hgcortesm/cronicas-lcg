@@ -818,8 +818,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.53';
+const APP_VERSION='1.54';
 const CHANGELOG=[
+['1.54','14/12/2026',['«Jugador inicial» solo ofrece los jugadores de la partida, con sus nombres; en solitario no aparece.']],
 ['1.53','14/12/2026',['La pestaña «Turno» pasa a llamarse «Jugar»; durante la partida su título es «Partida en curso».']],
 ['1.52','14/12/2026',['«Registrar a mano» pasa a llamarse «Registrar resultado».']],
 ['1.51','14/12/2026',['Cabecera: recuento de campañas, partidas y mazos guardados en el teléfono.']],
@@ -1242,7 +1243,8 @@ function readPlayers(f,withScore){
   return out;
 }
 const npSel=n=>`<label for="np">Número de jugadores</label><select id="np" name="np">${[1,2,3,4].map(k=>`<option${k===n?' selected':''}>${k}</option>`).join('')}</select>`;
-function showPlayers(){const f=$('#f');if(!f.np)return;const n=+f.np.value;f.querySelectorAll('.pb').forEach(x=>x.hidden=+x.dataset.i>=n)}
+function showPlayers(){const f=$('#f');if(!f.np)return;const n=+f.np.value;f.querySelectorAll('.pb').forEach(x=>x.hidden=+x.dataset.i>=n);
+  if(f.tf){[...f.tf.options].forEach((o,i)=>{const nm=(f['t'+i+'n']?.value||'').trim();o.textContent=nm||`Jugador ${i+1}`;o.hidden=o.disabled=i>=n});if(+f.tf.value>=n)f.tf.value='0';f.tf.closest('div')&&(f.tf.previousElementSibling.hidden=f.tf.hidden=n<2)}}
 let CUR_PL=[];
 const plName=(p,i)=>p.name||('Jugador '+(i+1));
 function whoOpts(sel){const ns=CUR_PL.map((p,i)=>[plName(p,i),p.deck]);const known=ns.some(n=>n[0]===sel);
@@ -1354,7 +1356,7 @@ function deckForm(d){
 
 const F=$('#f');
 F.addEventListener('input',e=>{
-  if(e.target.name==='np')showPlayers();
+  if(e.target.name==='np'||/^t[0-3]n$/.test(e.target.name||''))showPlayers();
   if(/^p\d[nd]$/.test(e.target.name)||e.target.name==='np')refreshWho();
   updScore();
 });
