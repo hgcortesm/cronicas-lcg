@@ -637,7 +637,7 @@ function turnView(){
     const who=x[3]&&T.n>1?`<div class="ord">${order.map((o,k)=>`<span style="--c:${PCOL[o]}">${esc(tName(o))}${dk(o)&&dk(o)!==tName(o)?` · ${esc(dk(o))}`:''}</span>${k<order.length-1?'<em>→</em>':''}`).join('')}</div>`:'';
     const extra=x[1]==='Subir amenaza'?'<p class="tip">Se suma +1 a todos al pasar a la siguiente ronda.</p>':'';
     return win?`<div class="srow win${ck?' ck':''}"><button class="tick" data-act="t-chk" data-i="${i}" aria-pressed="${ck}" aria-label="Marcar ventana de acción">${ck?'✓':''}</button><span>Ventana de acción${x[2]?` <span class="mut">· ${esc(x[2])}</span>`:''}</span></div>`
-    :`<details class="srow${ck?' ck':''}"${x[3]&&T.n>1?' open':''}><summary><button class="tick" data-act="t-chk" data-i="${i}" aria-pressed="${ck}" aria-label="Marcar paso">${ck?'✓':''}</button><span>${esc(x[1])}</span></summary><p>${esc(x[3]&&T.n>1?x[3]:x[2])}</p>${who}${extra}</details>`}).join('');
+    :`<details class="srow${ck?' ck':''}"><summary><button class="tick" data-act="t-chk" data-i="${i}" aria-pressed="${ck}" aria-label="Marcar paso">${ck?'✓':''}</button><span>${esc(x[1])}</span></summary><p>${esc(x[3]&&T.n>1?x[3]:x[2])}</p>${who}${extra}</details>`}).join('');
   return `<div class="bar"><h2>Turno</h2><div class="rnd"><span class="mut">Ronda</span><button data-act="t-round" data-d="-1" aria-label="Ronda anterior">−</button><b>${T.round}</b><button data-act="t-round" data-d="1" aria-label="Ronda siguiente">+</button></div></div>
   <div class="ph">${PHASES.map((x,i)=>`<button class="${i===pi?'on':i<pi?'done':''}" data-act="t-go" data-i="${i}">${ico(x)}${x}</button>`).join('')}</div>
   <div class="mbar"><button data-act="m-toggle" aria-pressed="${M.on}" class="${M.on?'pri':''}">♪ Música ${M.on?'activada':'desactivada'}</button>
@@ -725,8 +725,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.20';
+const APP_VERSION='1.21';
 const CHANGELOG=[
+['1.21','14/12/2026',['Turno: todos los pasos empiezan cerrados; se abren solo al tocarlos.']],
 ['1.20','14/12/2026',['Consejos: «Custodiado» pasa a «Protegido», el término oficial en español, también en los verbos.']],
 ['1.19','14/12/2026',['La guía indica dónde descargar el PDF de iconos (El refugio del dúnadan).','Instrucciones de la música más claras, con las pistas recomendadas de la banda sonora.']],
 ['1.18','14/12/2026',['Consejos en español para 117 escenarios, resumidos de Vision of the Palantír con permiso de su autor, con jugadores recomendados y si convienen misiones secundarias y cartas Protegido.']],
