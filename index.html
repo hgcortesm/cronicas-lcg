@@ -128,6 +128,7 @@ main{padding:20px 0 60px}
 .eic{width:64px;height:64px;color:var(--gold);margin-bottom:10px}
 .pend{border-style:dashed}
 .pprev .hport{margin:8px 0 2px}
+.sfold{margin:6px 0 0}.sfold>summary{cursor:pointer;color:var(--moss,#4d7a52);font-weight:700;font-size:15px;padding:4px 0}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:92vw;background:#1f2a24;color:#f4ead3;border:1px solid #c9a227;border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.25s;z-index:99}#toast.on{opacity:1;transform:translate(-50%,0)}
 .res3{display:flex;gap:6px;justify-content:space-between;margin-top:4px}.res3 div{display:flex;flex-direction:column;align-items:center;flex:1}.res3 b{font-family:Cinzel,Georgia,serif;font-size:28px;line-height:1.1}.res3 b.rw{color:var(--moss,#4d7a52)}.res3 b.rl{color:#c0392b}.res3 b.rq{color:#8a8f86}.res3 span{font-size:12px;color:var(--mut,#777)}
 .danger{border:1px solid #c0392b}.danger h3{color:#c0392b}button.dng{background:#c0392b;color:#fff;border-color:#c0392b}button.dng:disabled{opacity:.4}
@@ -663,7 +664,7 @@ const elapsed=()=>T.startAt?Math.max(1,Math.round((Date.now()-T.startAt)/60000))
 setInterval(()=>{const c=document.getElementById('tclock');if(c)c.textContent=fmtDur(elapsed())||'menos de 1 min'},30000);
 function finishGame(res){
   T.finishing=true;saveT();
-  gameForm({date:today(),result:res,scenario:T.scn||'',campaignId:T.camp||'',diff:(T.camp&&S.camps[T.camp]?.diff)||'Normal',rounds:String(T.round),dur:String(elapsed()||''),players:T.pl.slice(0,T.n).map(p=>{const d=p.deckId&&S.decks[p.deckId];return{name:p.name,deckId:p.deckId||'',deck:d?d.name:'',link:d?d.url:'',heroes:d?(d.heroes||[]).map(h=>h.name).join(', '):'',threat:String(num(p.threat))}})});
+  gameForm({date:today(),result:res,scenario:T.scn||'',campaignId:T.camp||'',diff:(T.camp&&S.camps[T.camp]?.diff)||'Normal',rounds:String(T.round),dur:String(elapsed()||''),players:T.pl.slice(0,T.n).map(p=>{const d=p.deckId&&S.decks[p.deckId];return{name:p.name,deckId:p.deckId||'',deck:d?d.name:'',link:d?d.url:'',heroes:d?(d.heroes||[]).map(h=>h.name).join(', '):'',threat:String(num(p.threat))}})},null,true);
 }
 function turnView(){
   if(!T.started)return setupView();
@@ -804,8 +805,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.44';
+const APP_VERSION='1.45';
 const CHANGELOG=[
+['1.45','14/12/2026',['Al terminar una partida desde el Turno, el formulario ya no repite la ficha del escenario. Al registrar una partida a mano, la ficha queda plegada.']],
 ['1.44','14/12/2026',['Guía, descripción y README al día con las últimas funciones.']],
 ['1.43','14/12/2026',['Modo campaña: los cambios voluntarios de héroe también suman +1 a la penalización de amenaza, como los caídos.','Al editar el mazo eliges a qué campañas se aplica (por defecto, a todas las que lo usan).']],
 ['1.42','14/12/2026',['Cada partida guarda los héroes con los que se jugó: cambiar un mazo ya no cambia las partidas anteriores.','Las sustituciones de héroes quedan registradas, y las partidas antiguas sin héroes guardados muestran los de antes del cambio.','Campo «Héroes en esta partida» para corregirlos a mano.','Corregido: en Resumen no se veía el número de derrotas.']],
@@ -1201,12 +1203,12 @@ function photoField(id){
 const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)});
 async function photoBackup(){const o={};for(const id of Object.keys(PH.urls)){if(!S.games[id])continue;const b=await phGet(id);if(b)o[id]=await b64(b)}return o}
 let FORMG=null;
-function gameForm(g,campId){
+function gameForm(g,campId,fin){
   const camp=S.camps[g?.campaignId||campId];
   g=g||{date:today(),result:'win',campaignId:campId||'',diff:camp?.diff||'Normal',players:camp?.players||[{}]};
   const n=Math.max(1,(g.players||[]).length);CUR_PL=g.players||[];FORMG=g;PH.form=undefined;if(PH.formUrl){URL.revokeObjectURL(PH.formUrl);PH.formUrl=''}
   openSheet(`<h2>${g.id?'Editar partida':'Nueva partida'}</h2>
-  <label for="gs">Escenario</label>${scnSelect(g.scenario)}<div id="sinf">${sinfo(g.scenario)}</div>
+  <label for="gs">Escenario</label>${scnSelect(g.scenario)}${fin?'':`<details class="sfold"><summary>Ver ficha del escenario</summary><div id="sinf">${sinfo(g.scenario)}</div></details>`}
   <div class="two"><div><label for="gd">Fecha</label><input id="gd" class="dt" name="date" type="date" value="${esc(g.date)}"></div>
   <div><label for="gr">Resultado</label><select id="gr" name="result">${Object.entries(RES).map(([k,v])=>`<option value="${k}"${g.result===k?' selected':''}>${v}</option>`).join('')}</select></div>
   <div><label for="gc">Campaña</label><select id="gc" name="campaignId"><option value="">Partida suelta</option>${Object.values(S.camps).map(c=>`<option value="${esc(c.id)}"${g.campaignId===c.id?' selected':''}>${esc(c.name||'Sin nombre')}</option>`).join('')}</select></div>
