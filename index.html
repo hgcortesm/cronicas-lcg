@@ -818,8 +818,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.55';
+const APP_VERSION='1.56';
 const CHANGELOG=[
+['1.56','15/12/2026',['Aviso claro de cuándo se pierden los datos (borrar la app o los datos de Safari) en la guía y en la copia de seguridad.']],
 ['1.55','14/12/2026',['Modo de juego: Solitario, A dos manos, 2, 3 o 4 jugadores. A dos manos escribes tu nombre una vez y el orden de turno muestra los mazos.','Las partidas a dos manos se distinguen en el historial, las tarjetas y el Resumen.']],
 ['1.54','14/12/2026',['«Jugador inicial» solo ofrece los jugadores de la partida, con sus nombres; en solitario no aparece.']],
 ['1.53','14/12/2026',['La pestaña «Turno» pasa a llamarse «Jugar»; durante la partida su título es «Partida en curso».']],
@@ -1114,7 +1115,7 @@ function guideHtml(){
   <li><b>Fotos de partidas:</b> solo vienen en la copia si marcaste «Incluir las fotos» al descargarla.</li>
   <li><b>Mazos:</b> ya vienen en la copia; si cambian en RingsDB, pulsa «Actualizar» en cada mazo.</li></ol>
   <h4>Bueno saber</h4><ul>
-  <li>Todo se guarda solo en este teléfono: <b>descarga una copia después de jugar</b> y guárdala en iCloud.</li>
+  <li><b>⚠ Importante:</b> Tus datos viven solo dentro de la app en este teléfono. <b>Se pierden</b> si borras la app de la pantalla de inicio, si borras el historial y los datos de sitios web de Safari (Ajustes → Apps → Safari → Borrar historial y datos de sitios web) o si iOS libera espacio de una app que no usas en mucho tiempo. Por eso, <b>descarga una copia después de jugar</b> y guárdala en iCloud.</li>
   <li>Funciona sin conexión, salvo importar mazos, ver cartas nuevas y los enlaces externos.</li>
   <li>Las actualizaciones llegan al abrir la app con internet (a veces hay que cerrarla y abrirla dos veces).</li>
   <li>Las fotos, la música y los iconos ocupan espacio y se guardan solo en este teléfono; la copia de seguridad puede incluir las fotos si marcas la casilla.</li>
@@ -1434,7 +1435,7 @@ F.addEventListener('submit',e=>{
 function exportForm(){
   const json=JSON.stringify({camps:S.camps,games:S.games,decks:S.decks});
   openSheet(`<h2>Copia de seguridad</h2>
-  <div class="sinfo" style="margin-bottom:10px"><b>Con archivo</b><p class="sub" style="margin:2px 0 8px">Descarga un archivo con todas tus campañas, partidas y mazos, y cárgalo en otro teléfono o tras borrar datos. Se añade a lo que ya tienes.</p>
+  <div class="sinfo" style="margin-bottom:10px"><b>Con archivo</b><p class="sub" style="margin:2px 0 8px">Descarga un archivo con todas tus campañas, partidas y mazos, y cárgalo en otro teléfono o tras borrar datos. Se añade a lo que ya tienes.</p><p class="sub" style="margin:2px 0 8px;color:#c0392b">Sin copia, todo se pierde si borras la app de la pantalla de inicio o los datos de Safari.</p>
   ${Object.keys(PH.urls).filter(k=>S.games[k]).length?`<label class="chk" style="display:flex;gap:8px;align-items:center;margin:0 0 8px;font-weight:400"><input type="checkbox" id="bkph" style="width:auto;min-height:0"> Incluir las fotos de las partidas (${Object.keys(PH.urls).filter(k=>S.games[k]).length}). El archivo pesará más.</label>`:''}<div class="bar" style="margin:0"><button type="button" class="pri" data-act="dl-backup">Descargar copia</button><label class="mfile">Cargar copia<input type="file" accept=".json,application/json" data-bk="1"></label></div><p class="mut" id="bkm" style="margin:6px 0 0"></p></div>
   <p class="mut">O copia este texto y guárdalo donde quieras. Para restaurar, pégalo abajo e impórtalo.</p>
   <label for="ex">Tus datos</label><textarea id="ex" readonly style="min-height:110px">${esc(json)}</textarea>
