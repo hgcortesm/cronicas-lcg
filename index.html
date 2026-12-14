@@ -812,8 +812,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.47';
+const APP_VERSION='1.48';
 const CHANGELOG=[
+['1.48','14/12/2026',['Ajustes: la Guía de la app aparece plegada; se abre al tocarla.']],
 ['1.47','14/12/2026',['«Jugar con Turno» desde Partidas empieza como partida suelta y sin escenario (o con la campaña del filtro, si hay una elegida).','Al terminar una partida, el Turno queda limpio: sin escenario ni campaña para la siguiente.']],
 ['1.46','14/12/2026',['Partidas: filtro Todas · Sueltas · por campaña, con el número de partidas de cada una.']],
 ['1.45','14/12/2026',['Al terminar una partida desde el Turno, el formulario ya no repite la ficha del escenario. Al registrar una partida a mano, la ficha queda plegada.']],
@@ -996,7 +997,7 @@ function changelogHtml(){return `<details class="card guide"><summary><h3 style=
 function guideHtml(){
   const b=bk(),nIc=Object.keys(ICON).length,nMu=Object.keys(M.names).length;
   const st=(ok,t)=>`<li class="${ok?'ok':'no'}"><span>${ok?'✓':'!'}</span>${t}</li>`;
-  return `<details class="card guide"${(!nIc||!b.at)?' open':''}><summary><h3 style="font-size:18px;margin:0">Guía de la app</h3></summary>
+  return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Guía de la app</h3>${(!nIc||!b.at)?'<span class="mut" style="font-size:14px;font-weight:400;display:block">Hay algo pendiente en «Estado de este teléfono»</span>':''}</summary>
   <h4>Qué es</h4><p style="margin:0;font-size:15px"><b>El Libro Rojo</b> es un diario para <i>El Señor de los Anillos: El Juego de Cartas</i>. Apunta tus campañas y partidas, te guía fase a fase mientras juegas, calcula la puntuación oficial, te da estadísticas y genera una tarjeta para compartir cada partida.</p><p style="margin:8px 0 0;font-size:15px"><b>Es una ayuda, no un árbitro:</b> la app registra lo que anotas y te recuerda los pasos, pero no comprueba que se apliquen bien las reglas, que las cartas se jueguen correctamente ni que se siga la secuencia de juego. Eso queda en manos de los jugadores; ante cualquier duda, manda la Guía de referencia oficial.</p>
   <h4>Cómo se usa</h4><ol>
   <li><b>Mazos:</b> importa tus mazos pegando el enlace de RingsDB (o escribe los héroes a mano). Verás los retratos de los héroes; al tocar uno se abre la carta completa. Para sustituir un héroe, en Editar busca el nuevo (vale con parte del nombre o con errores) y elige a quién reemplaza. «Actualizar» recarga el mazo desde RingsDB y descarta los cambios hechos aquí.</li>
