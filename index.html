@@ -651,7 +651,7 @@ function setupView(){
     <label for="tc">Campaña</label><select id="tc" name="tcamp"><option value="">Partida suelta</option>${Object.values(S.camps).map(x=>`<option value="${esc(x.id)}"${T.camp===x.id?' selected':''}>${esc(x.name||'Sin nombre')}</option>`).join('')}</select>
     ${c?`<div class="sinfo"><b>Reserva de campaña</b>${cards.length?`<div class="clist" style="margin-top:6px">${cards.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}</div>`).join('')}</div>`:'<p class="mut" style="margin:4px 0 0">Sin ayudas ni cargas todavía.</p>'}<p style="margin:6px 0 0">Penalización de amenaza: <b>+${num(c.threatPenalty)}</b></p></div>`:''}
   </div>
-  ${(()=>{const fs=fallenSet(c);if(!fs.size)return'';const bad=[],badD=[];T.pl.slice(0,T.n).forEach((p,i)=>{const d=p.deckId&&S.decks[p.deckId];(d&&d.heroes||[]).forEach(h=>{if(fs.has(normN(h.name))){bad.push(`${h.name} (${tName(i)})`);badD.push(p.deckId)}})});return bad.length?`<div class="sinfo" style="margin:0 0 12px;border:1px solid #c0392b;background:rgba(192,57,43,.13)"><b style="color:#c0392b">⚠ Héroes caídos en esta campaña</b><p class="sub" style="margin:2px 0 0">${esc(bad.join(', '))} ${bad.length===1?'cayó':'cayeron'} en esta campaña y no ${bad.length===1?'puede':'pueden'} volver a usarse. Cámbia${bad.length===1?'lo':'los'} en el mazo: al guardar el cambio, la app suma +1 a la penalización de amenaza de la campaña por cada uno.</p><div class="bar" style="margin:8px 0 0">${[...new Set(badD)].map(id=>`<button type="button" data-act="edit-deck" data-id="${esc(id)}">Cambiar héroe en «${esc(S.decks[id].name||'mazo')}»</button>`).join('')}<button type="button" data-act="edit-camp" data-id="${esc(c.id)}">Editar campaña</button></div></div>`:''})()}
+  ${(()=>{const fs=fallenSet(c);if(!fs.size)return'';const bad=[],badD=[];T.pl.slice(0,T.n).forEach((p,i)=>{const d=p.deckId&&S.decks[p.deckId];(d&&d.heroes||[]).forEach(h=>{if(fs.has(normN(h.name))){bad.push(`${h.name} (${tName(i)})`);badD.push(p.deckId)}})});return bad.length?`<div class="sinfo" style="margin:0 0 12px;border:1px solid #c0392b;background:rgba(192,57,43,.13)"><b style="color:#c0392b">⚠ Héroes caídos en esta campaña</b><p class="sub" style="margin:2px 0 0">${esc(bad.join(', '))} ${bad.length===1?'cayó':'cayeron'} en esta campaña y no ${bad.length===1?'puede':'pueden'} volver a usarse. Cámbia${bad.length===1?'lo':'los'} en el mazo: al guardar el cambio, la app te propone sumar +1 a la penalización de amenaza de la campaña por cada uno.</p><div class="bar" style="margin:8px 0 0">${[...new Set(badD)].map(id=>`<button type="button" data-act="edit-deck" data-id="${esc(id)}">Cambiar héroe en «${esc(S.decks[id].name||'mazo')}»</button>`).join('')}<button type="button" data-act="edit-camp" data-id="${esc(c.id)}">Editar campaña</button></div></div>`:''})()}
   <div class="bar"><h2 style="font-size:20px">Jugadores</h2><button data-act="t-setup">Editar</button></div>
   <div class="card" style="margin-bottom:12px">${T.pl.slice(0,T.n).map((p,i)=>{const d=p.deckId&&S.decks[p.deckId];return `<div class="pdeck" style="border-left-color:${PCOL[i]}"><b>${i===T.first?'★ ':''}${esc(tName(i))}</b>${d&&d.name!==tName(i)?` · <span class="mut">${esc(d.name)}</span>`:''}${d?`<div class="pprev">${heroPortraits(d,fallenSet(c))}</div>`:''}<span class="mut">Amenaza inicial: <b>${startThreat(i)}</b></span></div>`}).join('')}</div>
   <div class="step2"><div class="k">Antes de la primera ronda</div><h3>Preparación</h3><div class="slist">${steps.map((x,i)=>{const ck=T.schk.includes(i);return `<details class="srow${ck?' ck':''}"><summary><button class="tick" data-act="s-chk" data-i="${i}" aria-pressed="${ck}" aria-label="Marcar paso">${ck?'✓':''}</button><span>${x[0]}</span></summary><p>${x[1]}</p></details>`}).join('')}</div></div>
@@ -756,7 +756,12 @@ function dhRender(){const box=$('#hpick');if(!box)return;
   box.innerHTML=DH.list.length?`<div class="hport">${DH.list.map((h,i)=>{const c=h.code&&CARDDB&&CARDDB.get(h.code);const img=h.code?cardImg(c||{code:h.code}):'';
     return `<button type="button" class="hp${DH.sel===i?' sel':''}" data-act="dh-sel" data-i="${i}" style="--sp:${SPH[h.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((h.name||'?')[0])}</span><span class="hn">${esc(h.name)}</span>${h.threat!=null?`<span class="ht">${esc(h.threat)}</span>`:''}</button>`}).join('')}</div>`:'';
   const tip=$('#hqtip');if(tip)tip.textContent=DH.sel!=null?`Busca el héroe que sustituye a ${DH.list[DH.sel].name}. Toca otra vez su retrato para cancelar.`:DH.list.length<3?'Busca un héroe para añadirlo, o toca un retrato para sustituirlo.':'Busca el nuevo héroe y elige a quién sustituye.';
-  const dh=$('#dh');if(dh)dh.value=DH.list.map(h=>h.name).join(', ')}
+  const dh=$('#dh');if(dh)dh.value=DH.list.map(h=>h.name).join(', ');
+  const pb=$('#dhpen');if(pb){const did=F.dataset.id;const now=new Set(DH.list.map(h=>normN(h.name)));const gone=(DH.orig||[]).filter(n=>!now.has(normN(n)));
+    const cs=did?Object.values(S.camps).filter(c=>(c.players||[]).some(p=>p.deckId===did)):[];
+    const rows=cs.map(c=>{const done=new Set((c.replaced||[]).map(normN)),fs=fallenSet(c);const pen=gone.filter(n=>!done.has(normN(n)));if(!pen.length)return'';
+      return `<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0 0"><input type="checkbox" name="pen" value="${esc(c.id)}" checked style="width:auto;min-height:0;margin-top:4px"><span>«${esc(c.name||'Campaña')}»: <b>+${pen.length}</b> a la penalización de amenaza (${pen.map(n=>esc(n)+(fs.has(normN(n))?' — caído':' — cambio voluntario')).join(', ')})</span></label>`}).filter(Boolean);
+    pb.innerHTML=rows.length?`<div class="sinfo" style="margin-top:10px"><b>Modo campaña</b><p class="sub" style="margin:2px 0 0">Cada héroe sustituido, haya caído o no, suma +1 a la penalización de amenaza de la campaña. Desmarca una campaña si el cambio no es para ella.</p>${rows.join('')}</div>`:''}}
 function dhResults(){const q=$('#hq')?.value||'',box=$('#hres');if(!box)return;
   if(!q.trim()){box.innerHTML='';return}
   if(!CARDDB){box.innerHTML='<p class="mut">Cargando cartas de RingsDB…</p>';cardsDB().then(dhResults).catch(()=>{box.innerHTML='<p class="loss">Sin conexión: no puedo buscar héroes ahora.</p>'});return}
@@ -799,8 +804,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.42';
+const APP_VERSION='1.43';
 const CHANGELOG=[
+['1.43','14/12/2026',['Modo campaña: los cambios voluntarios de héroe también suman +1 a la penalización de amenaza, como los caídos.','Al editar el mazo eliges a qué campañas se aplica (por defecto, a todas las que lo usan).']],
 ['1.42','14/12/2026',['Cada partida guarda los héroes con los que se jugó: cambiar un mazo ya no cambia las partidas anteriores.','Las sustituciones de héroes quedan registradas, y las partidas antiguas sin héroes guardados muestran los de antes del cambio.','Campo «Héroes en esta partida» para corregirlos a mano.','Corregido: en Resumen no se veía el número de derrotas.']],
 ['1.41','14/12/2026',['Corregido: al editar un mazo importado de RingsDB se perdía la lista de cartas y solo quedaban los héroes.','Al sustituir un héroe, la lista de cartas del mazo también se actualiza.','Aviso en cada mazo: «Actualizar» recarga desde RingsDB y descarta los cambios hechos en la app; si el mazo está modificado, pide confirmación.']],
 ['1.40','14/12/2026',['Guía y créditos aclaran que la app registra y guía, pero no valida las reglas ni la secuencia de juego.']],
@@ -1231,13 +1237,13 @@ function deckForm(d){
   <div class="bar" style="margin:8px 0 0"><button type="button" class="pri" data-act="d-import">Importar desde RingsDB</button><span class="mut" id="dimp"></span></div>
   <label for="dn">Nombre del mazo</label><input id="dn" name="name" value="${esc(d.name)}">
   <label for="hq">Héroes</label><div id="hpick"></div><p class="sub" id="hqtip" style="margin:4px 0 6px"></p>
-  <input id="hq" type="search" placeholder="Buscar héroe (vale con parte del nombre)…" autocomplete="off"><div id="hres"></div>
+  <input id="hq" type="search" placeholder="Buscar héroe (vale con parte del nombre)…" autocomplete="off"><div id="hres"></div><div id="dhpen"></div>
   <input id="dh" name="heroesText" type="hidden" value="${esc(d.heroesText||(d.heroes||[]).map(h=>h.name).join(', '))}">
   <p class="sub" style="margin:6px 0 0">Para sustituir a un héroe caído, toca su retrato y busca el nuevo. Ojo: «Actualizar» desde RingsDB volvería a poner los héroes de allí.</p>
   <label for="dt">Lista de cartas</label><textarea id="dt" name="listText" style="min-height:140px" placeholder="Pega aquí la exportación del mazo de RingsDB (texto o Markdown), por ejemplo:&#10;Hero (3)&#10;1x Aragorn (Core Set)&#10;Ally (20)&#10;3x Gandalf (Core Set)">${esc(d.listText)}</textarea>
   <p class="sub">Si no puedes importar, pega la lista exportada de RingsDB; los héroes se toman de la lista si los dejas vacíos.</p>
   ${foot}`,'decks',d.id);
-  DH.list=(d.heroes&&d.heroes.length?d.heroes:splitH(d.heroesText).map(n=>({name:n}))).map(h=>({...h}));DH.sel=null;dhRender();
+  DH.list=(d.heroes&&d.heroes.length?d.heroes:splitH(d.heroesText).map(n=>({name:n}))).map(h=>({...h}));DH.orig=DH.list.map(h=>h.name);DH.sel=null;dhRender();
   if(DH.list.some(h=>!h.code))cardsDB().then(()=>{DH.list.forEach(h=>{if(!h.code){const c=findHero(h.name,h.sphere);if(c)Object.assign(h,{name:c.name,code:c.code,sphere:c.sphere_code,threat:c.threat})}});dhRender()}).catch(()=>{});
 }
 
@@ -1302,11 +1308,12 @@ F.addEventListener('submit',e=>{
     if(cmp&&o.result==='win'){const add=o.players.flatMap(p=>p.deadHeroes||[]);if(add.length){const cur=splitH(cmp.fallen||'');const low=new Set(cur.map(x=>normN(x)));const nw=add.filter(x=>!low.has(normN(x)));if(nw.length){put('camps',{...cmp,fallen:[...cur,...nw].join(', ')},true);setTimeout(()=>status(`${nw.join(', ')} ${nw.length===1?'pasa':'pasan'} a héroes caídos de la campaña`),50)}}}
     if(PH.form!==undefined){if(PH.form){phPut(id,PH.form).then(render);o.photo=true}else{phDel(id);delete o.photo}PH.form=undefined;if(PH.formUrl){URL.revokeObjectURL(PH.formUrl);PH.formUrl=''}}
   }
+  const PENSEL=new Set([...F.querySelectorAll('input[name=pen]:checked')].map(x=>x.value));
   put(kind,o);closeSheet();
   if(kind==='decks'&&oldHeroes.length){const nowH=new Set((o.heroes&&o.heroes.length?o.heroes.map(h=>h.name):splitH(o.heroesText)).map(normN));
     const gone=oldHeroes.filter(n=>!nowH.has(normN(n)));const msgs=[];
     if(gone.length)Object.values(S.camps).forEach(c=>{if(!(c.players||[]).some(p=>p.deckId===o.id))return;const fs=fallenSet(c),done=new Set((c.replaced||[]).map(normN));
-      const pen=gone.filter(n=>fs.has(normN(n))&&!done.has(normN(n)));if(!pen.length)return;
+      if(!PENSEL.has(c.id))return;const pen=gone.filter(n=>!done.has(normN(n)));if(!pen.length)return;
       put('camps',{...c,threatPenalty:String(num(c.threatPenalty)+pen.length),replaced:[...(c.replaced||[]),...pen]},true);msgs.push(`${c.name||'campaña'}: +${pen.length} (por ${pen.join(', ')})`)});
     if(msgs.length){render();setTimeout(()=>status('Penalización de amenaza sumada · '+msgs.join(' · ')),50);toast('Penalización de amenaza · '+msgs.join(' · '))}}
   if(kind==='games'&&T.finishing){T.started=false;T.startAt=null;T.finishing=false;T.schk=[];T.phase=0;T.chk=[];T.round=1;saveT();render()}
