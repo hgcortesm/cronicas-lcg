@@ -467,7 +467,7 @@ function campDetail(id){
   const done=new Set(w.map(g=>g.scenario));
   const prod=ROUTES.find(s=>s[0]===c.cycle);
   return `<div class="bar"><button data-act="back">← Campañas</button></div>
-  <div class="bar"><h2>${esc(c.name||'Sin nombre')}</h2><button data-act="edit-camp" data-id="${esc(id)}">Editar</button><button data-act="del-camp" data-id="${esc(id)}">Borrar</button></div>
+  <div class="bar"><h2>${esc(c.name||'Sin nombre')}</h2><button data-act="share-camp" data-id="${esc(id)}">Compartir diario</button><button data-act="edit-camp" data-id="${esc(id)}">Editar</button><button data-act="del-camp" data-id="${esc(id)}">Borrar</button></div>
   <p class="mut" style="margin-top:-8px">${esc(c.cycle||'')}${c.diff?' · '+esc(c.diff):''}</p>
   <div class="kpis"><div class="card"><div class="mut">Escenarios superados</div><div class="big">${w.length}<span class="mut" style="font-size:18px"> / ${prod?prod[1].length:gs.length}</span></div></div>
   <div class="card"><div class="mut">Puntuación total</div><div class="big">${sc}</div><div class="mut">más baja es mejor</div></div>
@@ -812,8 +812,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.48';
+const APP_VERSION='1.49';
 const CHANGELOG=[
+['1.49','14/12/2026',['Campañas: «Compartir diario» genera una imagen tipo hoja de registro de campaña, con jugadores y héroes, escenarios jugados y puntuación, héroes caídos, penalización, reserva de campaña y notas.']],
 ['1.48','14/12/2026',['Ajustes: la Guía de la app aparece plegada; se abre al tocarla.']],
 ['1.47','14/12/2026',['«Jugar con Turno» desde Partidas empieza como partida suelta y sin escenario (o con la campaña del filtro, si hay una elegida).','Al terminar una partida, el Turno queda limpio: sin escenario ni campaña para la siguiente.']],
 ['1.46','14/12/2026',['Partidas: filtro Todas · Sueltas · por campaña, con el número de partidas de cada una.']],
@@ -963,6 +964,87 @@ async function shareGame(id){
   $('#shmsg').textContent=can?'Tócala para guardarla o pulsa Compartir para mandarla por WhatsApp, Telegram…':'Mantén pulsada la imagen para guardarla o usa Descargar.';
   $('#shbox').innerHTML=`<img src="${SHARE.url}" alt="Tarjeta de la partida" style="width:100%;border-radius:12px;display:block;margin-bottom:10px"><div class="bar" style="margin:0 0 12px">${can?'<button type="button" class="pri" data-act="sh-go">Compartir</button>':''}<a class="btn" href="${SHARE.url}" download="${name}">Descargar</a></div>`;
 }
+/* ---- Diario de campaña en imagen ---- */
+async function campCard(c){
+  const W=1080,P=70,IW=W-2*P;
+  try{await Promise.all(['700 60px Cinzel','400 60px Cinzel','700 40px "Alegreya Sans"','400 40px "Alegreya Sans"','italic 400 40px "Alegreya Sans"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const CZ="'Cinzel',Georgia,serif",AS="'Alegreya Sans',system-ui,sans-serif";
+  const INK='#3a2a18',MUTI='#7a6448',RED='#a8361f',GOLD='#a9802f',LINE='rgba(110,80,40,.35)',GREEN='#3f6f3a';
+  const gs=campGames(c.id).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.created||0)-(b.created||0));
+  const wins=gs.filter(g=>g.result==='win');const total=wins.reduce((a,g)=>a+(scoreOf(g)||0),0);
+  const route=(ROUTES.find(r=>r[0]===c.cycle)||[])[1]||[];
+  const scnRows=[...route,...[...new Set(gs.map(g=>g.scenario))].filter(x=>x&&!route.includes(x))].map(sn=>{const gg=gs.filter(g=>g.scenario===sn),w=gg.find(g=>g.result==='win');return{sn,tries:gg.length,w}});
+  const fallen=splitH(c.fallen||''),fs=fallenSet(c);
+  const cards=campCards(c),boons=cards.filter(x=>x.type!=='burden'),burd=cards.filter(x=>x.type==='burden');
+  const pls=(c.players||[]).filter(p=>p.name||p.deckId||p.heroes);
+  const meas=document.createElement('canvas').getContext('2d');
+  const wrap=(t,font,w)=>{meas.font=font;return wrapText(meas,t,w)};
+  const notes=(c.notes||'').trim()?(c.notes||'').split('\n').flatMap(l=>wrap(l||' ',`400 26px ${AS}`,IW)).slice(0,10):[];
+  const listLines=(arr,f)=>arr.flatMap(x=>wrap(f(x),`400 26px ${AS}`,IW/2-30));
+  const bL=listLines(boons,x=>'• '+x.name+(x.player?' → '+x.player:'')),uL=listLines(burd,x=>'• '+x.name);
+  // altura
+  let H=0;H+=230;H+=wrap(c.name||'Campaña',`700 54px ${CZ}`,IW).slice(0,2).length*62+60;H+=190;
+  H+=94+pls.length*150;H+=70+scnRows.length*46+60;H+=fallen.length?90:0;
+  H+=70+Math.max(bL.length,uL.length,1)*34+20;H+=notes.length?70+notes.length*34:0;H+=110;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  // pergamino
+  const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#f5ead1');bg.addColorStop(1,'#ecdcb8');x.fillStyle=bg;x.fillRect(0,0,W,H);
+  const vg=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(120,80,30,.28)');x.fillStyle=vg;x.fillRect(0,0,W,H);
+  x.strokeStyle=GOLD;x.lineWidth=3;x.strokeRect(30,30,W-60,H-60);x.lineWidth=1.2;x.strokeRect(42,42,W-84,H-84);
+  const dia=(cx,cy,r)=>{x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r,cy);x.lineTo(cx,cy+r);x.lineTo(cx-r,cy);x.closePath();x.fill()};
+  x.fillStyle=GOLD;[[30,30],[W-30,30],[30,H-30],[W-30,H-30]].forEach(([a,b])=>dia(a,b,9));
+  const rule=(y)=>{x.strokeStyle=LINE;x.lineWidth=1.5;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke()};
+  const head=(t,y)=>{x.textAlign='left';x.font=`700 30px ${CZ}`;x.fillStyle=RED;x.fillText(t.toUpperCase(),P,y);rule(y+14);return y+56};
+  x.textAlign='center';
+  x.font=`700 40px ${CZ}`;const t1='EL LIBRO ',t2='ROJO';const w1=x.measureText(t1).width,w2=x.measureText(t2).width;x.textAlign='left';x.fillStyle=INK;x.fillText(t1,W/2-(w1+w2)/2,110);x.fillStyle=RED;x.fillText(t2,W/2-(w1+w2)/2+w1,110);x.textAlign='center';
+  x.font=`italic 400 30px ${AS}`;x.fillStyle=GOLD;x.fillText('Diario de campaña',W/2,152);
+  x.strokeStyle=GOLD;x.lineWidth=2;x.beginPath();x.moveTo(W/2-200,185);x.lineTo(W/2-14,185);x.moveTo(W/2+14,185);x.lineTo(W/2+200,185);x.stroke();x.fillStyle=GOLD;dia(W/2,185,7);
+  let y=262;x.font=`700 54px ${CZ}`;x.fillStyle=INK;wrap(c.name||'Campaña',`700 54px ${CZ}`,IW).slice(0,2).forEach(l=>{x.fillText(l,W/2,y);y+=62});
+  x.font=`400 28px ${AS}`;x.fillStyle=MUTI;x.fillText([c.cycle,c.diff].filter(Boolean).join(' · ')||' ',W/2,y);y+=50;
+  // cifras
+  const st=[[`${wins.length}/${route.length||scnRows.length}`,'escenarios'],[String(total),'puntuación'],[`+${num(c.threatPenalty)}`,'penalización'],[String(gs.length),'partidas']];
+  const gap=18,bw=(IW-gap*3)/4;st.forEach(([v,l],k)=>{const bx=P+k*(bw+gap);x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.roundRect(bx,y,bw,130,14);x.fill();x.strokeStyle=LINE;x.lineWidth=1.5;x.stroke();
+    x.font=`700 50px ${CZ}`;x.fillStyle=k===2&&num(c.threatPenalty)?RED:INK;x.fillText(v,bx+bw/2,y+70);x.font=`400 24px ${AS}`;x.fillStyle=MUTI;x.fillText(l,bx+bw/2,y+108)});y+=190;
+  // jugadores
+  y=head('Jugadores y héroes',y);
+  for(let i=0;i<pls.length;i++){const p=pls[i],d=p.deckId&&S.decks[p.deckId];const hs=(d?deckHeroes(d):splitH(p.heroes).map(n=>({name:n}))).slice(0,4);
+    x.textAlign='left';x.fillStyle=PCOL[i%4];x.fillRect(P,y,6,120);x.font=`700 30px ${AS}`;x.fillStyle=INK;const nm=p.name||`Jugador ${i+1}`;x.fillText(nm,P+20,y+30);
+    const dn=p.deck||(d&&d.name)||'';if(dn){const nw=x.measureText(nm).width;x.font=`400 26px ${AS}`;x.fillStyle=MUTI;x.fillText('· '+dn,P+20+nw+12,y+30)}
+    let hx=P+20;for(const h of hs){const r=34,cx=hx+r,cy=y+82,dead=fs.has(normN(h.name));
+      x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();x.fillStyle=SPH[h.sphere]||'#8a7a5a';x.fill();x.clip();const im=await heroImgFor(h);
+      if(im){const s=im.width*.78;if(dead)x.filter='grayscale(1)';x.drawImage(im,im.width*.61-s/2,im.height*.30-s/2,s,s,cx-r,cy-r,2*r,2*r);x.filter='none'}else{x.fillStyle='#fff';x.font=`700 30px ${CZ}`;x.textAlign='center';x.fillText((h.name||'?')[0],cx,cy+10);x.textAlign='left'}
+      x.restore();x.strokeStyle=dead?'#777':(SPH[h.sphere]||GOLD);x.lineWidth=3;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
+      x.font=`400 22px ${AS}`;x.fillStyle=dead?'#888':INK;let hn=(dead?'☠ ':'')+h.name;while(x.measureText(hn).width>150&&hn.length>4)hn=hn.slice(0,-1);x.fillText(hn,cx+r+10,cy+8);if(dead){const tw=x.measureText(hn).width;x.strokeStyle='#888';x.lineWidth=1.5;x.beginPath();x.moveTo(cx+r+10,cy+1);x.lineTo(cx+r+10+tw,cy+1);x.stroke()}
+      hx+=Math.min(235,(IW-20)/Math.max(3,hs.length))}
+    y+=150}
+  y+=24;
+  // escenarios
+  y=head('Escenarios',y);x.font=`400 22px ${AS}`;x.fillStyle=MUTI;x.textAlign='left';x.fillText('Escenario',P,y-14);x.textAlign='right';x.fillText('Fecha',W-P-170,y-14);x.fillText('Puntos',W-P,y-14);y+=10;
+  scnRows.forEach(({sn,tries,w},k)=>{x.textAlign='left';x.font=`700 26px ${AS}`;x.fillStyle=w?GREEN:tries?RED:MUTI;x.fillText(w?'✓':tries?'✗':'○',P,y+8);
+    x.font=`${w?700:400} 27px ${AS}`;x.fillStyle=w||tries?INK:MUTI;let t=esName(sn)||sn;if(tries>1||(tries&&!w))t+=`  (${tries} ${tries===1?'intento':'intentos'})`;while(x.measureText(t).width>IW-330&&t.length>5)t=t.slice(0,-2);x.fillText(t,P+38,y+8);
+    x.textAlign='right';x.font=`400 24px ${AS}`;x.fillStyle=MUTI;x.fillText(w?fdate(w.date):'',W-P-170,y+8);x.font=`700 28px ${CZ}`;x.fillStyle=INK;x.fillText(w&&scoreOf(w)!=null?String(scoreOf(w)):w?'—':'',W-P,y+8);
+    x.strokeStyle='rgba(110,80,40,.15)';x.lineWidth=1;x.beginPath();x.moveTo(P,y+22);x.lineTo(W-P,y+22);x.stroke();y+=46});
+  x.textAlign='right';x.font=`700 28px ${CZ}`;x.fillStyle=RED;x.fillText(`Total: ${total}`,W-P,y+20);y+=60;
+  if(fallen.length){x.textAlign='left';x.font=`700 26px ${AS}`;x.fillStyle=RED;x.fillText('Héroes caídos: ',P,y);const fw=x.measureText('Héroes caídos: ').width;x.font=`400 26px ${AS}`;x.fillStyle=INK;x.fillText(fallen.join(', '),P+fw,y);
+    x.font=`700 26px ${AS}`;x.fillStyle=RED;x.fillText('Penalización de amenaza: ',P,y+38);const pw=x.measureText('Penalización de amenaza: ').width;x.font=`400 26px ${AS}`;x.fillStyle=INK;x.fillText('+'+num(c.threatPenalty),P+pw,y+38);y+=90}
+  // reserva
+  y=head('Reserva de campaña',y);x.textAlign='left';x.font=`700 24px ${AS}`;x.fillStyle=GREEN;x.fillText('AYUDAS',P,y-8);x.fillStyle=RED;x.fillText('CARGAS',P+IW/2+10,y-8);y+=24;
+  x.font=`400 26px ${AS}`;x.fillStyle=INK;const rows=Math.max(bL.length,uL.length,1);
+  for(let k=0;k<rows;k++){if(bL[k])x.fillText(bL[k],P,y+k*34);if(uL[k])x.fillText(uL[k],P+IW/2+10,y+k*34)}
+  if(!bL.length){x.fillStyle=MUTI;x.fillText('—',P,y)}if(!uL.length){x.fillStyle=MUTI;x.fillText('—',P+IW/2+10,y)}y+=rows*34+20;
+  if(notes.length){y=head('Notas',y);x.textAlign='left';x.font=`400 26px ${AS}`;x.fillStyle=INK;notes.forEach((l,k)=>x.fillText(l,P,y+k*34-10));y+=notes.length*34}
+  x.textAlign='center';x.font=`400 24px ${AS}`;x.fillStyle=MUTI;x.fillText(`${fdate(today())}  ·  hgcortesm.github.io/cronicas-lcg`,W/2,H-62);
+  return cv;
+}
+async function shareCanvas(title,mk,fname,alt){
+  openSheet(`<h2>${title}</h2><p class="mut" id="shmsg">Preparando la imagen…</p><div id="shbox"></div><div class="foot"><button type="button" data-act="close">Cerrar</button></div>`,'share');
+  try{if(!CARDDB)await cardsDB()}catch(e){}
+  const cv=await mk();const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  const file=new File([blob],fname,{type:'image/png'});SHARE={file,url:URL.createObjectURL(blob),name:fname};
+  const can=navigator.canShare&&navigator.canShare({files:[file]});
+  $('#shmsg').textContent=can?'Pulsa Compartir para mandarla por WhatsApp, Telegram… o guardarla en Fotos.':'Mantén pulsada la imagen para guardarla o usa Descargar.';
+  $('#shbox').innerHTML=`<img src="${SHARE.url}" alt="${esc(alt)}" style="width:100%;border-radius:12px;display:block;margin-bottom:10px"><div class="bar" style="margin:0 0 12px">${can?'<button type="button" class="pri" data-act="sh-go">Compartir</button>':''}<a class="btn" href="${SHARE.url}" download="${fname}">Descargar</a></div>`;
+}
 let SHARE=null;
 function appView(){
   const b=bk(),nMu=Object.keys(M.names).length;
@@ -1001,7 +1083,7 @@ function guideHtml(){
   <h4>Qué es</h4><p style="margin:0;font-size:15px"><b>El Libro Rojo</b> es un diario para <i>El Señor de los Anillos: El Juego de Cartas</i>. Apunta tus campañas y partidas, te guía fase a fase mientras juegas, calcula la puntuación oficial, te da estadísticas y genera una tarjeta para compartir cada partida.</p><p style="margin:8px 0 0;font-size:15px"><b>Es una ayuda, no un árbitro:</b> la app registra lo que anotas y te recuerda los pasos, pero no comprueba que se apliquen bien las reglas, que las cartas se jueguen correctamente ni que se siga la secuencia de juego. Eso queda en manos de los jugadores; ante cualquier duda, manda la Guía de referencia oficial.</p>
   <h4>Cómo se usa</h4><ol>
   <li><b>Mazos:</b> importa tus mazos pegando el enlace de RingsDB (o escribe los héroes a mano). Verás los retratos de los héroes; al tocar uno se abre la carta completa. Para sustituir un héroe, en Editar busca el nuevo (vale con parte del nombre o con errores) y elige a quién reemplaza. «Actualizar» recarga el mazo desde RingsDB y descarta los cambios hechos aquí.</li>
-  <li><b>Campañas:</b> crea la campaña con su ciclo, dificultad, jugadores y mazos. Dentro verás la ruta de escenarios, la reserva de campaña (ayudas y cargas), los héroes caídos, la penalización de amenaza y la puntuación acumulada, y el botón «Jugar el siguiente escenario», que deja el Turno preparado. Al sustituir un héroe de un mazo de la campaña (haya caído o no), la app te propone sumar +1 a la penalización. Las partidas sueltas no necesitan campaña.</li>
+  <li><b>Campañas:</b> crea la campaña con su ciclo, dificultad, jugadores y mazos. Dentro verás la ruta de escenarios, la reserva de campaña (ayudas y cargas), los héroes caídos, la penalización de amenaza y la puntuación acumulada, y el botón «Jugar el siguiente escenario», que deja el Turno preparado. «Compartir diario» crea una imagen con todo el registro de la campaña. Al sustituir un héroe de un mazo de la campaña (haya caído o no), la app te propone sumar +1 a la penalización. Las partidas sueltas no necesitan campaña.</li>
   <li><b>Turno, antes de jugar:</b> elige escenario, campaña y jugadores, revisa la ficha del escenario (resumen, conjuntos de encuentro y consejos) y sigue los pasos de preparación. Si un mazo lleva un héroe caído en la campaña, verás un aviso en rojo. «Iniciar partida» pone en marcha el cronómetro.</li>
   <li><b>Turno, durante la partida:</b> avanza fase a fase con los pasos y ventanas de acción oficiales; toca un paso para ver qué hacer y márcalo al terminar. Lleva la amenaza de cada jugador y la ronda. Arriba tienes la música, el <b>📖 Glosario</b> y el botón de pantalla siempre encendida.</li>
   <li><b>Al terminar:</b> pulsa Victoria, Derrota o Abandono, completa lo que falte (amenaza final, daño, puntos de victoria, ayudas y cargas) y guarda. Toca los retratos de los héroes que murieron: en una campaña ganada pasan solos a héroes caídos. Puedes añadir una foto de la partida.</li>
@@ -1378,6 +1460,7 @@ document.addEventListener('click',e=>{
   else if(a==='share-game')shareGame(id);
   else if(a==='sh-go'){if(SHARE)navigator.share({files:[SHARE.file],title:'El Libro Rojo · partida'}).catch(()=>{})}
   else if(a==='gloss')glossForm();
+  else if(a==='share-camp'){const c=S.camps[id];if(c)shareCanvas('Diario de campaña',()=>campCard(c),'diario-'+normN(c.name||'campana').replace(/ /g,'-').slice(0,40)+'.png','Diario de la campaña '+(c.name||''))}
   else if(a==='play-loose'){if(!T.started){const f=S.gf&&S.camps[S.gf]?S.gf:'';if(f)setCampT(f);else{T.camp='';T.scn=''}T.schk=[];saveT()}S.view='turn';S.open=null;render();music();scrollTo(0,0)}
   else if(a==='gfilter'){S.gf=b.dataset.f;render()}
   else if(a==='wipe'){const nc=Object.keys(S.camps).length,ng=Object.keys(S.games).length,nf=Object.keys(PH.urls).filter(k=>S.games[k]).length,b0=bk();
