@@ -195,7 +195,8 @@ legend .ic{width:18px;height:18px;vertical-align:-3px}
 .thr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
 .tp{text-align:center}.tp .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dial{display:block;width:110px;height:110px;margin:6px auto}
-.tp .b{display:flex;gap:6px;justify-content:center}.tp .b button{min-width:52px;font-size:22px;padding:0}
+.tp .b{display:flex;gap:6px;justify-content:center}
+.tpor .hport{margin:6px 0 2px;gap:4px}.tpor .ph2{--d:46px;border-width:2px;font-size:18px}.tpor .hn{font-size:11px;-webkit-line-clamp:1}.tpor .ht{display:none}.tp .b button{min-width:52px;font-size:22px;padding:0}
 .rnd{display:flex;align-items:center;gap:8px}.rnd b{font-family:Cinzel,serif;font-size:26px;min-width:1.5em;text-align:center}.rnd button{min-width:44px;padding:0;font-size:20px}
 details.dl{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
 details.dl summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
@@ -678,7 +679,7 @@ function turnView(){
   </div>
   <div class="nav2"><button data-act="t-prev">← Atrás</button><button class="pri" data-act="t-next">${pi===6?'Nueva ronda →':PHASES[pi+1]+' →'}</button></div>
   <div class="bar"><h2 style="font-size:20px">Amenaza</h2><button data-act="t-setup">Jugadores</button></div>
-  <div class="thr">${T.pl.slice(0,T.n).map((p,i)=>`<div class="card tp" style="border-top:6px solid ${PCOL[i]}"><div class="nm">${i===T.first?'★ ':''}${esc(tName(i))}</div>${dk(i)&&dk(i)!==tName(i)?`<div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(dk(i))}</div>`:''}${dial(num(p.threat))}${num(p.threat)>=50?'<div class="loss">Eliminado</div>':''}<div class="b"><button data-act="t-thr" data-i="${i}" data-d="-1" aria-label="Bajar amenaza">−</button><button data-act="t-thr" data-i="${i}" data-d="1" aria-label="Subir amenaza">+</button></div></div>`).join('')}</div>
+  <div class="thr">${T.pl.slice(0,T.n).map((p,i)=>`<div class="card tp" style="border-top:6px solid ${PCOL[i]}"><div class="nm">${i===T.first?'★ ':''}${esc(tName(i))}</div>${dk(i)&&dk(i)!==tName(i)?`<div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(dk(i))}</div>`:''}${(()=>{const d=p.deckId&&S.decks[p.deckId];return d?`<div class="tpor">${heroPortraits(d)}</div>`:''})()}${dial(num(p.threat))}${num(p.threat)>=50?'<div class="loss">Eliminado</div>':''}<div class="b"><button data-act="t-thr" data-i="${i}" data-d="-1" aria-label="Bajar amenaza">−</button><button data-act="t-thr" data-i="${i}" data-d="1" aria-label="Subir amenaza">+</button></div></div>`).join('')}</div>
   <h2 style="font-size:20px;margin:22px 0 8px">Terminar partida</h2>
   <div class="fin"><button class="pri" data-act="t-win">🏆 Victoria</button><button data-act="t-loss">Derrota</button><button data-act="t-quit">Abandono</button></div>
   <div class="bar" style="margin-top:12px"><button data-act="t-reset">Reiniciar sin registrar</button><span class="mut" style="font-size:14px">Descarta esta partida y vuelve a la preparación con el mismo escenario y jugadores.</span></div>`;
@@ -722,7 +723,7 @@ function heroCode(h){if(h.code)return h.code;if(!CARDDB)return'';const c=[...CAR
 let heroLookup=false;
 function heroPortraits(d,dead){
   const hs=d.heroes&&d.heroes.length?d.heroes:splitH(d.heroesText).map(n=>({name:n}));if(!hs.length)return'';
-  if(!CARDDB&&!heroLookup&&hs.some(h=>!h.code)){heroLookup=true;cardsDB().then(()=>{if(['decks','games','camps'].includes(S.view))render()}).catch(()=>{})}
+  if(!CARDDB&&!heroLookup&&hs.some(h=>!h.code)){heroLookup=true;cardsDB().then(()=>{if(['decks','games','camps','turn'].includes(S.view))render()}).catch(()=>{})}
   return `<div class="hport">${hs.map(h=>{const code=heroCode(h);const img=code?cardImg((CARDDB&&CARDDB.get(code))||{code}):'';
     const rip=dead&&dead.has((h.name||'').toLowerCase());
     return `<button class="hp${rip?' dead':''}" data-act="card" data-code="${esc(code)}" data-name="${esc(h.name)}" style="--sp:${SPH[h.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((h.name||'?')[0])}</span><span class="hn">${esc(h.name)}</span>${h.threat!=null?`<span class="ht">${esc(h.threat)}</span>`:''}</button>`}).join('')}</div>`}
@@ -753,8 +754,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.25';
+const APP_VERSION='1.26';
 const CHANGELOG=[
+['1.26','14/12/2026',['Turno: cada jugador muestra los retratos de sus héroes; al tocarlos se ve la carta sin salir del Turno.']],
 ['1.25','14/12/2026',['Partidas y campañas muestran los retratos de los héroes, como en Mazos (los caídos, en gris).','La tarjeta para compartir intenta poner los retratos de los héroes.']],
 ['1.24','14/12/2026',['Compartir partida: genera una tarjeta con el resultado, el escenario, las cifras y los héroes de cada jugador, lista para WhatsApp.','Resumen ampliado: rachas, escenarios superados, progreso por ciclo, escenarios más duros y pendientes, mejores puntuaciones, resultados por número de jugadores y dificultad, y actividad del último año.']],
 ['1.23','14/12/2026',['Glosario con buscador (en el Turno, junto a la música; se abre encima sin parar la música): tipos de carta, conceptos, tipos de capacidad y palabras clave, en Ajustes y en el Turno.','Términos oficiales en español: «Lugar», «Al ser revelada», «Tiro con arco», «Resistencia».']],
