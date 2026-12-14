@@ -7,7 +7,7 @@ Diario de campañas y partidas de *El Señor de los Anillos: El Juego de Cartas*
 - **Campañas:** ciclo, dificultad, jugadores y mazos, ruta de escenarios con «Jugar el siguiente», reserva de campaña (ayudas y cargas), héroes caídos (se marcan tocando su retrato al guardar la partida), sustitución de héroes con penalización de amenaza automática y puntuación acumulada.
 - **Partidas:** historial con resultado, héroes usados en cada partida, rondas, duración, puntos de victoria, notas y foto opcional; puntuación oficial calculada automáticamente.
 - **Mazos:** importación desde RingsDB, retratos de héroes, carta completa al tocarlos y buscador de héroes tolerante a errores para sustituirlos.
-- **Turno:** preparación del escenario, fases con los pasos y ventanas de acción de la Guía de referencia oficial, amenaza por jugador, cronómetro, música por fase, glosario y pantalla siempre encendida.
+- **Jugar:** preparación del escenario, fases con los pasos y ventanas de acción de la Guía de referencia oficial, amenaza por jugador, cronómetro, música por fase, glosario y pantalla siempre encendida.
 - **Escenarios:** fichas con nombre en español, resumen, dificultad, conjuntos de encuentro y consejos.
 - **Resumen:** victorias, derrotas y abandonos, rachas, mejores puntuaciones, progreso por ciclo, escenarios más duros y pendientes, mazos y héroes más usados y actividad.
 - **Compartir:** tarjeta de cada partida y diario de cada campaña (jugadores, héroes, escenarios, puntuación, caídos, reserva y notas) en imagen, listos para enviar.
