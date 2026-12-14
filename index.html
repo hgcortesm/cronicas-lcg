@@ -634,7 +634,7 @@ function setupView(){
     ${c?`<div class="sinfo"><b>Reserva de campaña</b>${cards.length?`<div class="clist" style="margin-top:6px">${cards.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}</div>`).join('')}</div>`:'<p class="mut" style="margin:4px 0 0">Sin ayudas ni cargas todavía.</p>'}<p style="margin:6px 0 0">Penalización de amenaza: <b>+${num(c.threatPenalty)}</b></p></div>`:''}
   </div>
   <div class="bar"><h2 style="font-size:20px">Jugadores</h2><button data-act="t-setup">Editar</button></div>
-  <div class="card" style="margin-bottom:12px">${T.pl.slice(0,T.n).map((p,i)=>{const d=p.deckId&&S.decks[p.deckId];return `<div class="pdeck" style="border-left-color:${PCOL[i]}"><b>${i===T.first?'★ ':''}${esc(tName(i))}</b>${d&&d.name!==tName(i)?` · <span class="mut">${esc(d.name)}</span>`:''}<div class="heroes">${heroChips({deckId:p.deckId})}</div><span class="mut">Amenaza inicial: <b>${startThreat(i)}</b></span></div>`}).join('')}</div>
+  <div class="card" style="margin-bottom:12px">${T.pl.slice(0,T.n).map((p,i)=>{const d=p.deckId&&S.decks[p.deckId];return `<div class="pdeck" style="border-left-color:${PCOL[i]}"><b>${i===T.first?'★ ':''}${esc(tName(i))}</b>${d&&d.name!==tName(i)?` · <span class="mut">${esc(d.name)}</span>`:''}${d?`<div class="pprev">${heroPortraits(d)}</div>`:''}<span class="mut">Amenaza inicial: <b>${startThreat(i)}</b></span></div>`}).join('')}</div>
   <div class="step2"><div class="k">Antes de la primera ronda</div><h3>Preparación</h3><div class="slist">${steps.map((x,i)=>{const ck=T.schk.includes(i);return `<details class="srow${ck?' ck':''}"><summary><button class="tick" data-act="s-chk" data-i="${i}" aria-pressed="${ck}" aria-label="Marcar paso">${ck?'✓':''}</button><span>${x[0]}</span></summary><p>${x[1]}</p></details>`}).join('')}</div></div>
   <button class="pri big2" data-act="t-start">▶ Iniciar partida${M.on&&Object.keys(M.names).length?' · con música':''}</button>
   <div class="mbar" style="margin-top:10px"><button data-act="m-toggle" aria-pressed="${M.on}" class="${M.on?'pri':''}">♪ Música ${M.on?'activada':'desactivada'}</button><button data-act="m-setup">Configurar música</button></div>`;
@@ -756,7 +756,7 @@ function editCustom(type,name,to){
 }
 const APP_VERSION='1.26';
 const CHANGELOG=[
-['1.26','14/12/2026',['Turno: cada jugador muestra los retratos de sus héroes; al tocarlos se ve la carta sin salir del Turno.']],
+['1.26','14/12/2026',['Turno y preparación de la partida: cada jugador muestra los retratos de sus héroes; al tocarlos se ve la carta sin salir del Turno.']],
 ['1.25','14/12/2026',['Partidas y campañas muestran los retratos de los héroes, como en Mazos (los caídos, en gris).','La tarjeta para compartir intenta poner los retratos de los héroes.']],
 ['1.24','14/12/2026',['Compartir partida: genera una tarjeta con el resultado, el escenario, las cifras y los héroes de cada jugador, lista para WhatsApp.','Resumen ampliado: rachas, escenarios superados, progreso por ciclo, escenarios más duros y pendientes, mejores puntuaciones, resultados por número de jugadores y dificultad, y actividad del último año.']],
 ['1.23','14/12/2026',['Glosario con buscador (en el Turno, junto a la música; se abre encima sin parar la música): tipos de carta, conceptos, tipos de capacidad y palabras clave, en Ajustes y en el Turno.','Términos oficiales en español: «Lugar», «Al ser revelada», «Tiro con arco», «Resistencia».']],
