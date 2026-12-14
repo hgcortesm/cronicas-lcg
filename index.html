@@ -489,7 +489,7 @@ function campDetail(id){
 
 function gameList(){
   const gs=gamesSorted();
-  let h=`<div class="bar"><h2>Partidas</h2><button data-act="play-loose" class="pri">▶ Jugar con Turno</button><button data-act="new-game">+ Registrar a mano</button></div><p class="mut" style="margin:-8px 0 14px">Al terminar una partida en Turno se registra aquí sola. «Registrar a mano» es para partidas jugadas sin Turno.</p>`;
+  let h=`<div class="bar"><h2>Partidas</h2><button data-act="play-loose" class="pri">▶ Jugar con Turno</button><button data-act="new-game">+ Registrar resultado</button></div><p class="mut" style="margin:-8px 0 14px">Al terminar una partida en Turno se registra aquí sola. «Registrar resultado» es para apuntar una partida que jugaste sin seguirla en la app.</p>`;
   if(!gs.length)return h+`<div class="card empty">${ico('Combate','eic')}<h3>Ninguna partida todavía</h3><p class="mut">Anota escenarios sueltos o de campaña con su puntuación.</p></div>`;
   const camps=Object.values(S.camps).filter(c=>gs.some(g=>g.campaignId===c.id));
   let f=S.gf||'all';if(f!=='all'&&f!=='loose'&&!camps.some(c=>c.id===f))f='all';
@@ -818,8 +818,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.51';
+const APP_VERSION='1.52';
 const CHANGELOG=[
+['1.52','14/12/2026',['«Registrar a mano» pasa a llamarse «Registrar resultado».']],
 ['1.51','14/12/2026',['Cabecera: recuento de campañas, partidas y mazos guardados en el teléfono.']],
 ['1.50','14/12/2026',['«Borrar el registro» permite elegir: campañas y partidas, mazos, o todo. Avisa si vas a borrar mazos que usan tus campañas.']],
 ['1.49','14/12/2026',['Campañas: «Compartir diario» genera una imagen tipo hoja de registro de campaña, con jugadores y héroes, escenarios jugados y puntuación, héroes caídos, penalización, reserva de campaña y notas.']],
