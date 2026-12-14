@@ -1,6 +1,6 @@
 # El Libro Rojo · Crónicas del LCG
 
-Diario de campañas y partidas de *El Señor de los Anillos: El Juego de Cartas*. App web instalable (Safari → Compartir → Añadir a pantalla de inicio) que funciona sin conexión.
+Diario de campañas y partidas de *El Señor de los Anillos: El Juego de Cartas*. App web instalable que funciona sin conexión: en iPhone, Safari → Compartir → Añadir a pantalla de inicio; en Android, Chrome → menú ⋮ → Instalar app.
 
 ## Qué hace
 
@@ -15,7 +15,7 @@ Diario de campañas y partidas de *El Señor de los Anillos: El Juego de Cartas*
 
 ## Datos y créditos
 
-- Los datos se guardan solo en el navegador del teléfono: **se pierden si se borra la app de la pantalla de inicio o los datos de Safari**. Haz copias de seguridad desde la pestaña **Ajustes**.
+- Los datos se guardan solo en el navegador del teléfono: **se pierden si se borra la app de la pantalla de inicio o los datos del navegador (Safari o Chrome)**. Haz copias de seguridad desde la pestaña **Ajustes**.
 - Datos y consejos de escenarios: *A Field Guide to LOTR LCG* (Vision of the Palantír, con permiso del autor) y LOTR LCG Quest Companion.
 - Nombres de escenarios y terminología en español: Guía de referencia oficial de la caja básica revisada, *Tomo de Atanatar* y FAQ oficial traducido.
 - Mazos e imágenes de cartas: RingsDB.

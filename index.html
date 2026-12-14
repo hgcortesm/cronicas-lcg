@@ -818,8 +818,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.56';
+const APP_VERSION='1.57';
 const CHANGELOG=[
+['1.57','15/12/2026',['Guía y avisos con instrucciones también para Android (instalar con Chrome, Descargas/Google Drive, borrar datos).']],
 ['1.56','15/12/2026',['Aviso claro de cuándo se pierden los datos (borrar la app o los datos de Safari) en la guía y en la copia de seguridad.']],
 ['1.55','14/12/2026',['Modo de juego: Solitario, A dos manos, 2, 3 o 4 jugadores. A dos manos escribes tu nombre una vez y el orden de turno muestra los mazos.','Las partidas a dos manos se distinguen en el historial, las tarjetas y el Resumen.']],
 ['1.54','14/12/2026',['«Jugador inicial» solo ofrece los jugadores de la partida, con sus nombres; en solitario no aparece.']],
@@ -1062,7 +1063,7 @@ let SHARE=null;
 function appView(){
   const b=bk(),nMu=Object.keys(M.names).length;
   return `<div class="bar"><h2>Ajustes</h2></div>`+guideHtml()+
-  `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Copia de seguridad</h3><p class="mut" style="margin:0 0 8px">${b.at?`Última copia: ${new Date(b.at).toLocaleDateString('es')}.`:'Aún no has hecho ninguna.'} Guarda el archivo en iCloud para no perder tus campañas.</p><div class="bar" style="margin:0"><button class="pri" data-act="dl-backup">Descargar copia</button><button data-act="export">Cargar o copiar como texto</button></div></div>`+
+  `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Copia de seguridad</h3><p class="mut" style="margin:0 0 8px">${b.at?`Última copia: ${new Date(b.at).toLocaleDateString('es')}.`:'Aún no has hecho ninguna.'} Guarda el archivo en iCloud o Google Drive para no perder tus campañas.</p><div class="bar" style="margin:0"><button class="pri" data-act="dl-backup">Descargar copia</button><button data-act="export">Cargar o copiar como texto</button></div></div>`+
   iconsHtml()+
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Música por fase</h3><p class="mut" style="margin:0 0 8px">Para ambientar la partida: cada fase del turno puede tener su propia canción. ${nMu?`${nMu} de 7 fases con música en este teléfono.`:'Sin música asignada en este teléfono.'}</p><button data-act="m-setup">Configurar música</button></div>`+
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Glosario</h3><p class="mut" style="margin:0 0 8px">Palabras clave y términos del juego, con buscador.</p><button data-act="gloss">Abrir glosario</button></div>`+
@@ -1108,20 +1109,20 @@ function guideHtml(){
   ${st(nIc,nIc?`${nIc} iconos de conjuntos cargados`:'Iconos de conjuntos sin cargar')}
   ${st(nMu,nMu?`${nMu} de 7 fases con música`:'Música sin asignar')}</ul>
   <h4>Si cambias de teléfono o borras los datos</h4><ol>
-  <li><b>Instala la app:</b> abre <span class="mut">hgcortesm.github.io/cronicas-lcg</span> en Safari → Compartir → Añadir a pantalla de inicio.</li>
-  <li><b>Recupera tus datos:</b> Ajustes → Copia de seguridad → «Cargar copia» y elige el último archivo <span class="mut">cronicas-lcg-FECHA.json</span> (en Archivos/iCloud).</li>
-  <li><b>Iconos:</b> descarga el PDF «Fajas para los conjuntos de encuentro» de <a href="https://geografiaesdlalcg.wordpress.com/descargas/" target="_blank" rel="noopener">El refugio del dúnadan</a> y guárdalo en Archivos/iCloud. Luego, Ajustes → Iconos de conjuntos → elige ese PDF.</li>
+  <li><b>Instala la app:</b> abre <span class="mut">hgcortesm.github.io/cronicas-lcg</span>. En <b>iPhone</b>, con Safari → Compartir → Añadir a pantalla de inicio. En <b>Android</b>, con Chrome → menú ⋮ → Instalar app (o Añadir a pantalla de inicio).</li>
+  <li><b>Recupera tus datos:</b> Ajustes → Copia de seguridad → «Cargar copia» y elige el último archivo <span class="mut">cronicas-lcg-FECHA.json</span> (en Archivos/iCloud en iPhone; en Descargas o Google Drive en Android).</li>
+  <li><b>Iconos:</b> descarga el PDF «Fajas para los conjuntos de encuentro» de <a href="https://geografiaesdlalcg.wordpress.com/descargas/" target="_blank" rel="noopener">El refugio del dúnadan</a> y guárdalo en el teléfono (Archivos/iCloud en iPhone, Descargas en Android). Luego, Ajustes → Iconos de conjuntos → elige ese PDF.</li>
   <li><b>Música (opcional):</b> sirve para ambientar la partida. Ajustes → Configurar música → «Elegir varias pistas» y selecciona canciones descargadas en el móvil (MP3, M4A…).</li>
   <li><b>Fotos de partidas:</b> solo vienen en la copia si marcaste «Incluir las fotos» al descargarla.</li>
   <li><b>Mazos:</b> ya vienen en la copia; si cambian en RingsDB, pulsa «Actualizar» en cada mazo.</li></ol>
   <h4>Bueno saber</h4><ul>
-  <li><b>⚠ Importante:</b> Tus datos viven solo dentro de la app en este teléfono. <b>Se pierden</b> si borras la app de la pantalla de inicio, si borras el historial y los datos de sitios web de Safari (Ajustes → Apps → Safari → Borrar historial y datos de sitios web) o si iOS libera espacio de una app que no usas en mucho tiempo. Por eso, <b>descarga una copia después de jugar</b> y guárdala en iCloud.</li>
+  <li><b>⚠ Importante:</b> Tus datos viven solo dentro de la app en este teléfono. <b>Se pierden</b> si borras la app de la pantalla de inicio o la desinstalas, si borras los datos del navegador (en iPhone: Ajustes → Apps → Safari → Borrar historial y datos de sitios web; en Android: Chrome → Configuración → Privacidad → Borrar datos de navegación, o los datos de este sitio) o si el sistema libera espacio de una app que no usas en mucho tiempo. Por eso, <b>descarga una copia después de jugar</b> y guárdala en iCloud o Google Drive.</li>
   <li>Funciona sin conexión, salvo importar mazos, ver cartas nuevas y los enlaces externos.</li>
   <li>Las actualizaciones llegan al abrir la app con internet (a veces hay que cerrarla y abrirla dos veces).</li>
   <li>Las fotos, la música y los iconos ocupan espacio y se guardan solo en este teléfono; la copia de seguridad puede incluir las fotos si marcas la casilla.</li>
   <li>Con la pantalla siempre encendida el móvil gasta más batería; se desactiva sola al salir de Jugar.</li>
   <li>Toca cualquier retrato de héroe, en cualquier pestaña, para ver su carta.</li></ul></details>`}
-function iconsHtml(){const n=Object.keys(ICON).length;return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Iconos de conjuntos</h3><p class="mut" style="margin:0 0 8px">${n?`${n} iconos cargados en este teléfono.`:`Descarga el PDF «Fajas para los conjuntos de encuentro» de <a href="https://geografiaesdlalcg.wordpress.com/descargas/" target="_blank" rel="noopener">El refugio del dúnadan</a>, guárdalo en Archivos/iCloud y elígelo aquí. La app recorta los iconos y los guarda; solo hace falta una vez.`}</p><label class="mfile">${n?'Volver a cargar el PDF':'Cargar iconos desde el PDF'}<input type="file" accept=".pdf,application/pdf" data-icpdf="1"></label><p class="mut" id="icm" style="margin:6px 0 0"></p></div>`}
+function iconsHtml(){const n=Object.keys(ICON).length;return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Iconos de conjuntos</h3><p class="mut" style="margin:0 0 8px">${n?`${n} iconos cargados en este teléfono.`:`Descarga el PDF «Fajas para los conjuntos de encuentro» de <a href="https://geografiaesdlalcg.wordpress.com/descargas/" target="_blank" rel="noopener">El refugio del dúnadan</a>, guárdalo en el teléfono (Archivos/iCloud en iPhone, Descargas en Android) y elígelo aquí. La app recorta los iconos y los guarda; solo hace falta una vez.`}</p><label class="mfile">${n?'Volver a cargar el PDF':'Cargar iconos desde el PDF'}<input type="file" accept=".pdf,application/pdf" data-icpdf="1"></label><p class="mut" id="icm" style="margin:6px 0 0"></p></div>`}
 function customHtml(){const cc=customCards();if(!cc.length)return'';
   return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Tus cartas</h3><p class="mut" style="margin:0 0 6px">Ayudas y cargas personalizadas. Renombrar o borrar aquí las cambia en todas tus campañas y partidas.</p>
   ${cc.map(c=>`<div class="ccrow">${cardTag(c)}<span class="nm">${esc(c.name)} <span class="mut">· ${c.n} ${c.n===1?'vez':'veces'}</span></span><button data-act="cc-ren" data-t="${esc(c.type)}" data-n="${esc(c.name)}">Renombrar</button><button data-act="cc-del" data-t="${esc(c.type)}" data-n="${esc(c.name)}">Borrar</button></div>`).join('')}</div>`}
@@ -1435,7 +1436,7 @@ F.addEventListener('submit',e=>{
 function exportForm(){
   const json=JSON.stringify({camps:S.camps,games:S.games,decks:S.decks});
   openSheet(`<h2>Copia de seguridad</h2>
-  <div class="sinfo" style="margin-bottom:10px"><b>Con archivo</b><p class="sub" style="margin:2px 0 8px">Descarga un archivo con todas tus campañas, partidas y mazos, y cárgalo en otro teléfono o tras borrar datos. Se añade a lo que ya tienes.</p><p class="sub" style="margin:2px 0 8px;color:#c0392b">Sin copia, todo se pierde si borras la app de la pantalla de inicio o los datos de Safari.</p>
+  <div class="sinfo" style="margin-bottom:10px"><b>Con archivo</b><p class="sub" style="margin:2px 0 8px">Descarga un archivo con todas tus campañas, partidas y mazos, y cárgalo en otro teléfono o tras borrar datos. Se añade a lo que ya tienes.</p><p class="sub" style="margin:2px 0 8px;color:#c0392b">Sin copia, todo se pierde si borras la app de la pantalla de inicio o los datos del navegador (Safari o Chrome).</p>
   ${Object.keys(PH.urls).filter(k=>S.games[k]).length?`<label class="chk" style="display:flex;gap:8px;align-items:center;margin:0 0 8px;font-weight:400"><input type="checkbox" id="bkph" style="width:auto;min-height:0"> Incluir las fotos de las partidas (${Object.keys(PH.urls).filter(k=>S.games[k]).length}). El archivo pesará más.</label>`:''}<div class="bar" style="margin:0"><button type="button" class="pri" data-act="dl-backup">Descargar copia</button><label class="mfile">Cargar copia<input type="file" accept=".json,application/json" data-bk="1"></label></div><p class="mut" id="bkm" style="margin:6px 0 0"></p></div>
   <p class="mut">O copia este texto y guárdalo donde quieras. Para restaurar, pégalo abajo e impórtalo.</p>
   <label for="ex">Tus datos</label><textarea id="ex" readonly style="min-height:110px">${esc(json)}</textarea>
