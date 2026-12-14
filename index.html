@@ -665,7 +665,7 @@ function turnView(){
   return `<div class="bar"><h2>Turno</h2><div class="rnd"><span class="mut">Ronda</span><button data-act="t-round" data-d="-1" aria-label="Ronda anterior">−</button><b>${T.round}</b><button data-act="t-round" data-d="1" aria-label="Ronda siguiente">+</button></div></div>
   <div class="ph">${PHASES.map((x,i)=>`<button class="${i===pi?'on':i<pi?'done':''}" data-act="t-go" data-i="${i}">${ico(x)}${x}</button>`).join('')}</div>
   <div class="mbar"><button data-act="m-toggle" aria-pressed="${M.on}" class="${M.on?'pri':''}">♪ Música ${M.on?'activada':'desactivada'}</button>
-  ${M.on?`<input type="range" id="mvol" min="0" max="1" step="0.05" value="${M.vol}" aria-label="Volumen">`:''}<button data-act="m-setup">Configurar</button></div>
+  ${M.on?`<input type="range" id="mvol" min="0" max="1" step="0.05" value="${M.vol}" aria-label="Volumen">`:''}<button data-act="m-setup">Configurar</button><button data-act="gloss">📖 Glosario</button></div>
   ${M.on?`<p class="mut" style="margin:-4px 0 10px;font-size:14px">${M.names[pi]?'♪ '+esc(M.names[pi]):MMAP[pi]?'El teléfono olvidó los archivos: Configurar → Elegir varias pistas.':'Sin música asignada para '+ph.toLowerCase()+'.'}</p>`:''}
   ${T.startAt?`<p class="clock">⏱ Jugando desde las ${new Date(T.startAt).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})} · <b id="tclock">${fmtDur(elapsed())||'menos de 1 min'}</b></p>`:''}
   <div class="step2">${ico(ph,'bgi')}
@@ -673,7 +673,7 @@ function turnView(){
     <h3>${ph}</h3>
     <div class="slist">${rows}</div>
   </div>
-  <p style="margin:8px 0 0;text-align:right"><button data-act="gloss" style="font-size:15px">📖 Glosario</button></p><div class="nav2"><button data-act="t-prev">← Atrás</button><button class="pri" data-act="t-next">${pi===6?'Nueva ronda →':PHASES[pi+1]+' →'}</button></div>
+  <div class="nav2"><button data-act="t-prev">← Atrás</button><button class="pri" data-act="t-next">${pi===6?'Nueva ronda →':PHASES[pi+1]+' →'}</button></div>
   <div class="bar"><h2 style="font-size:20px">Amenaza</h2><button data-act="t-setup">Jugadores</button></div>
   <div class="thr">${T.pl.slice(0,T.n).map((p,i)=>`<div class="card tp" style="border-top:6px solid ${PCOL[i]}"><div class="nm">${i===T.first?'★ ':''}${esc(tName(i))}</div>${dk(i)&&dk(i)!==tName(i)?`<div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(dk(i))}</div>`:''}${dial(num(p.threat))}${num(p.threat)>=50?'<div class="loss">Eliminado</div>':''}<div class="b"><button data-act="t-thr" data-i="${i}" data-d="-1" aria-label="Bajar amenaza">−</button><button data-act="t-thr" data-i="${i}" data-d="1" aria-label="Subir amenaza">+</button></div></div>`).join('')}</div>
   <h2 style="font-size:20px;margin:22px 0 8px">Terminar partida</h2>
@@ -751,7 +751,7 @@ function editCustom(type,name,to){
 }
 const APP_VERSION='1.23';
 const CHANGELOG=[
-['1.23','14/12/2026',['Glosario con buscador: tipos de carta, conceptos, tipos de capacidad y palabras clave, en Ajustes y en el Turno.','Términos oficiales en español: «Lugar», «Al ser revelada», «Tiro con arco», «Resistencia».']],
+['1.23','14/12/2026',['Glosario con buscador (en el Turno, junto a la música; se abre encima sin parar la música): tipos de carta, conceptos, tipos de capacidad y palabras clave, en Ajustes y en el Turno.','Términos oficiales en español: «Lugar», «Al ser revelada», «Tiro con arco», «Resistencia».']],
 ['1.22','14/12/2026',['Turno completo según la tabla oficial: ventana de acción al empezar la Misión y todos los pasos y ventanas de cada ataque.','Combate: «Ataques enemigos» y «Ataques de los jugadores» son subsecciones desplegables, con su contador de pasos.','Lo que abres en el Turno sigue abierto al marcar pasos.']],
 ['1.21','14/12/2026',['Turno: todos los pasos empiezan cerrados; se abren solo al tocarlos.']],
 ['1.20','14/12/2026',['Consejos: «Custodiado» pasa a «Protegido», el término oficial en español, también en los verbos.']],
