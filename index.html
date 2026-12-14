@@ -21,7 +21,10 @@
 body{margin:0;background:var(--bg) linear-gradient(180deg,light-dark(#d9e3d3,#0e1d15),var(--bg) 420px) no-repeat;color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;margin:0}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:700}
+button,a.btn{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:700}
+a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none;font-size:16px}
+.mon{display:flex;align-items:flex-end;gap:4px;height:120px;margin:6px 0 4px}.mon div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;font-size:12px;color:var(--mut,#777);height:100%}.mon i{display:block;width:100%;border-radius:5px 5px 0 0;background:var(--moss);min-height:2px}.mon i.w{background:#c9a227}
+.lst{margin:0;padding:0;list-style:none}.lst li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.lst li:last-child{border:0}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
 .pri{background:linear-gradient(180deg,#c93a2e,#9e2a22);border-color:#86221b;color:#fff;box-shadow:0 2px 0 #6d1a15}
 .wrap{max-width:1000px;margin:0 auto;padding:0 16px}
@@ -435,7 +438,7 @@ function gameRow(g,showCamp){
   ${(g.earned||[]).length?`<div class="clist" style="margin:6px 0">${g.earned.map(x=>`<div>${cardTag(x)}<span>${esc(x.name)}</span>${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}</div>`).join('')}</div>`:''}
   ${g.notes?`<div class="mut" style="white-space:pre-wrap">${esc(g.notes)}</div>`:''}</div>
   <div class="pts">${sc!=null?esc(sc)+'<small>puntos</small>':'<small>sin puntuación</small>'}</div>
-  <div class="act"><button data-act="edit-game" data-id="${esc(g.id)}">Editar</button><button data-act="del-game" data-id="${esc(g.id)}">Borrar</button></div></div>`;
+  <div class="act"><button data-act="share-game" data-id="${esc(g.id)}">Compartir</button><button data-act="edit-game" data-id="${esc(g.id)}">Editar</button><button data-act="del-game" data-id="${esc(g.id)}">Borrar</button></div></div>`;
 }
 
 function campDetail(id){
@@ -749,8 +752,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.23';
+const APP_VERSION='1.24';
 const CHANGELOG=[
+['1.24','14/12/2026',['Compartir partida: genera una tarjeta con el resultado, el escenario, las cifras y los héroes de cada jugador, lista para WhatsApp.','Resumen ampliado: rachas, escenarios superados, progreso por ciclo, escenarios más duros y pendientes, mejores puntuaciones, resultados por número de jugadores y dificultad, y actividad del último año.']],
 ['1.23','14/12/2026',['Glosario con buscador (en el Turno, junto a la música; se abre encima sin parar la música): tipos de carta, conceptos, tipos de capacidad y palabras clave, en Ajustes y en el Turno.','Términos oficiales en español: «Lugar», «Al ser revelada», «Tiro con arco», «Resistencia».']],
 ['1.22','14/12/2026',['Turno completo según la tabla oficial: ventana de acción al empezar la Misión y todos los pasos y ventanas de cada ataque.','Combate: «Ataques enemigos» y «Ataques de los jugadores» son subsecciones desplegables, con su contador de pasos.','Lo que abres en el Turno sigue abierto al marcar pasos.']],
 ['1.21','14/12/2026',['Turno: todos los pasos empiezan cerrados; se abren solo al tocarlos.']],
@@ -780,6 +784,94 @@ function glossForm(){
   openSheet(`<h2>Glosario</h2><p class="mut">Términos oficiales en español, con el nombre en inglés entre paréntesis (así aparecen en RingsDB y en los consejos). Explicaciones propias y resumidas: ante cualquier duda manda la Guía de referencia oficial.</p><input type="search" id="gq" placeholder="Buscar término…" autocomplete="off" style="margin-bottom:10px">
   ${GLOSS.map(([c,l])=>`<section class="gsec"><h3 style="font-size:17px;margin:14px 0 6px">${c}</h3>${l.map(([t,e,d])=>`<div class="gitem" data-q="${esc((t+' '+e+' '+d).toLowerCase())}"><b>${esc(t)}</b> <span class="mut">(${esc(e)})</span><br>${esc(d)}</div>`).join('')}</section>`).join('')}<p class="mut" id="gnone" hidden>No hay ningún término con esa búsqueda.</p>
   <div class="foot"><button type="button" class="pri" data-act="close">Listo</button></div>`,'gloss')}
+/* ---- Tarjeta para compartir una partida ---- */
+async function heroImgFor(h){
+  const code=heroCode(h);if(!code)return null;
+  try{const r=await fetch(cardImg((CARDDB&&CARDDB.get(code))||{code})+'?tarjeta',{mode:'cors'});if(!r.ok)return null;
+    const bl=await r.blob();return await createImageBitmap(bl)}catch(e){return null}}
+function wrapText(x,t,maxW){const w=t.split(' ');const L=[];let cur='';for(const s of w){const n=cur?cur+' '+s:s;if(x.measureText(n).width>maxW&&cur){L.push(cur);cur=s}else cur=n}if(cur)L.push(cur);return L}
+function fitFont(x,t,maxW,size,fam,min){let s=size;do{x.font=`${fam.replace('#',s)}`;if(x.measureText(t).width<=maxW)break;s-=2}while(s>min);return s}
+async function gameCard(g){
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  try{await Promise.all(['700 60px Cinzel','400 60px Cinzel','700 40px "Alegreya Sans"','400 40px "Alegreya Sans"','italic 400 40px "Alegreya Sans"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const CZ="'Cinzel',Georgia,serif",AS="'Alegreya Sans',system-ui,sans-serif";
+  const win=g.result==='win',loss=g.result==='loss';
+  const GOLD='#e9b85c',CREAM='#f4ead3',MUT='#b9c7b4',RED='#d2512a';
+  // cielo
+  const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b1a20');bg.addColorStop(.55,'#14302a');bg.addColorStop(1,'#0c1c16');x.fillStyle=bg;x.fillRect(0,0,W,H);
+  let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  for(let i=0;i<110;i++){x.globalAlpha=.25+rnd()*.6;x.fillStyle='#fff';x.beginPath();x.arc(rnd()*W,rnd()*H*.55,rnd()*1.8+.4,0,7);x.fill()}x.globalAlpha=1;
+  // resplandor según resultado
+  const gl=x.createRadialGradient(W/2,330,20,W/2,330,560);gl.addColorStop(0,win?'rgba(233,184,92,.30)':loss?'rgba(210,81,42,.28)':'rgba(185,199,180,.16)');gl.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gl;x.fillRect(0,0,W,H);
+  // luna
+  {const m=document.createElement('canvas');m.width=m.height=120;const q=m.getContext('2d');q.fillStyle='#f4ead3';q.shadowColor='rgba(244,234,211,.5)';q.shadowBlur=14;q.beginPath();q.arc(60,60,44,0,7);q.fill();q.shadowBlur=0;q.globalCompositeOperation='destination-out';q.beginPath();q.arc(80,45,40,0,7);q.fill();x.drawImage(m,830,115)}
+  // montañas
+  const mt=(pts,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,H);pts.forEach(([a,b])=>x.lineTo(a,b));x.lineTo(W,H);x.closePath();x.fill()};
+  mt([[0,1130],[140,1040],[260,1090],[420,960],[560,1060],[700,990],[860,1070],[1080,1000]],'#16352b');
+  if(loss){x.fillStyle='rgba(210,81,42,.55)';x.beginPath();x.arc(420,962,14,0,7);x.fill()}
+  mt([[0,1210],[180,1150],[330,1190],[520,1120],[700,1180],[880,1130],[1080,1170]],'#0f261e');
+  // marco
+  x.strokeStyle='rgba(233,184,92,.75)';x.lineWidth=3;x.strokeRect(36,36,W-72,H-72);x.strokeStyle='rgba(233,184,92,.35)';x.lineWidth=1.5;x.strokeRect(50,50,W-100,H-100);
+  const dia=(cx,cy,r)=>{x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r,cy);x.lineTo(cx,cy+r);x.lineTo(cx-r,cy);x.closePath();x.fill()};
+  x.fillStyle=GOLD;[[36,36],[W-36,36],[36,H-36],[W-36,H-36]].forEach(([a,b])=>dia(a,b,10));
+  x.textAlign='center';x.textBaseline='alphabetic';
+  // cabecera
+  x.font=`700 44px ${CZ}`;const t1='EL LIBRO ',t2='ROJO';const w1=x.measureText(t1).width,w2=x.measureText(t2).width;let sx=W/2-(w1+w2)/2;
+  x.textAlign='left';x.fillStyle=CREAM;x.fillText(t1,sx,125);x.fillStyle=RED;x.fillText(t2,sx+w1,125);x.textAlign='center';
+  x.font=`italic 400 30px ${AS}`;x.fillStyle=GOLD;x.fillText('Crónicas del LCG',W/2,168);
+  x.strokeStyle='rgba(233,184,92,.5)';x.lineWidth=2;x.beginPath();x.moveTo(W/2-220,205);x.lineTo(W/2-16,205);x.moveTo(W/2+16,205);x.lineTo(W/2+220,205);x.stroke();x.fillStyle=GOLD;dia(W/2,205,8);
+  // resultado
+  const RT={win:'VICTORIA',loss:'DERROTA',quit:'ABANDONO'}[g.result]||'PARTIDA';
+  x.font=`700 118px ${CZ}`;let rg=x.createLinearGradient(0,240,0,350);
+  if(win){rg.addColorStop(0,'#ffe3a0');rg.addColorStop(1,'#c98f2e')}else if(loss){rg.addColorStop(0,'#f08a63');rg.addColorStop(1,'#a8321a')}else{rg.addColorStop(0,'#dfe6dc');rg.addColorStop(1,'#93a38f')}
+  x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=18;x.fillStyle=rg;x.fillText(RT,W/2,345);x.shadowBlur=0;
+  // escenario
+  const es=esName(g.scenario)||g.scenario||'Escenario';let y=440;
+  x.font=`700 56px ${CZ}`;const sl=wrapText(x,es,W-200).slice(0,2);x.fillStyle=CREAM;sl.forEach(l=>{x.fillText(l,W/2,y);y+=64});
+  if(g.scenario&&es!==g.scenario){x.font=`italic 400 32px ${AS}`;x.fillStyle=MUT;x.fillText(g.scenario,W/2,y-14);y+=36}
+  const c=S.camps[g.campaignId];const sub=[c&&c.name,g.diff].filter(Boolean).join(' · ');
+  if(sub){x.font=`400 30px ${AS}`;x.fillStyle=GOLD;x.fillText(sub,W/2,y);y+=30}
+  // cifras
+  const sc=scoreOf(g);const st=[sc!=null&&[String(sc),'puntos'],g.rounds&&[String(g.rounds),'rondas'],g.dur&&[fmtDur(g.dur),'duración'],has(g.vp)&&+g.vp&&[String(g.vp),'p. de victoria']].filter(Boolean);
+  y=Math.max(y+30,640);
+  if(st.length){const gap=20,bw=Math.min(220,(W-160-gap*(st.length-1))/st.length),tot=bw*st.length+gap*(st.length-1);let bx=W/2-tot/2;
+    st.forEach(([v,l])=>{x.fillStyle='rgba(255,255,255,.07)';x.beginPath();x.roundRect(bx,y,bw,150,18);x.fill();x.strokeStyle='rgba(233,184,92,.35)';x.lineWidth=1.5;x.stroke();
+      const fs=fitFont(x,v,bw-24,v.length>5?46:64,`700 #px ${CZ}`,26);x.fillStyle=GOLD;x.fillText(v,bx+bw/2,y+(fs>50?88:84));
+      x.font=`400 26px ${AS}`;x.fillStyle=MUT;x.fillText(l,bx+bw/2,y+128);bx+=bw+gap});y+=150+50}
+  // jugadores
+  const pl=(g.players||[]).filter(p=>p.name||p.heroes||p.deck||p.deckId);
+  const area=1205-y,n=Math.max(1,pl.length),rowH=Math.min(n===1?300:210,area/n);
+  for(let i=0;i<pl.length;i++){const p=pl[i],d=p.deckId&&S.decks[p.deckId];
+    const hs=(d&&d.heroes&&d.heroes.length?d.heroes:splitH(p.heroes).map(nm=>({name:nm}))).slice(0,4);
+    const ry=y+i*rowH;x.fillStyle=PCOL[i%4];x.fillRect(90,ry+10,8,rowH-30);
+    x.textAlign='left';x.font=`700 34px ${AS}`;x.fillStyle=CREAM;const nm=p.name||`Jugador ${i+1}`;x.fillText(nm,118,ry+46);
+    const dn=p.deck||(d&&d.name)||'';if(dn){x.font=`400 28px ${AS}`;x.fillStyle=MUT;const lw=x.measureText(nm).width;x.font=`700 34px ${AS}`;const nw=x.measureText(nm).width;x.font=`400 28px ${AS}`;let dd=dn;while(x.measureText(dd).width>W-280-nw&&dd.length>4)dd=dd.slice(0,-2);if(dd!==dn)dd=dd.trim()+'…';x.fillText('· '+dd,118+nw+14,ry+46)}
+    const big=rowH>=150;const r=Math.max(20,Math.min(n===1?66:52,(rowH-(big?116:76))/2));const colW=big?Math.min(220,(W-118-90)/Math.max(3,hs.length)):2*r+22;
+    let hx=118;for(const h of hs){const cx=big?hx+colW/2:hx+r,cy=ry+70+r;
+      x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();x.fillStyle=SPH[h.sphere]||'#3c5a4a';x.fill();x.clip();
+      const im=await heroImgFor(h);
+      if(im){const s=im.width*.56,sx2=im.width*.61-s/2,sy2=im.height*.30-s/2;x.drawImage(im,sx2,sy2,s,s,cx-r,cy-r,2*r,2*r)}
+      else{x.fillStyle='rgba(255,255,255,.9)';x.font=`700 ${Math.round(r*.9)}px ${CZ}`;x.textAlign='center';x.fillText((h.name||'?')[0],cx,cy+r*.32);x.textAlign='left'}
+      x.restore();x.strokeStyle=GOLD;x.lineWidth=3;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
+      if(big){x.font=`400 22px ${AS}`;x.fillStyle=CREAM;x.textAlign='center';let hn=h.name||'';if(x.measureText(hn).width>colW-12){while(x.measureText(hn+'…').width>colW-12&&hn.length>3)hn=hn.slice(0,-1);hn+='…'}x.fillText(hn,cx,cy+r+28);x.textAlign='left'}
+      hx+=colW}
+    if(!hs.length&&p.heroes){x.font=`400 26px ${AS}`;x.fillStyle=MUT;x.fillText(p.heroes,118,ry+86)}
+    x.textAlign='center'}
+  // pie
+  x.font=`400 26px ${AS}`;x.fillStyle=MUT;x.fillText([fdate(g.date),'hgcortesm.github.io/cronicas-lcg'].filter(Boolean).join('  ·  '),W/2,H-78);
+  return cv;
+}
+async function shareGame(id){
+  const g=S.games[id];if(!g)return;
+  openSheet(`<h2>Compartir partida</h2><p class="mut" id="shmsg">Preparando la tarjeta…</p><div id="shbox"></div><div class="foot"><button type="button" data-act="close">Cerrar</button></div>`,'share');
+  const cv=await gameCard(g);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const name=`partida-${(g.date||'').replace(/-/g,'')||'lcg'}.png`;
+  const file=new File([blob],name,{type:'image/png'});SHARE={file,url:URL.createObjectURL(blob),name};
+  const can=navigator.canShare&&navigator.canShare({files:[file]});
+  $('#shmsg').textContent=can?'Tócala para guardarla o pulsa Compartir para mandarla por WhatsApp, Telegram…':'Mantén pulsada la imagen para guardarla o usa Descargar.';
+  $('#shbox').innerHTML=`<img src="${SHARE.url}" alt="Tarjeta de la partida" style="width:100%;border-radius:12px;display:block;margin-bottom:10px"><div class="bar" style="margin:0 0 12px">${can?'<button type="button" class="pri" data-act="sh-go">Compartir</button>':''}<a class="btn" href="${SHARE.url}" download="${name}">Descargar</a></div>`;
+}
+let SHARE=null;
 function appView(){
   const b=bk(),nMu=Object.keys(M.names).length;
   return `<div class="bar"><h2>Ajustes</h2></div>`+guideHtml()+
@@ -850,14 +942,52 @@ function stats(){
     (g.players||[]).forEach(p=>{const d=p.deckId&&S.decks[p.deckId];const hs=d&&d.heroes&&d.heroes.length?d.heroes.map(x=>x.name):splitH(p.heroes);
       hs.forEach(x=>{(byH[x]??=[0,0])[0]++;if(win)byH[x][1]++});const dn=p.deck||(d&&d.name);if(dn){(byD[dn]??=[0,0])[0]++;if(win)byD[dn][1]++}})});
   const top=o=>Object.entries(o).map(([k,[n,v]])=>[k,n,v]).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  const s=top(byS),hr=top(byH),dk=top(byD);
+  const s=top(byS).map(([k,n,v])=>[esName(k)||k,n,v]),hr=top(byH),dk=top(byD);
   const blk=(t,r,e)=>`<div class="card"><h3 style="font-size:18px;margin-bottom:8px">${t}</h3>${r.length?bars(r,r[0][1])+'<p class="mut">victorias / partidas</p>':`<p class="mut">${e}</p>`}</div>`;
   return h+`<div class="kpis"><div class="card"><div class="mut">Partidas</div><div class="big">${gs.length}</div></div>
   <div class="card"><div class="mut">Victorias</div><div class="big">${Math.round(w.length/gs.length*100)}%</div><div class="mut">${w.length} de ${gs.length}</div></div>
   <div class="card"><div class="mut">Mejor puntuación</div><div class="big">${best}</div><div class="mut">media ${avg}</div></div>
   <div class="card"><div class="mut">Campañas</div><div class="big">${Object.keys(S.camps).length}</div></div>
   ${(()=>{const ds=gs.map(g=>num(g.dur)).filter(Boolean);return ds.length?`<div class="card"><div class="mut">Tiempo jugado</div><div class="big" style="font-size:30px">${fmtDur(ds.reduce((a,b)=>a+b,0))}</div><div class="mut">media ${fmtDur(ds.reduce((a,b)=>a+b,0)/ds.length)} por partida</div></div>`:''})()}</div>
-  <div class="sec">${blk('Escenarios más jugados',s,'')}${blk('Mazos más usados',dk,'Elige mazos al registrar partidas.')}${blk('Héroes más usados',hr,'Anota los héroes en las partidas.')}</div>`;
+  <div class="sec">${blk('Escenarios más jugados',s,'')}${blk('Mazos más usados',dk,'Elige mazos al registrar partidas.')}${blk('Héroes más usados',hr,'Anota los héroes en las partidas.')}</div>`+moreStats(gs);
+}
+function moreStats(gs){
+  const pct=(v,n)=>n?Math.round(v/n*100)+'%':'—';
+  const srt=[...gs].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.created||0)-(b.created||0));
+  let cur=0,bestR=0;srt.forEach(g=>{if(g.result==='win'){cur++;bestR=Math.max(bestR,cur)}else cur=0});
+  const wr=gs.filter(g=>g.result==='win'),rr=wr.map(g=>num(g.rounds)).filter(Boolean);
+  const won=new Set(wr.map(g=>g.scenario)),played=new Set(gs.map(g=>g.scenario).filter(Boolean));
+  const totalScn=SCN.reduce((a,[,l])=>a+l.length,0);
+  const kp=`<div class="kpis" style="margin-top:4px">
+  <div class="card"><div class="mut">Racha actual</div><div class="big">${cur}</div><div class="mut">${cur===1?'victoria seguida':'victorias seguidas'}</div></div>
+  <div class="card"><div class="mut">Mejor racha</div><div class="big">${bestR}</div><div class="mut">victorias seguidas</div></div>
+  <div class="card"><div class="mut">Escenarios superados</div><div class="big">${won.size}</div><div class="mut">de ${totalScn} · ${played.size} jugados</div></div>
+  ${rr.length?`<div class="card"><div class="mut">Rondas por victoria</div><div class="big">${(rr.reduce((a,b)=>a+b,0)/rr.length).toFixed(1).replace('.',',')}</div><div class="mut">media; récord ${Math.min(...rr)}</div></div>`:''}</div>`;
+  // progreso por ciclo
+  const cyc=SCN.map(([c,l])=>{const w=l.filter(n=>won.has(n)).length,pl=l.filter(n=>played.has(n)).length;return[c,l.length,w,pl]}).filter(r=>r[3]);
+  const cycH=cyc.length?`<div class="card"><h3 style="font-size:18px;margin-bottom:8px">Progreso por ciclo</h3>${cyc.map(([c,n,w])=>`<div class="hb"><span>${esc(c)}</span><b><i style="width:${Math.max(4,w/n*100)}%;background:${w===n?'#c9a227':'var(--moss)'}"></i></b><span class="mut">${w}/${n}</span></div>`).join('')}<p class="mut">escenarios ganados / del ciclo · dorado: ciclo completo</p></div>`:'';
+  // escenarios duros y pendientes
+  const byS={};gs.forEach(g=>{const k=g.scenario;if(!k)return;(byS[k]??=[0,0])[0]++;if(g.result==='win')byS[k][1]++});
+  const hard=Object.entries(byS).filter(([,[n]])=>n>=2).sort((a,b)=>a[1][1]/a[1][0]-b[1][1]/b[1][0]||b[1][0]-a[1][0]).slice(0,5);
+  const pend=Object.entries(byS).filter(([,[,v]])=>!v).sort((a,b)=>b[1][0]-a[1][0]);
+  const nm=k=>esc(esName(k)||k);
+  const hardH=`<div class="card"><h3 style="font-size:18px;margin-bottom:4px">Tus escenarios más duros</h3>${hard.length?`<ul class="lst">${hard.map(([k,[n,v]])=>`<li><span>${nm(k)}</span><span class="mut">${pct(v,n)} · ${v}/${n}</span></li>`).join('')}</ul>`:'<p class="mut">Aparecen al jugar algún escenario dos veces o más.</p>'}
+  ${pend.length?`<h4 style="margin:12px 0 2px">Pendientes de vencer</h4><ul class="lst">${pend.slice(0,8).map(([k,[n]])=>`<li><span>${nm(k)}</span><span class="mut">${n} ${n===1?'intento':'intentos'}</span></li>`).join('')}</ul>${pend.length>8?`<p class="mut">y ${pend.length-8} más</p>`:''}`:''}</div>`;
+  // mejores puntuaciones
+  const bestS=wr.map(g=>[g,scoreOf(g)]).filter(([,v])=>v!=null).sort((a,b)=>a[1]-b[1]).slice(0,5);
+  const bestH=bestS.length?`<div class="card"><h3 style="font-size:18px;margin-bottom:4px">Mejores puntuaciones</h3><ul class="lst">${bestS.map(([g,v])=>`<li><span>${nm(g.scenario)}<span class="mut"> · ${fdate(g.date)}</span></span><b>${v}</b></li>`).join('')}</ul><p class="mut">menos puntos es mejor</p></div>`:'';
+  // jugadores y dificultad
+  const grp=f=>{const o={};gs.forEach(g=>{const k=f(g);if(!k)return;(o[k]??=[0,0])[0]++;if(g.result==='win')o[k][1]++});return o};
+  const np=grp(g=>{const n=(g.players||[]).filter(p=>p.name||p.heroes||p.deck||p.deckId).length;return n?n+(n===1?' jugador':' jugadores'):''});
+  const df=grp(g=>g.diff||'');
+  const tbl=(t,o)=>{const r=Object.entries(o).sort();return r.length?`<h4 style="margin:10px 0 2px">${t}</h4><ul class="lst">${r.map(([k,[n,v]])=>`<li><span>${esc(k)}</span><span class="mut">${pct(v,n)} victorias · ${n} ${n===1?'partida':'partidas'}</span></li>`).join('')}</ul>`:''};
+  const modeH=Object.keys(np).length||Object.keys(df).length?`<div class="card"><h3 style="font-size:18px;margin-bottom:0">Cómo te va según…</h3>${tbl('Número de jugadores',np)}${tbl('Dificultad',df)}</div>`:'';
+  // actividad 12 meses
+  const now=new Date(),ms=[];for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push([d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),d])}
+  const cnt=ms.map(([k])=>{const g=gs.filter(x=>(x.date||'').startsWith(k));return[g.length,g.filter(x=>x.result==='win').length]});const mx=Math.max(1,...cnt.map(c=>c[0]));
+  const L='EFMAMJJASOND';
+  const actH=cnt.some(c=>c[0])?`<div class="card"><h3 style="font-size:18px;margin-bottom:4px">Actividad del último año</h3><div class="mon">${cnt.map(([n,w],i)=>`<div title="${n} partidas"><span>${n||''}</span><i style="height:${n/mx*90}%"></i><span>${L[ms[i][1].getMonth()]}</span></div>`).join('')}</div><p class="mut">partidas por mes</p></div>`:'';
+  return kp+`<div class="sec">${cycH}${hardH}${bestH}${modeH}${actH}</div>`;
 }
 
 function fillLists(){
@@ -1086,6 +1216,8 @@ document.addEventListener('click',e=>{
   else if(a==='s-chk'){e.preventDefault();const i=+b.dataset.i;T.schk=T.schk.includes(i)?T.schk.filter(x=>x!==i):[...T.schk,i];saveT();render()}
   else if(a==='t-start'){for(let i=0;i<T.n;i++)T.pl[i].threat=startThreat(i);T.started=true;T.startAt=Date.now();T.finishing=false;T.phase=0;T.round=1;T.chk=[];saveT();render();music();window.scrollTo({top:0})}
   else if(a==='m-setup')musicForm();
+  else if(a==='share-game')shareGame(id);
+  else if(a==='sh-go'){if(SHARE)navigator.share({files:[SHARE.file],title:'El Libro Rojo · partida'}).catch(()=>{})}
   else if(a==='gloss')glossForm();
   else if(a==='m-rm'){setTrack(+b.dataset.i,null).then(musicForm)}
   else if(a==='t-chk'){e.preventDefault();const i=+b.dataset.i;T.chk=T.chk||[];T.chk=T.chk.includes(i)?T.chk.filter(x=>x!==i):[...T.chk,i];saveT();render()}
