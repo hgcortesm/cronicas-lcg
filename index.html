@@ -821,8 +821,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.63';
+const APP_VERSION='1.64';
 const CHANGELOG=[
+['1.64','15/12/2026',['Ajustes: nuevo apartado «Privacidad y responsabilidad» (no se recogen datos, qué puede perderse y exención de responsabilidad).']],
 ['1.63','15/12/2026',['Tarjeta para compartir: los héroes que murieron en la partida salen en gris, con calavera y nombre tachado.']],
 ['1.62','15/12/2026',['La app siempre se abre con conexión segura (https), aunque se entre por http o por www.']],
 ['1.61','15/12/2026',['Logo de The HAVEN con fondo transparente (con un contorno suave en el tema oscuro).']],
@@ -1078,10 +1079,23 @@ function appView(){
   iconsHtml()+
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Música por fase</h3><p class="mut" style="margin:0 0 8px">Para ambientar la partida: cada fase del turno puede tener su propia canción. ${nMu?`${nMu} de 7 fases con música en este teléfono.`:'Sin música asignada en este teléfono.'}</p><button data-act="m-setup">Configurar música</button></div>`+
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Glosario</h3><p class="mut" style="margin:0 0 8px">Palabras clave y términos del juego, con buscador.</p><button data-act="gloss">Abrir glosario</button></div>`+
-  customHtml()+creditsHtml()+changelogHtml()+
+  customHtml()+privacyHtml()+creditsHtml()+changelogHtml()+
   `<div class="card dev" style="margin-top:12px"><img src="haven.png" alt="Logo de The HAVEN" width="80" height="80"><div><div class="mut" style="font-size:14px">Desarrollado por</div><div class="devn">The HAVEN</div><a href="mailto:haven.of.outcast@gmail.com?subject=El%20Libro%20Rojo">haven.of.outcast@gmail.com</a><div class="sub" style="margin-top:2px">Fallos, ideas o sugerencias: escríbenos.</div></div></div>`+
   ((Object.keys(S.camps).length||Object.keys(S.games).length||Object.keys(S.decks).length)?`<div class="card danger" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Borrar el registro</h3><p class="mut" style="margin:0 0 8px">Elimina de este teléfono las campañas y partidas, los mazos o todo, por ejemplo para empezar de cero. La música y los iconos se conservan.</p><button data-act="wipe">Borrar…</button></div>`:'');
 }
+function privacyHtml(){return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Privacidad y responsabilidad</h3></summary>
+  <h4>Tus datos son tuyos</h4><ul>
+  <li><b>No recogemos ni compartimos nada.</b> El Libro Rojo no tiene cuentas, registro, publicidad, analítica ni seguimiento. Los desarrolladores no ven ni reciben tus campañas, partidas, mazos, fotos, música ni ningún otro dato.</li>
+  <li><b>Todo se guarda solo en este teléfono</b>, dentro de la app. Nada se sube a ningún servidor.</li>
+  <li><b>Solo sale lo que tú decides:</b> una copia de seguridad que descargas o una imagen que compartes con el botón Compartir.</li>
+  <li><b>Servicios externos:</b> para funcionar, la app pide a otras webs las tipografías (Google Fonts), los mazos e imágenes de cartas (RingsDB) y, al crear una tarjeta, las imágenes de los héroes (RingsDB o wsrv.nl). Como cualquier web, esos servicios reciben la petición técnica (por ejemplo, tu dirección IP), pero no tus datos de juego. Los enlaces a blogs se abren solo si los tocas.</li></ul>
+  <h4>Qué puede perderse</h4><ul>
+  <li>Al guardarse solo en el teléfono, los datos <b>se pierden</b> si borras la app de la pantalla de inicio, si borras los datos del navegador (Safari o Chrome), si cambias de teléfono sin copia o si el sistema libera espacio de la app.</li>
+  <li><b>La única protección es la copia de seguridad</b> (Ajustes → Copia de seguridad). Descárgala con frecuencia y guárdala en iCloud o Google Drive; las fotos solo van incluidas si marcas la casilla.</li></ul>
+  <h4>Responsabilidad</h4><ul>
+  <li>El Libro Rojo es una herramienta gratuita, hecha por aficionados y ofrecida <b>tal cual</b>, sin garantías de ningún tipo.</li>
+  <li>Los desarrolladores <b>no se hacen responsables</b> de la pérdida, el borrado o la alteración de datos, ni de errores en los cálculos, los resúmenes o la información mostrada. Guardar copias de seguridad es responsabilidad de cada usuario.</li>
+  <li>La app no valida las reglas del juego: ante cualquier duda manda la Guía de referencia oficial.</li></ul></details>`}
 function creditsHtml(){const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
   return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Créditos y aviso</h3></summary>
   <h4>Fuentes de la información</h4><ul>
@@ -1106,7 +1120,7 @@ function guideHtml(){
   const b=bk(),nIc=Object.keys(ICON).length,nMu=Object.keys(M.names).length;
   const st=(ok,t)=>`<li class="${ok?'ok':'no'}"><span>${ok?'✓':'!'}</span>${t}</li>`;
   return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Guía de la app</h3>${(!nIc||!b.at)?'<span class="mut" style="font-size:14px;font-weight:400;display:block">Hay algo pendiente en «Estado de este teléfono»</span>':''}</summary>
-  <h4>Qué es</h4><p style="margin:0;font-size:15px"><b>El Libro Rojo</b> es un diario para <i>El Señor de los Anillos: El Juego de Cartas</i>. Apunta tus campañas y partidas, te guía fase a fase mientras juegas, calcula la puntuación oficial, te da estadísticas y genera una tarjeta para compartir cada partida.</p><p style="margin:8px 0 0;font-size:15px"><b>Es una ayuda, no un árbitro:</b> la app registra lo que anotas y te recuerda los pasos, pero no comprueba que se apliquen bien las reglas, que las cartas se jueguen correctamente ni que se siga la secuencia de juego. Eso queda en manos de los jugadores; ante cualquier duda, manda la Guía de referencia oficial.</p>
+  <h4>Qué es</h4><p style="margin:0;font-size:15px"><b>El Libro Rojo</b> es un diario para <i>El Señor de los Anillos: El Juego de Cartas</i>. Apunta tus campañas y partidas, te guía fase a fase mientras juegas, calcula la puntuación oficial, te da estadísticas y genera una tarjeta para compartir cada partida.</p><p style="margin:8px 0 0;font-size:15px"><b>Es una ayuda, no un árbitro:</b> la app registra lo que anotas y te recuerda los pasos, pero no comprueba que se apliquen bien las reglas, que las cartas se jueguen correctamente ni que se siga la secuencia de juego. Eso queda en manos de los jugadores; ante cualquier duda, manda la Guía de referencia oficial.</p><p style="margin:8px 0 0;font-size:15px"><b>Privada:</b> no tiene cuentas ni recoge datos; todo queda en tu teléfono. Detalles en «Privacidad y responsabilidad».</p>
   <h4>Instálala como app</h4><p style="margin:0;font-size:15px">El Libro Rojo se abre en el navegador, pero funciona mucho mejor instalada en el móvil: icono propio en la pantalla de inicio, pantalla completa y sin conexión.</p><ul>
   <li><b>iPhone:</b> abre <span class="mut">librorojo.quest</span> en <b>Safari</b> → botón Compartir (cuadrado con flecha) → <b>Añadir a pantalla de inicio</b> → Añadir.</li>
   <li><b>Android:</b> abre <span class="mut">librorojo.quest</span> en <b>Chrome</b> → menú ⋮ → <b>Instalar app</b> (o Añadir a pantalla de inicio).</li>

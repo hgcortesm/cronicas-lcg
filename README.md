@@ -30,6 +30,13 @@ Los iconos **no** están en este repositorio. Cada usuario los carga en su telé
 
 Incluye [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0, ver `lib/PDFJS-LICENSE`) para leer ese PDF.
 
+## Privacidad y responsabilidad
+
+- La app no tiene cuentas, publicidad, analítica ni seguimiento, y no envía tus datos a ningún servidor: todo se guarda solo en el teléfono.
+- Usa servicios externos para tipografías (Google Fonts), mazos e imágenes de cartas (RingsDB) e imágenes de héroes en las tarjetas (RingsDB o wsrv.nl), que reciben solo la petición técnica.
+- Los datos se pierden si se borra la app o los datos del navegador: la protección es la copia de seguridad.
+- Se ofrece gratis y tal cual, sin garantías; los desarrolladores no se hacen responsables de pérdidas de datos ni de errores.
+
 ## Contacto
 
 Desarrollado por **The HAVEN** · [haven.of.outcast@gmail.com](mailto:haven.of.outcast@gmail.com)
