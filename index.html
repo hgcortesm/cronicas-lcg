@@ -128,6 +128,7 @@ main{padding:20px 0 60px}
 .eic{width:64px;height:64px;color:var(--gold);margin-bottom:10px}
 .pend{border-style:dashed}
 .pprev .hport{margin:8px 0 2px}
+.inst{border:1px solid var(--gold,#c9a227);margin-bottom:12px}
 .dev{display:flex;gap:14px;align-items:center}.dev img{width:80px;height:80px;object-fit:contain;flex:none;background:#efe6cf;border-radius:16px;padding:6px}.devn{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:20px;letter-spacing:.03em}.dev a{font-size:15px;white-space:nowrap}.dev>div{min-width:0}
 .fchips{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;margin:0 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.fchips::-webkit-scrollbar{display:none}.fchip{flex:none;min-height:36px;border-radius:99px;padding:0 14px;font-size:15px;white-space:nowrap}.fchip span{opacity:.65;font-weight:400;margin-left:2px}.fchip.on{background:var(--moss,#4d7a52);color:#fff;border-color:transparent}
 .sfold{margin:6px 0 0}.sfold>summary{cursor:pointer;color:var(--moss,#4d7a52);font-weight:700;font-size:15px;padding:4px 0}
@@ -819,8 +820,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.59';
+const APP_VERSION='1.60';
 const CHANGELOG=[
+['1.60','15/12/2026',['Guía: nuevo apartado «Instálala como app» para iPhone y Android.','Si abres la app en el navegador del móvil sin instalarla, un aviso explica cómo hacerlo.']],
 ['1.59','15/12/2026',['Ajustes: «Desarrollado por The HAVEN», con su logo y correo de contacto.']],
 ['1.58','15/12/2026',['Nueva dirección: librorojo.quest.']],
 ['1.57','15/12/2026',['Guía y avisos con instrucciones también para Android (instalar con Chrome, Descargas/Google Drive, borrar datos).']],
@@ -1099,6 +1101,10 @@ function guideHtml(){
   const st=(ok,t)=>`<li class="${ok?'ok':'no'}"><span>${ok?'✓':'!'}</span>${t}</li>`;
   return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Guía de la app</h3>${(!nIc||!b.at)?'<span class="mut" style="font-size:14px;font-weight:400;display:block">Hay algo pendiente en «Estado de este teléfono»</span>':''}</summary>
   <h4>Qué es</h4><p style="margin:0;font-size:15px"><b>El Libro Rojo</b> es un diario para <i>El Señor de los Anillos: El Juego de Cartas</i>. Apunta tus campañas y partidas, te guía fase a fase mientras juegas, calcula la puntuación oficial, te da estadísticas y genera una tarjeta para compartir cada partida.</p><p style="margin:8px 0 0;font-size:15px"><b>Es una ayuda, no un árbitro:</b> la app registra lo que anotas y te recuerda los pasos, pero no comprueba que se apliquen bien las reglas, que las cartas se jueguen correctamente ni que se siga la secuencia de juego. Eso queda en manos de los jugadores; ante cualquier duda, manda la Guía de referencia oficial.</p>
+  <h4>Instálala como app</h4><p style="margin:0;font-size:15px">El Libro Rojo se abre en el navegador, pero funciona mucho mejor instalada en el móvil: icono propio en la pantalla de inicio, pantalla completa y sin conexión.</p><ul>
+  <li><b>iPhone:</b> abre <span class="mut">librorojo.quest</span> en <b>Safari</b> → botón Compartir (cuadrado con flecha) → <b>Añadir a pantalla de inicio</b> → Añadir.</li>
+  <li><b>Android:</b> abre <span class="mut">librorojo.quest</span> en <b>Chrome</b> → menú ⋮ → <b>Instalar app</b> (o Añadir a pantalla de inicio).</li>
+  <li><b>Importante:</b> la versión del navegador y la app instalada guardan sus datos por separado. Si ya habías registrado algo en el navegador, descarga una copia de seguridad allí (Ajustes → Copia de seguridad) y cárgala en la app instalada.</li></ul>
   <h4>Cómo se usa</h4><ol>
   <li><b>Mazos:</b> importa tus mazos pegando el enlace de RingsDB (o escribe los héroes a mano). Verás los retratos de los héroes; al tocar uno se abre la carta completa. Para sustituir un héroe, en Editar busca el nuevo (vale con parte del nombre o con errores) y elige a quién reemplaza. «Actualizar» recarga el mazo desde RingsDB y descarta los cambios hechos aquí.</li>
   <li><b>Campañas:</b> crea la campaña con su ciclo, dificultad, jugadores y mazos. Dentro verás la ruta de escenarios, la reserva de campaña (ayudas y cargas), los héroes caídos, la penalización de amenaza y la puntuación acumulada, y el botón «Jugar el siguiente escenario», que deja la partida preparada en Jugar. «Compartir diario» crea una imagen con todo el registro de la campaña. Al sustituir un héroe de un mazo de la campaña (haya caído o no), la app te propone sumar +1 a la penalización. Las partidas sueltas no necesitan campaña.</li>
@@ -1203,6 +1209,9 @@ function fillLists(){
 
 function bk(){try{return JSON.parse(localStorage.getItem('lcg-backup')||'{}')}catch(e){return{}}}
 function setBk(o){try{localStorage.setItem('lcg-backup',JSON.stringify({...bk(),...o}))}catch(e){}}
+function instBanner(){try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone||localStorage.getItem('lcg-inst-no'))return''}catch(e){return''}
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(navigator.userAgent);if(!ios&&!and)return'';
+  return `<div class="card inst" role="note"><b>📲 Instálala en tu móvil</b><p class="sub" style="margin:4px 0 8px">${ios?'En Safari: botón Compartir (cuadrado con flecha) → <b>Añadir a pantalla de inicio</b>.':'En Chrome: menú ⋮ → <b>Instalar app</b>.'} Tendrás icono propio, pantalla completa y funcionará sin conexión. Si ya registraste algo aquí, pásalo con una copia de seguridad: la app instalada guarda sus datos aparte.</p><button data-act="inst-no">Entendido</button></div>`}
 function bkBanner(){const b=bk(),now=Date.now();if(b.snooze&&b.snooze>now)return'';
   const all=[...Object.values(S.camps),...Object.values(S.games),...Object.values(S.decks)];if(!all.length)return'';
   const ch=all.filter(x=>(x.updated||x.created||0)>(b.at||0)).length;if(!ch)return'';
@@ -1212,7 +1221,7 @@ function bkBanner(){const b=bk(),now=Date.now();if(b.snooze&&b.snooze>now)return
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.view));
   const v=S.view;
-  $('#main').innerHTML=bkBanner()+(v==='camps'?(S.open?campDetail(S.open):campList()):v==='games'?gameList():v==='decks'?deckList():v==='turn'?turnView():v==='app'?appView():stats());
+  $('#main').innerHTML=instBanner()+bkBanner()+(v==='camps'?(S.open?campDetail(S.open):campList()):v==='games'?gameList():v==='decks'?deckList():v==='turn'?turnView():v==='app'?appView():stats());
   fillLists();wake();hdr();
 }
 let WL=null;const wlOn=()=>localStorage.getItem('lcg-wake')!=='0';
@@ -1483,6 +1492,7 @@ document.addEventListener('click',e=>{
   else if(a==='share-game')shareGame(id);
   else if(a==='sh-go'){if(SHARE)navigator.share({files:[SHARE.file],title:'El Libro Rojo · partida'}).catch(()=>{})}
   else if(a==='gloss')glossForm();
+  else if(a==='inst-no'){try{localStorage.setItem('lcg-inst-no','1')}catch(e){}render()}
   else if(a==='share-camp'){const c=S.camps[id];if(c)shareCanvas('Diario de campaña',()=>campCard(c),'diario-'+normN(c.name||'campana').replace(/ /g,'-').slice(0,40)+'.png','Diario de la campaña '+(c.name||''))}
   else if(a==='play-loose'){if(!T.started){const f=S.gf&&S.camps[S.gf]?S.gf:'';if(f)setCampT(f);else{T.camp='';T.scn=''}T.schk=[];saveT()}S.view='turn';S.open=null;render();music();scrollTo(0,0)}
   else if(a==='gfilter'){S.gf=b.dataset.f;render()}
