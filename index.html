@@ -821,8 +821,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.62';
+const APP_VERSION='1.63';
 const CHANGELOG=[
+['1.63','15/12/2026',['Tarjeta para compartir: los héroes que murieron en la partida salen en gris, con calavera y nombre tachado.']],
 ['1.62','15/12/2026',['La app siempre se abre con conexión segura (https), aunque se entre por http o por www.']],
 ['1.61','15/12/2026',['Logo de The HAVEN con fondo transparente (con un contorno suave en el tema oscuro).']],
 ['1.60','15/12/2026',['Guía: nuevo apartado «Instálala como app» para iPhone y Android.','Si abres la app en el navegador del móvil sin instalarla, un aviso explica cómo hacerlo.']],
@@ -956,18 +957,20 @@ async function gameCard(g){
   const pl=(g.players||[]).filter(p=>p.name||p.heroes||p.deck||p.deckId);
   const area=H-145-y,n=Math.max(1,pl.length),rowH=Math.min(n===1?300:210,area/n);
   for(let i=0;i<pl.length;i++){const p=pl[i],d=p.deckId&&S.decks[p.deckId];
-    const hs=gameHeroes(p,g).slice(0,4);
+    const hs=gameHeroes(p,g).slice(0,4),dead=new Set((p.deadHeroes||[]).map(normN));
     const ry=y+i*rowH;x.fillStyle=PCOL[i%4];x.fillRect(90,ry+10,8,rowH-30);
     x.textAlign='left';x.font=`700 34px ${AS}`;x.fillStyle=CREAM;const nm=p.name||`Jugador ${i+1}`;x.fillText(nm,118,ry+46);
     const dn=p.deck||(d&&d.name)||'';if(dn){x.font=`400 28px ${AS}`;x.fillStyle=MUT;const lw=x.measureText(nm).width;x.font=`700 34px ${AS}`;const nw=x.measureText(nm).width;x.font=`400 28px ${AS}`;let dd=dn;while(x.measureText(dd).width>W-280-nw&&dd.length>4)dd=dd.slice(0,-2);if(dd!==dn)dd=dd.trim()+'…';x.fillText('· '+dd,118+nw+14,ry+46)}
     const big=rowH>=150;const r=Math.max(20,Math.min(n===1?66:52,(rowH-(big?116:76))/2));const colW=big?Math.min(220,(W-118-90)/Math.max(3,hs.length)):2*r+22;
-    let hx=118;for(const h of hs){const cx=big?hx+colW/2:hx+r,cy=ry+70+r;
+    let hx=118;for(const h of hs){const cx=big?hx+colW/2:hx+r,cy=ry+70+r,rip=dead.has(normN(h.name));
       x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();x.fillStyle=SPH[h.sphere]||'#3c5a4a';x.fill();x.clip();
       const im=await heroImgFor(h);
-      if(im){const s=im.width*.78,sx2=im.width*.61-s/2,sy2=im.height*.30-s/2;x.drawImage(im,sx2,sy2,s,s,cx-r,cy-r,2*r,2*r)}
+      if(im){const s=im.width*.78,sx2=im.width*.61-s/2,sy2=im.height*.30-s/2;if(rip)x.filter='grayscale(1) brightness(.75)';x.drawImage(im,sx2,sy2,s,s,cx-r,cy-r,2*r,2*r);x.filter='none'}
       else{x.fillStyle='rgba(255,255,255,.9)';x.font=`700 ${Math.round(r*.9)}px ${CZ}`;x.textAlign='center';x.fillText((h.name||'?')[0],cx,cy+r*.32);x.textAlign='left'}
-      x.restore();x.strokeStyle=SPH[h.sphere]||GOLD;x.lineWidth=4;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
-      if(big){x.font=`400 22px ${AS}`;x.fillStyle=CREAM;x.textAlign='center';let hn=h.name||'';if(x.measureText(hn).width>colW-12){while(x.measureText(hn+'…').width>colW-12&&hn.length>3)hn=hn.slice(0,-1);hn+='…'}x.fillText(hn,cx,cy+r+28);x.textAlign='left'}
+      if(rip){x.fillStyle='rgba(0,0,0,.35)';x.fillRect(cx-r,cy-r,2*r,2*r)}
+      x.restore();x.strokeStyle=rip?'#8a8f86':(SPH[h.sphere]||GOLD);x.lineWidth=4;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
+      if(rip){const br=Math.max(14,r*.42),bx=cx+r*.72,by=cy-r*.72;x.fillStyle='#1b1b1b';x.beginPath();x.arc(bx,by,br,0,7);x.fill();x.strokeStyle='#8a8f86';x.lineWidth=2;x.stroke();x.font=`${Math.round(br*1.25)}px system-ui,'Apple Color Emoji',sans-serif`;x.textAlign='center';x.fillStyle='#fff';x.fillText('☠',bx,by+br*.45);x.textAlign='left'}
+      if(big){x.font=`400 22px ${AS}`;x.fillStyle=CREAM;x.textAlign='center';let hn=h.name||'';if(x.measureText(hn).width>colW-12){while(x.measureText(hn+'…').width>colW-12&&hn.length>3)hn=hn.slice(0,-1);hn+='…'}x.fillStyle=rip?'#9aa39a':CREAM;x.fillText(hn,cx,cy+r+28);if(rip){const tw=x.measureText(hn).width;x.strokeStyle='#9aa39a';x.lineWidth=2;x.beginPath();x.moveTo(cx-tw/2,cy+r+20);x.lineTo(cx+tw/2,cy+r+20);x.stroke()}x.textAlign='left'}
       hx+=colW}
     if(!hs.length&&p.heroes){x.font=`400 26px ${AS}`;x.fillStyle=MUT;x.fillText(p.heroes,118,ry+86)}
     x.textAlign='center'}
