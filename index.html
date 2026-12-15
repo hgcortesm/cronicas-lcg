@@ -6,6 +6,7 @@
 <title>El Libro Rojo</title>
 <meta name="description" content="El Libro Rojo: diario de campañas y partidas de El Señor de los Anillos: El Juego de Cartas (LCG). Escenarios oficiales con fichas y consejos en español, mazos de RingsDB con retratos de héroes, turno guiado con las fases y ventanas de acción oficiales, puntuación oficial, reserva de campaña con héroes caídos, sustituciones y penalización de amenaza, glosario, estadísticas, fotos y tarjetas para compartir. Funciona sin conexión.">
 <link rel="manifest" href="manifest.webmanifest">
+<script>if(location.protocol==='http:'&&/librorojo\.quest$/.test(location.hostname))location.replace('https://librorojo.quest'+location.pathname+location.search+location.hash)</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#06120c">
@@ -820,8 +821,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.61';
+const APP_VERSION='1.62';
 const CHANGELOG=[
+['1.62','15/12/2026',['La app siempre se abre con conexión segura (https), aunque se entre por http o por www.']],
 ['1.61','15/12/2026',['Logo de The HAVEN con fondo transparente (con un contorno suave en el tema oscuro).']],
 ['1.60','15/12/2026',['Guía: nuevo apartado «Instálala como app» para iPhone y Android.','Si abres la app en el navegador del móvil sin instalarla, un aviso explica cómo hacerlo.']],
 ['1.59','15/12/2026',['Ajustes: «Desarrollado por The HAVEN», con su logo y correo de contacto.']],
