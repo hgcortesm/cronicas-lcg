@@ -32,7 +32,8 @@ Incluye [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0, ver `lib/PDFJS-
 
 ## Privacidad y responsabilidad
 
-- La app no tiene cuentas, publicidad, analítica ni seguimiento, y no envía tus datos a ningún servidor: todo se guarda solo en el teléfono.
+- La app no tiene cuentas, publicidad ni seguimiento, y no envía tus datos de juego a ningún servidor: todo se guarda solo en el teléfono.
+- Cuenta las visitas de forma anónima con [GoatCounter](https://www.goatcounter.com) (sin cookies ni datos personales).
 - Usa servicios externos para tipografías (Google Fonts), mazos e imágenes de cartas (RingsDB) e imágenes de héroes en las tarjetas (RingsDB o wsrv.nl), que reciben solo la petición técnica.
 - Los datos se pierden si se borra la app o los datos del navegador: la protección es la copia de seguridad.
 - Es un proyecto gratuito de aficionados: puede tener algún fallo, y como los datos solo existen en el teléfono, no se pueden recuperar si se pierden. Por eso conviene guardar copias de seguridad.

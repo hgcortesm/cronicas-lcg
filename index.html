@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>El Libro Rojo</title>
-<meta name="description" content="El Libro Rojo: diario de campañas y partidas de El Señor de los Anillos: El Juego de Cartas (LCG). Escenarios oficiales con fichas y consejos en español, mazos de RingsDB con retratos de héroes, turno guiado con las fases y ventanas de acción oficiales, puntuación oficial, reserva de campaña con héroes caídos, sustituciones y penalización de amenaza, glosario, estadísticas, fotos y tarjetas para compartir. Funciona sin conexión.">
+<meta name="description" content="El Libro Rojo: diario de campañas y partidas de El Señor de los Anillos: El Juego de Cartas (LCG). Escenarios oficiales con fichas y consejos en español, mazos de RingsDB con retratos de héroes, turno guiado con las fases y ventanas de acción oficiales, puntuación oficial, reserva de campaña con héroes caídos, sustituciones y penalización de amenaza, glosario, estadísticas, fotos y tarjetas para compartir. Funciona sin conexión y no recoge datos personales.">
 <link rel="manifest" href="manifest.webmanifest">
+<script data-goatcounter="https://librorojo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>if(location.protocol==='http:'&&/librorojo\.quest$/.test(location.hostname))location.replace('https://librorojo.quest'+location.pathname+location.search+location.hash)</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -821,8 +822,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.64';
+const APP_VERSION='1.65';
 const CHANGELOG=[
+['1.65','15/12/2026',['Recuento anónimo de visitas con GoatCounter (sin cookies ni datos personales); se explica en «Privacidad y responsabilidad».']],
 ['1.64','15/12/2026',['Ajustes: nuevo apartado «Privacidad y responsabilidad» (no se recogen datos, qué puede perderse y exención de responsabilidad).']],
 ['1.63','15/12/2026',['Tarjeta para compartir: los héroes que murieron en la partida salen en gris, con calavera y nombre tachado.']],
 ['1.62','15/12/2026',['La app siempre se abre con conexión segura (https), aunque se entre por http o por www.']],
@@ -1085,10 +1087,11 @@ function appView(){
 }
 function privacyHtml(){return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Privacidad y responsabilidad</h3></summary>
   <h4>Tus datos son tuyos</h4><ul>
-  <li><b>No recogemos ni compartimos nada.</b> El Libro Rojo no tiene cuentas, registro, publicidad, analítica ni seguimiento. Los desarrolladores no ven ni reciben tus campañas, partidas, mazos, fotos, música ni ningún otro dato.</li>
+  <li><b>No recogemos tus datos.</b> El Libro Rojo no tiene cuentas, registro, publicidad ni seguimiento. Los desarrolladores no ven ni reciben tus campañas, partidas, mazos, fotos, música ni ningún otro dato de juego.</li>
+  <li><b>Solo contamos visitas, de forma anónima.</b> Usamos GoatCounter para saber cuánta gente abre la app: sin cookies, sin guardar nada en tu teléfono y sin datos personales. Solo registra que se abrió la app (o la app instalada), el país aproximado, el tipo de dispositivo y desde qué web se llegó.</li>
   <li><b>Todo se guarda solo en este teléfono</b>, dentro de la app. Nada se sube a ningún servidor.</li>
   <li><b>Solo sale lo que tú decides:</b> una copia de seguridad que descargas o una imagen que compartes con el botón Compartir.</li>
-  <li><b>Servicios externos:</b> para funcionar, la app pide a otras webs las tipografías (Google Fonts), los mazos e imágenes de cartas (RingsDB) y, al crear una tarjeta, las imágenes de los héroes (RingsDB o wsrv.nl). Como cualquier web, esos servicios reciben la petición técnica (por ejemplo, tu dirección IP), pero no tus datos de juego. Los enlaces a blogs se abren solo si los tocas.</li></ul>
+  <li><b>Servicios externos:</b> para funcionar, la app pide a otras webs las tipografías (Google Fonts), los mazos e imágenes de cartas (RingsDB) y, al crear una tarjeta, las imágenes de los héroes (RingsDB o wsrv.nl), además del contador anónimo (GoatCounter). Como cualquier web, esos servicios reciben la petición técnica (por ejemplo, tu dirección IP), pero no tus datos de juego. Los enlaces a blogs se abren solo si los tocas.</li></ul>
   <h4>Qué puede perderse</h4><ul>
   <li>Al guardarse solo en el teléfono, los datos <b>se pierden</b> si borras la app de la pantalla de inicio, si borras los datos del navegador (Safari o Chrome), si cambias de teléfono sin copia o si el sistema libera espacio de la app.</li>
   <li><b>La única protección es la copia de seguridad</b> (Ajustes → Copia de seguridad). Descárgala con frecuencia y guárdala en iCloud o Google Drive; las fotos solo van incluidas si marcas la casilla.</li></ul>
@@ -1120,7 +1123,7 @@ function guideHtml(){
   const b=bk(),nIc=Object.keys(ICON).length,nMu=Object.keys(M.names).length;
   const st=(ok,t)=>`<li class="${ok?'ok':'no'}"><span>${ok?'✓':'!'}</span>${t}</li>`;
   return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Guía de la app</h3>${(!nIc||!b.at)?'<span class="mut" style="font-size:14px;font-weight:400;display:block">Hay algo pendiente en «Estado de este teléfono»</span>':''}</summary>
-  <h4>Qué es</h4><p style="margin:0;font-size:15px"><b>El Libro Rojo</b> es un diario para <i>El Señor de los Anillos: El Juego de Cartas</i>. Apunta tus campañas y partidas, te guía fase a fase mientras juegas, calcula la puntuación oficial, te da estadísticas y genera una tarjeta para compartir cada partida.</p><p style="margin:8px 0 0;font-size:15px"><b>Es una ayuda, no un árbitro:</b> la app registra lo que anotas y te recuerda los pasos, pero no comprueba que se apliquen bien las reglas, que las cartas se jueguen correctamente ni que se siga la secuencia de juego. Eso queda en manos de los jugadores; ante cualquier duda, manda la Guía de referencia oficial.</p><p style="margin:8px 0 0;font-size:15px"><b>Privada:</b> no tiene cuentas ni recoge datos; todo queda en tu teléfono. Detalles en «Privacidad y responsabilidad».</p>
+  <h4>Qué es</h4><p style="margin:0;font-size:15px"><b>El Libro Rojo</b> es un diario para <i>El Señor de los Anillos: El Juego de Cartas</i>. Apunta tus campañas y partidas, te guía fase a fase mientras juegas, calcula la puntuación oficial, te da estadísticas y genera una tarjeta para compartir cada partida.</p><p style="margin:8px 0 0;font-size:15px"><b>Es una ayuda, no un árbitro:</b> la app registra lo que anotas y te recuerda los pasos, pero no comprueba que se apliquen bien las reglas, que las cartas se jueguen correctamente ni que se siga la secuencia de juego. Eso queda en manos de los jugadores; ante cualquier duda, manda la Guía de referencia oficial.</p><p style="margin:8px 0 0;font-size:15px"><b>Privada:</b> no tiene cuentas ni recoge tus datos de juego; todo queda en tu teléfono. Solo contamos visitas de forma anónima. Detalles en «Privacidad y responsabilidad».</p>
   <h4>Instálala como app</h4><p style="margin:0;font-size:15px">El Libro Rojo se abre en el navegador, pero funciona mucho mejor instalada en el móvil: icono propio en la pantalla de inicio, pantalla completa y sin conexión.</p><ul>
   <li><b>iPhone:</b> abre <span class="mut">librorojo.quest</span> en <b>Safari</b> → botón Compartir (cuadrado con flecha) → <b>Añadir a pantalla de inicio</b> → Añadir.</li>
   <li><b>Android:</b> abre <span class="mut">librorojo.quest</span> en <b>Chrome</b> → menú ⋮ → <b>Instalar app</b> (o Añadir a pantalla de inicio).</li>
@@ -1249,6 +1252,10 @@ async function wake(){const need=S.view==='turn'&&T.started&&wlOn()&&document.vi
   if(need&&!WL&&'wakeLock' in navigator){try{WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}catch(e){}}
   else if(!need&&WL){const w=WL;WL=null;w.release().catch(()=>{})}}
 document.addEventListener('visibilitychange',wake);
+/* recuento anónimo: aperturas de la app instalada (sin cookies ni datos de juego) */
+(function gcApp(n){let st=false;try{st=matchMedia('(display-mode: standalone)').matches||navigator.standalone}catch(e){}if(!st)return;
+  if(window.goatcounter&&goatcounter.count){try{goatcounter.count({path:'app-instalada',title:'Apertura de la app instalada',event:true})}catch(e){}}
+  else if(n<10)setTimeout(()=>gcApp(n+1),1500)})(0);
 
 /* ---------- formularios ---------- */
 const deckOpts=sel=>`<option value="">✎ Escribir a mano</option>`+Object.values(S.decks).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(d=>`<option value="${esc(d.id)}"${sel===d.id?' selected':''}>${esc(d.name||'Mazo')}</option>`).join('');
