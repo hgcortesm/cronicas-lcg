@@ -128,6 +128,7 @@ main{padding:20px 0 60px}
 .eic{width:64px;height:64px;color:var(--gold);margin-bottom:10px}
 .pend{border-style:dashed}
 .pprev .hport{margin:8px 0 2px}
+.dev{display:flex;gap:14px;align-items:center}.dev img{width:80px;height:80px;object-fit:contain;flex:none;background:#efe6cf;border-radius:16px;padding:6px}.devn{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:20px;letter-spacing:.03em}.dev a{font-size:15px;white-space:nowrap}.dev>div{min-width:0}
 .fchips{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;margin:0 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.fchips::-webkit-scrollbar{display:none}.fchip{flex:none;min-height:36px;border-radius:99px;padding:0 14px;font-size:15px;white-space:nowrap}.fchip span{opacity:.65;font-weight:400;margin-left:2px}.fchip.on{background:var(--moss,#4d7a52);color:#fff;border-color:transparent}
 .sfold{margin:6px 0 0}.sfold>summary{cursor:pointer;color:var(--moss,#4d7a52);font-weight:700;font-size:15px;padding:4px 0}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:92vw;background:#1f2a24;color:#f4ead3;border:1px solid #c9a227;border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.25s;z-index:99}#toast.on{opacity:1;transform:translate(-50%,0)}
@@ -818,8 +819,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.58';
+const APP_VERSION='1.59';
 const CHANGELOG=[
+['1.59','15/12/2026',['Ajustes: «Desarrollado por The HAVEN», con su logo y correo de contacto.']],
 ['1.58','15/12/2026',['Nueva dirección: librorojo.quest.']],
 ['1.57','15/12/2026',['Guía y avisos con instrucciones también para Android (instalar con Chrome, Descargas/Google Drive, borrar datos).']],
 ['1.56','15/12/2026',['Aviso claro de cuándo se pierden los datos (borrar la app o los datos de Safari) en la guía y en la copia de seguridad.']],
@@ -1069,6 +1071,7 @@ function appView(){
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Música por fase</h3><p class="mut" style="margin:0 0 8px">Para ambientar la partida: cada fase del turno puede tener su propia canción. ${nMu?`${nMu} de 7 fases con música en este teléfono.`:'Sin música asignada en este teléfono.'}</p><button data-act="m-setup">Configurar música</button></div>`+
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Glosario</h3><p class="mut" style="margin:0 0 8px">Palabras clave y términos del juego, con buscador.</p><button data-act="gloss">Abrir glosario</button></div>`+
   customHtml()+creditsHtml()+changelogHtml()+
+  `<div class="card dev" style="margin-top:12px"><img src="haven.png" alt="Logo de The HAVEN" width="80" height="80"><div><div class="mut" style="font-size:14px">Desarrollado por</div><div class="devn">The HAVEN</div><a href="mailto:haven.of.outcast@gmail.com?subject=El%20Libro%20Rojo">haven.of.outcast@gmail.com</a><div class="sub" style="margin-top:2px">Fallos, ideas o sugerencias: escríbenos.</div></div></div>`+
   ((Object.keys(S.camps).length||Object.keys(S.games).length||Object.keys(S.decks).length)?`<div class="card danger" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Borrar el registro</h3><p class="mut" style="margin:0 0 8px">Elimina de este teléfono las campañas y partidas, los mazos o todo, por ejemplo para empezar de cero. La música y los iconos se conservan.</p><button data-act="wipe">Borrar…</button></div>`:'');
 }
 function creditsHtml(){const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;

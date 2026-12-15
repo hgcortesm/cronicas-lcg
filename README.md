@@ -29,3 +29,7 @@ Proyecto personal sin ánimo de lucro, no afiliado a Fantasy Flight Games ni a M
 Los iconos **no** están en este repositorio. Cada usuario los carga en su teléfono desde el PDF «Fajas para los conjuntos de encuentro» de José Manuel Sanz, que se descarga en [El refugio del dúnadan](https://geografiaesdlalcg.wordpress.com/descargas/) (Ajustes → Iconos de conjuntos); se guardan solo en el navegador.
 
 Incluye [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0, ver `lib/PDFJS-LICENSE`) para leer ese PDF.
+
+## Contacto
+
+Desarrollado por **The HAVEN** · [haven.of.outcast@gmail.com](mailto:haven.of.outcast@gmail.com)
