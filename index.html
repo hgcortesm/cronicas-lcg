@@ -818,8 +818,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.57';
+const APP_VERSION='1.58';
 const CHANGELOG=[
+['1.58','15/12/2026',['Nueva dirección: librorojo.quest.']],
 ['1.57','15/12/2026',['Guía y avisos con instrucciones también para Android (instalar con Chrome, Descargas/Google Drive, borrar datos).']],
 ['1.56','15/12/2026',['Aviso claro de cuándo se pierden los datos (borrar la app o los datos de Safari) en la guía y en la copia de seguridad.']],
 ['1.55','14/12/2026',['Modo de juego: Solitario, A dos manos, 2, 3 o 4 jugadores. A dos manos escribes tu nombre una vez y el orden de turno muestra los mazos.','Las partidas a dos manos se distinguen en el historial, las tarjetas y el Resumen.']],
@@ -964,7 +965,7 @@ async function gameCard(g){
     if(!hs.length&&p.heroes){x.font=`400 26px ${AS}`;x.fillStyle=MUT;x.fillText(p.heroes,118,ry+86)}
     x.textAlign='center'}
   // pie
-  x.font=`400 26px ${AS}`;x.fillStyle=MUT;x.fillText([phb?'':fdate(g.date),'hgcortesm.github.io/cronicas-lcg'].filter(Boolean).join('  ·  '),W/2,H-78);
+  x.font=`400 26px ${AS}`;x.fillStyle=MUT;x.fillText([phb?'':fdate(g.date),'librorojo.quest'].filter(Boolean).join('  ·  '),W/2,H-78);
   return cv;
 }
 async function shareGame(id){
@@ -1047,7 +1048,7 @@ async function campCard(c){
   for(let k=0;k<rows;k++){if(bL[k])x.fillText(bL[k],P,y+k*34);if(uL[k])x.fillText(uL[k],P+IW/2+10,y+k*34)}
   if(!bL.length){x.fillStyle=MUTI;x.fillText('—',P,y)}if(!uL.length){x.fillStyle=MUTI;x.fillText('—',P+IW/2+10,y)}y+=rows*34+20;
   if(notes.length){y=head('Notas',y);x.textAlign='left';x.font=`400 26px ${AS}`;x.fillStyle=INK;notes.forEach((l,k)=>x.fillText(l,P,y+k*34-10));y+=notes.length*34}
-  x.textAlign='center';x.font=`400 24px ${AS}`;x.fillStyle=MUTI;x.fillText(`${fdate(today())}  ·  hgcortesm.github.io/cronicas-lcg`,W/2,H-62);
+  x.textAlign='center';x.font=`400 24px ${AS}`;x.fillStyle=MUTI;x.fillText(`${fdate(today())}  ·  librorojo.quest`,W/2,H-62);
   return cv;
 }
 async function shareCanvas(title,mk,fname,alt){
@@ -1109,7 +1110,7 @@ function guideHtml(){
   ${st(nIc,nIc?`${nIc} iconos de conjuntos cargados`:'Iconos de conjuntos sin cargar')}
   ${st(nMu,nMu?`${nMu} de 7 fases con música`:'Música sin asignar')}</ul>
   <h4>Si cambias de teléfono o borras los datos</h4><ol>
-  <li><b>Instala la app:</b> abre <span class="mut">hgcortesm.github.io/cronicas-lcg</span>. En <b>iPhone</b>, con Safari → Compartir → Añadir a pantalla de inicio. En <b>Android</b>, con Chrome → menú ⋮ → Instalar app (o Añadir a pantalla de inicio).</li>
+  <li><b>Instala la app:</b> abre <span class="mut">librorojo.quest</span>. En <b>iPhone</b>, con Safari → Compartir → Añadir a pantalla de inicio. En <b>Android</b>, con Chrome → menú ⋮ → Instalar app (o Añadir a pantalla de inicio).</li>
   <li><b>Recupera tus datos:</b> Ajustes → Copia de seguridad → «Cargar copia» y elige el último archivo <span class="mut">cronicas-lcg-FECHA.json</span> (en Archivos/iCloud en iPhone; en Descargas o Google Drive en Android).</li>
   <li><b>Iconos:</b> descarga el PDF «Fajas para los conjuntos de encuentro» de <a href="https://geografiaesdlalcg.wordpress.com/descargas/" target="_blank" rel="noopener">El refugio del dúnadan</a> y guárdalo en el teléfono (Archivos/iCloud en iPhone, Descargas en Android). Luego, Ajustes → Iconos de conjuntos → elige ese PDF.</li>
   <li><b>Música (opcional):</b> sirve para ambientar la partida. Ajustes → Configurar música → «Elegir varias pistas» y selecciona canciones descargadas en el móvil (MP3, M4A…).</li>
