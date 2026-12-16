@@ -882,8 +882,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.76';
+const APP_VERSION='1.77';
 const CHANGELOG=[
+['1.77','16/12/2026',['Resumen: aviso de que al tocar un escenario se abren sus partidas.']],
 ['1.76','16/12/2026',['Resumen: las barras de escenarios, mazos y héroes muestran partidas jugadas y victorias con leyenda, y «3 de 6» en lugar de «3/6».']],
 ['1.75','16/12/2026',['Cargar una copia muestra su contenido y te deja elegir: reemplazar todo (con aviso) o añadirla a lo que tienes.','Confirmación clara al terminar de cargar, y en Copia de seguridad se ve la última copia descargada y la última cargada.','Corregido: tras cargar una copia ya no aparece el aviso de «cambios sin copia de seguridad».']],
 ['1.74','16/12/2026',['El Álbum ahora es tu colección de tarjetas: las de cada partida y los diarios de campaña, generadas al momento y siempre al día. Se deslizan a pantalla completa y se comparten desde ahí.']],
@@ -1279,7 +1280,7 @@ function moreStats(gs){
   const hard=Object.entries(byS).filter(([,[n,v]])=>n-v>=1).sort((a,b)=>(b[1][0]-b[1][1])-(a[1][0]-a[1][1])||a[1][1]/a[1][0]-b[1][1]/b[1][0]).slice(0,5);
   const pend=Object.entries(byS).filter(([,[,v]])=>!v).sort((a,b)=>b[1][0]-a[1][0]);
   const nm=k=>esc(esName(k)||k);
-  const hardH=`<div class="card"><h3 style="font-size:18px;margin-bottom:4px">Tus escenarios más duros</h3>${hard.length?`<ul class="lst">${hard.map(([k,[n,v]])=>`<li><button class="hlink" data-act="scn-go" data-scn="${esc(k)}">${nm(k)} ›</button><span class="mut">${n-v} ${n-v===1?'derrota o abandono':'derrotas o abandonos'} · ${v}/${n}</span></li>`).join('')}</ul>`:'<p class="mut">Aquí aparecerán los escenarios en los que pierdas o abandones.</p>'}
+  const hardH=`<div class="card"><h3 style="font-size:18px;margin-bottom:2px">Tus escenarios más duros</h3>${hard.length||pend.length?'<p class="sub" style="margin:0 0 6px">Toca un escenario para ver sus partidas y su resumen.</p>':''}${hard.length?`<ul class="lst">${hard.map(([k,[n,v]])=>`<li><button class="hlink" data-act="scn-go" data-scn="${esc(k)}">${nm(k)} ›</button><span class="mut">${n-v} ${n-v===1?'derrota o abandono':'derrotas o abandonos'} en ${n}</span></li>`).join('')}</ul>`:'<p class="mut">Aquí aparecerán los escenarios en los que pierdas o abandones.</p>'}
   ${pend.length?`<h4 style="margin:12px 0 2px">Pendientes de vencer</h4><ul class="lst">${pend.slice(0,8).map(([k,[n]])=>`<li><button class="hlink" data-act="scn-go" data-scn="${esc(k)}">${nm(k)} ›</button><span class="mut">${n} ${n===1?'intento':'intentos'}</span></li>`).join('')}</ul>${pend.length>8?`<p class="mut">y ${pend.length-8} más</p>`:''}`:''}</div>`;
   // mejores puntuaciones
   const bestS=wr.map(g=>[g,scoreOf(g)]).filter(([,v])=>v!=null).sort((a,b)=>a[1]-b[1]).slice(0,5);
