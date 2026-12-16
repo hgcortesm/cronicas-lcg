@@ -461,8 +461,14 @@ function campCards(c){
 }
 
 function campList(){
-  const cs=Object.values(S.camps).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  let srt='act';try{srt=localStorage.getItem('lcg-csort')||'act'}catch(e){}
+  const last=c=>{const gs=campGames(c.id),g=gs[gs.length-1];return g?(Date.parse(g.date)||g.updated||0):(c.created||0)};
+  const prog=c=>{const gs=campGames(c.id);return gs.filter(g=>g.result==='win').length};
+  const K={act:(a,b)=>last(b)-last(a),new:(a,b)=>(b.created||0)-(a.created||0),old:(a,b)=>(a.created||0)-(b.created||0),name:(a,b)=>(a.name||'').localeCompare(b.name||'','es'),prog:(a,b)=>prog(b)-prog(a)};
+  if(!K[srt])srt='act';
+  const cs=Object.values(S.camps).sort(K[srt]);
   let h=`<div class="bar"><h2>Campañas</h2><button class="pri" data-act="new-camp">+ Nueva campaña</button></div>`;
+  if(cs.length>1)h+=`<div class="gsel"><select id="csort" aria-label="Ordenar campañas">${[['act','Última partida jugada'],['new','Creadas: más recientes primero'],['old','Creadas: más antiguas primero'],['name','Nombre (A–Z)'],['prog','Más escenarios superados']].map(([k,t])=>`<option value="${k}"${k===srt?' selected':''}>Ordenar: ${t}</option>`).join('')}</select></div>`;
   if(!cs.length)return h+`<div class="card empty">${ico('Misión','eic')}<h3>Ninguna campaña todavía</h3><p class="mut">Crea una campaña, apunta jugadores y mazos y ve añadiendo cada escenario.</p></div>`;
   return h+`<div class="grid">`+cs.map(c=>{
     const gs=campGames(c.id),w=gs.filter(g=>g.result==='win'),sc=w.reduce((a,g)=>a+(scoreOf(g)||0),0);
@@ -884,8 +890,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.81';
+const APP_VERSION='1.82';
 const CHANGELOG=[
+['1.82','17/12/2026',['Campañas: lista para ordenarlas por última partida jugada, fecha de creación (recientes o antiguas), nombre o escenarios superados. La app recuerda tu elección.']],
 ['1.81','17/12/2026',['Partidas: el filtro de campaña es ahora una lista desplegable (Todas · Solo sueltas · cada campaña), igual que la de escenarios.']],
 ['1.79','17/12/2026',['Recursos de la comunidad: añadidos Susurros del Bosque Viejo, el grupo de Telegram ESDLA LCG y Rings Player.']],
 ['1.78','17/12/2026',['Ajustes: «Recursos de la comunidad», con enlaces a RingsDB, Ringsguide, Hall of Beorn, Vision of the Palantír, El refugio del dúnadan y DragnCards.']],
@@ -1711,7 +1718,8 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='ts'){T.scn=t.value;saveT();render()}
   else if(t.id==='tc'){setCampT(t.value);saveT();render()}
   else if(t.id==='gscn'){S.gs=t.value;render()}
-  else if(t.id==='gcamp'){S.gf=t.value;render()}});
+  else if(t.id==='gcamp'){S.gf=t.value;render()}
+  else if(t.id==='csort'){try{localStorage.setItem('lcg-csort',t.value)}catch(e){}render()}});
 document.addEventListener('input',e=>{if(e.target.id==='wpc'||e.target.id==='wpg'||e.target.id==='wpd'){wipeUpd();return}if(e.target.id==='hq'){dhResults();return}if(e.target.id==='gq'){const q=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll('.gitem').forEach(x=>{const ok=!q||x.dataset.q.includes(q);x.hidden=!ok;if(ok)n++});document.querySelectorAll('.gsec').forEach(sec=>sec.hidden=![...sec.querySelectorAll('.gitem')].some(x=>!x.hidden));$('#gnone').hidden=n>0;return}if(e.target.id==='mvol'){M.vol=+e.target.value;saveM();if(!M.a[M.ai].paused)vol(M.ai,M.vol,80)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();else if($('#sheet').hidden&&S.view==='turn'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();tMove(1)}else if(e.key==='ArrowLeft')tMove(-1)}});
 
