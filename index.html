@@ -843,8 +843,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.71';
+const APP_VERSION='1.72';
 const CHANGELOG=[
+['1.72','16/12/2026',['Resumen: «Tus escenarios más duros» se ordenan por número de derrotas y abandonos.']],
 ['1.71','16/12/2026',['Partidas: filtro por escenario con resumen (resultados, mejor puntuación, rondas, campaña frente a sueltas, modos y mazos ganadores).','Botón «Quitar filtros».','«Tu historial» en la ficha del escenario y los escenarios del Resumen llevan a sus partidas.']],
 ['1.70','16/12/2026',['El recuento de Ajustes muestra «visitas a El Libro Rojo», que es lo que mide.']],
 ['1.69','16/12/2026',['Corregido: el recuento de aperturas no se actualizaba mientras la app seguía abierta en segundo plano.']],
@@ -1231,10 +1232,10 @@ function moreStats(gs){
   const cycH=cyc.length?`<div class="card"><h3 style="font-size:18px;margin-bottom:8px">Progreso por ciclo</h3>${cyc.map(([c,n,w])=>`<div class="hb"><span>${esc(c)}</span><b><i style="width:${Math.max(4,w/n*100)}%;background:${w===n?'#c9a227':'var(--moss)'}"></i></b><span class="mut">${w}/${n}</span></div>`).join('')}<p class="mut">escenarios ganados / del ciclo · dorado: ciclo completo</p></div>`:'';
   // escenarios duros y pendientes
   const byS={};gs.forEach(g=>{const k=g.scenario;if(!k)return;(byS[k]??=[0,0])[0]++;if(g.result==='win')byS[k][1]++});
-  const hard=Object.entries(byS).filter(([,[n]])=>n>=2).sort((a,b)=>a[1][1]/a[1][0]-b[1][1]/b[1][0]||b[1][0]-a[1][0]).slice(0,5);
+  const hard=Object.entries(byS).filter(([,[n,v]])=>n-v>=1).sort((a,b)=>(b[1][0]-b[1][1])-(a[1][0]-a[1][1])||a[1][1]/a[1][0]-b[1][1]/b[1][0]).slice(0,5);
   const pend=Object.entries(byS).filter(([,[,v]])=>!v).sort((a,b)=>b[1][0]-a[1][0]);
   const nm=k=>esc(esName(k)||k);
-  const hardH=`<div class="card"><h3 style="font-size:18px;margin-bottom:4px">Tus escenarios más duros</h3>${hard.length?`<ul class="lst">${hard.map(([k,[n,v]])=>`<li><button class="hlink" data-act="scn-go" data-scn="${esc(k)}">${nm(k)} ›</button><span class="mut">${pct(v,n)} · ${v}/${n}</span></li>`).join('')}</ul>`:'<p class="mut">Aparecen al jugar algún escenario dos veces o más.</p>'}
+  const hardH=`<div class="card"><h3 style="font-size:18px;margin-bottom:4px">Tus escenarios más duros</h3>${hard.length?`<ul class="lst">${hard.map(([k,[n,v]])=>`<li><button class="hlink" data-act="scn-go" data-scn="${esc(k)}">${nm(k)} ›</button><span class="mut">${n-v} ${n-v===1?'derrota o abandono':'derrotas o abandonos'} · ${v}/${n}</span></li>`).join('')}</ul>`:'<p class="mut">Aquí aparecerán los escenarios en los que pierdas o abandones.</p>'}
   ${pend.length?`<h4 style="margin:12px 0 2px">Pendientes de vencer</h4><ul class="lst">${pend.slice(0,8).map(([k,[n]])=>`<li><button class="hlink" data-act="scn-go" data-scn="${esc(k)}">${nm(k)} ›</button><span class="mut">${n} ${n===1?'intento':'intentos'}</span></li>`).join('')}</ul>${pend.length>8?`<p class="mut">y ${pend.length-8} más</p>`:''}`:''}</div>`;
   // mejores puntuaciones
   const bestS=wr.map(g=>[g,scoreOf(g)]).filter(([,v])=>v!=null).sort((a,b)=>a[1]-b[1]).slice(0,5);
