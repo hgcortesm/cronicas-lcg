@@ -130,6 +130,7 @@ main{padding:20px 0 60px}
 .eic{width:64px;height:64px;color:var(--gold);margin-bottom:10px}
 .pend{border-style:dashed}
 .pprev .hport{margin:8px 0 2px}
+.visits{display:flex;gap:14px;align-items:center}.vbig{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:34px;color:var(--gold,#c9a227);min-width:76px;text-align:center}
 .inst{border:1px solid var(--gold,#c9a227);margin-bottom:12px}
 .dev{display:flex;gap:14px;align-items:center}.dev img{width:76px;height:76px;object-fit:contain;flex:none;background:none;padding:0}@media (prefers-color-scheme:dark){.dev img{filter:drop-shadow(0 0 1.5px rgba(233,220,184,.9)) drop-shadow(0 0 6px rgba(201,162,39,.35))}}.devn{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:20px;letter-spacing:.03em}.dev a{font-size:15px;white-space:nowrap}.dev>div{min-width:0}
 .fchips{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;margin:0 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.fchips::-webkit-scrollbar{display:none}.fchip{flex:none;min-height:36px;border-radius:99px;padding:0 14px;font-size:15px;white-space:nowrap}.fchip span{opacity:.65;font-weight:400;margin-left:2px}.fchip.on{background:var(--moss,#4d7a52);color:#fff;border-color:transparent}
@@ -822,8 +823,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.66';
+const APP_VERSION='1.67';
 const CHANGELOG=[
+['1.67','16/12/2026',['Ajustes: recuento de aperturas de El Libro Rojo (anónimo, se actualiza solo).']],
 ['1.66','16/12/2026',['Créditos: José Manuel Sanz da su visto bueno al uso del PDF de iconos de conjuntos de encuentro.']],
 ['1.65','15/12/2026',['Recuento anónimo de visitas con GoatCounter (sin cookies ni datos personales); se explica en «Privacidad y responsabilidad».']],
 ['1.64','15/12/2026',['Ajustes: nuevo apartado «Privacidad y responsabilidad» (no se recogen datos, qué puede perderse y exención de responsabilidad).']],
@@ -1075,7 +1077,12 @@ async function shareCanvas(title,mk,fname,alt){
   $('#shbox').innerHTML=`<img src="${SHARE.url}" alt="${esc(alt)}" style="width:100%;border-radius:12px;display:block;margin-bottom:10px"><div class="bar" style="margin:0 0 12px">${can?'<button type="button" class="pri" data-act="sh-go">Compartir</button>':''}<a class="btn" href="${SHARE.url}" download="${fname}">Descargar</a></div>`;
 }
 let SHARE=null;
-function appView(){
+const VIS=(()=>{try{return JSON.parse(localStorage.getItem('lcg-visitas')||'{}')}catch(e){return{}}})();let VISF=false;
+function visitsHtml(){return `<div class="vbig">${esc(VIS.n||'')}</div><div><b>aperturas de El Libro Rojo</b><div class="sub">Al menos: solo se cuentan las que tienen conexión, de forma anónima.${VIS.at?' Actualizado '+new Date(VIS.at).toLocaleDateString('es')+'.':''}</div></div>`}
+function loadVisits(){if(VISF||!navigator.onLine)return;VISF=true;
+  fetch('https://librorojo.goatcounter.com/counter/TOTAL.json').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.count)return;VIS.n=String(j.count).replace(/,/g,'.');VIS.at=Date.now();try{localStorage.setItem('lcg-visitas',JSON.stringify(VIS))}catch(e){}
+    const el=$('#visits');if(el){el.innerHTML=visitsHtml();el.hidden=false}}).catch(()=>{})}
+function appView(){setTimeout(loadVisits,0);
   const b=bk(),nMu=Object.keys(M.names).length;
   return `<div class="bar"><h2>Ajustes</h2></div>`+guideHtml()+
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Copia de seguridad</h3><p class="mut" style="margin:0 0 8px">${b.at?`Última copia: ${new Date(b.at).toLocaleDateString('es')}.`:'Aún no has hecho ninguna.'} Guarda el archivo en iCloud o Google Drive para no perder tus campañas.</p><div class="bar" style="margin:0"><button class="pri" data-act="dl-backup">Descargar copia</button><button data-act="export">Cargar o copiar como texto</button></div></div>`+
@@ -1084,6 +1091,7 @@ function appView(){
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Glosario</h3><p class="mut" style="margin:0 0 8px">Palabras clave y términos del juego, con buscador.</p><button data-act="gloss">Abrir glosario</button></div>`+
   customHtml()+privacyHtml()+creditsHtml()+changelogHtml()+
   `<div class="card dev" style="margin-top:12px"><img src="haven.png" alt="Logo de The HAVEN" width="80" height="80"><div><div class="mut" style="font-size:14px">Desarrollado por</div><div class="devn">The HAVEN</div><a href="mailto:haven.of.outcast@gmail.com?subject=El%20Libro%20Rojo">haven.of.outcast@gmail.com</a><div class="sub" style="margin-top:2px">Fallos, ideas o sugerencias: escríbenos.</div></div></div>`+
+  `<div class="card visits" id="visits" style="margin-top:12px"${VIS.n?'':' hidden'}>${visitsHtml()}</div>`+
   ((Object.keys(S.camps).length||Object.keys(S.games).length||Object.keys(S.decks).length)?`<div class="card danger" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Borrar el registro</h3><p class="mut" style="margin:0 0 8px">Elimina de este teléfono las campañas y partidas, los mazos o todo, por ejemplo para empezar de cero. La música y los iconos se conservan.</p><button data-act="wipe">Borrar…</button></div>`:'');
 }
 function privacyHtml(){return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Privacidad y responsabilidad</h3></summary>
