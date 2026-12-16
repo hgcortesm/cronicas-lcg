@@ -882,8 +882,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.74';
+const APP_VERSION='1.75';
 const CHANGELOG=[
+['1.75','16/12/2026',['Cargar una copia muestra su contenido y te deja elegir: reemplazar todo (con aviso) o añadirla a lo que tienes.','Confirmación clara al terminar de cargar, y en Copia de seguridad se ve la última copia descargada y la última cargada.','Corregido: tras cargar una copia ya no aparece el aviso de «cambios sin copia de seguridad».']],
 ['1.74','16/12/2026',['El Álbum ahora es tu colección de tarjetas: las de cada partida y los diarios de campaña, generadas al momento y siempre al día. Se deslizan a pantalla completa y se comparten desde ahí.']],
 ['1.73','16/12/2026',['Partidas: vista Álbum con las fotos de las partidas en cuadrícula; se abren a pantalla completa y se deslizan.','El Álbum respeta los filtros y, filtrando una campaña, ofrece su diario.']],
 ['1.72','16/12/2026',['Resumen: «Tus escenarios más duros» se ordenan por número de derrotas y abandonos.']],
@@ -1487,7 +1488,7 @@ F.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.hh!=null){const i=t.dataset.hh,d=S.decks[F['p'+i+'s'].value];const dh=deckHeroes(d);const list=splitH(t.value).map(n=>{const x=dh.find(h=>normN(h.name)===normN(n));if(x)return x;const c=findHero(n);return c?{name:c.name,code:c.code,sphere:c.sphere_code,threat:c.threat}:{name:n}});t.value=list.map(h=>h.name).join(', ');F['p'+i+'k'].value='';$('#pv'+i).innerHTML=heroPortraits({heroes:list},new Set(),false,i);return}
   if(t.dataset.photo&&t.files&&t.files[0]){const w=$('#phw');shrinkPhoto(t.files[0]).then(bl=>{PH.form=bl;if(PH.formUrl)URL.revokeObjectURL(PH.formUrl);PH.formUrl=URL.createObjectURL(bl);if(w)w.innerHTML=photoField(w.dataset.gid)}).catch(()=>{if(w)w.insertAdjacentHTML('beforeend','<p class="loss">No se pudo leer esa imagen.</p>')});return}
-  if(t.dataset.bk&&t.files&&t.files[0]){t.files[0].text().then(importData).catch(()=>{const m=$('#bkm');if(m)m.textContent='No se pudo leer el archivo.'});return}
+  if(t.dataset.bk&&t.files&&t.files[0]){const fn=t.files[0].name;t.files[0].text().then(x=>importData(x,fn)).catch(()=>{const m=$('#bkm');if(m)m.textContent='No se pudo leer el archivo.'});return}
   if(t.dataset.mall&&t.files&&t.files.length){loadMany(t.files).then(n=>{musicForm();const m=$('#mallm');if(m)m.textContent=n+' pistas asignadas.'});return}
   if(t.dataset.mph!=null&&t.files&&t.files[0]){const f=t.files[0];
     if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|wav|ogg|oga|flac|opus|mp4)$/i.test(f.name)){const m=t.closest('fieldset').querySelector('.merr');if(m)m.textContent='Ese archivo no parece de audio.';return}
@@ -1506,7 +1507,7 @@ F.addEventListener('change',e=>{
 });
 F.addEventListener('submit',e=>{
   e.preventDefault();const kind=F.dataset.kind;
-  if(kind==='import'){importData(F.json.value);return}
+  if(kind==='import'){importData(F.json.value,'texto pegado');return}
   if(kind==='ccren'){const to=F.ccn.value.trim();if(to&&to!==F.cco.value)editCustom(F.cct.value,F.cco.value,to);closeSheet();return}
   if(kind==='turn'){T.n=npN(F);T.th=npTH(F);for(let i=0;i<4;i++){T.pl[i]={name:(T.th&&i===1?F.t0n:F['t'+i+'n']).value.trim(),deckId:F['t'+i+'s'].value,threat:num(F['t'+i+'t'].value)}}T.first=Math.min(+F.tf.value||0,T.n-1);saveT();closeSheet();render();return}
   const id=F.dataset.id||uid(),old=S[kind][id]||{created:Date.now()},o={...old,id};
@@ -1552,7 +1553,7 @@ F.addEventListener('submit',e=>{
 function exportForm(){
   const json=JSON.stringify({camps:S.camps,games:S.games,decks:S.decks});
   openSheet(`<h2>Copia de seguridad</h2>
-  <div class="sinfo" style="margin-bottom:10px"><b>Con archivo</b><p class="sub" style="margin:2px 0 8px">Descarga un archivo con todas tus campañas, partidas y mazos, y cárgalo en otro teléfono o tras borrar datos. Se añade a lo que ya tienes.</p><p class="sub" style="margin:2px 0 8px;color:#c0392b">Sin copia, todo se pierde si borras la app de la pantalla de inicio o los datos del navegador (Safari o Chrome).</p>
+  <div class="sinfo" style="margin-bottom:10px"><b>Con archivo</b><p class="sub" style="margin:2px 0 8px">Descarga un archivo con todas tus campañas, partidas y mazos, y cárgalo en otro teléfono o tras borrar datos. Al cargar una copia podrás elegir entre reemplazar todo o añadirla a lo que tienes.</p>${(()=>{const b=bk(),f=x=>new Date(x).toLocaleDateString('es');return (b.dlAt||b.ldAt)?`<p class="sub" style="margin:0 0 8px">${b.dlAt?`Última copia descargada: <b>${esc(b.dlName||'')}</b> (${f(b.dlAt)})`:''}${b.dlAt&&b.ldAt?'<br>':''}${b.ldAt?`Última copia cargada: <b>${esc(b.ldName||'')}</b> (${f(b.ldAt)})`:''}</p>`:''})()}<p class="sub" style="margin:2px 0 8px;color:#c0392b">Sin copia, todo se pierde si borras la app de la pantalla de inicio o los datos del navegador (Safari o Chrome).</p>
   ${Object.keys(PH.urls).filter(k=>S.games[k]).length?`<label class="chk" style="display:flex;gap:8px;align-items:center;margin:0 0 8px;font-weight:400"><input type="checkbox" id="bkph" style="width:auto;min-height:0"> Incluir las fotos de las partidas (${Object.keys(PH.urls).filter(k=>S.games[k]).length}). El archivo pesará más.</label>`:''}<div class="bar" style="margin:0"><button type="button" class="pri" data-act="dl-backup">Descargar copia</button><label class="mfile">Cargar copia<input type="file" accept=".json,application/json" data-bk="1"></label></div><p class="mut" id="bkm" style="margin:6px 0 0"></p></div>
   <p class="mut">O copia este texto y guárdalo donde quieras. Para restaurar, pégalo abajo e impórtalo.</p>
   <label for="ex">Tus datos</label><textarea id="ex" readonly style="min-height:110px">${esc(json)}</textarea>
@@ -1560,12 +1561,28 @@ function exportForm(){
   <label for="im">Importar</label><textarea id="im" name="json" placeholder="Pega aquí una copia de seguridad"></textarea>
   <div class="foot"><button type="button" data-act="close">Cerrar</button><button class="pri" type="submit">Importar</button></div>`,'import');
 }
-function importData(t){
-  try{const o=JSON.parse(t||'');let n=0;for(const k of['camps','games','decks'])for(const v of Object.values(o[k]||{}))if(v&&v.id){put(k,v,true);n++}
-    const fs=Object.entries(o.fotos||{});(async()=>{for(const [id,d] of fs){try{await phPut(id,await (await fetch(d)).blob())}catch(e){}}if(fs.length)render()})();
-    render();closeSheet();status(n+' registros importados'+(fs.length?` y ${fs.length} fotos`:''))}
-  catch(e){const im=$('#im');im.value='';im.placeholder='Ese texto no es una copia válida'}
-}
+let IMP=null;
+function importData(t,name){
+  let o;try{o=JSON.parse(t||'');if(!o||typeof o!=='object'||!(o.camps||o.games||o.decks))throw 0}catch(e){const m=$('#bkm');if(m)m.textContent='Ese archivo no es una copia de seguridad válida de El Libro Rojo.';const im=$('#im');if(im){im.value='';im.placeholder='Ese texto no es una copia válida'}return}
+  IMP={o,name:name||'copia'};const cnt=x=>Object.keys(x||{}).length;const fc=cnt(o.camps),fg=cnt(o.games),fd=cnt(o.decks),ff=cnt(o.fotos);
+  const nc=cnt(S.camps),ng=cnt(S.games),nd=cnt(S.decks);const has=nc||ng||nd;const fd8=o.fecha?new Date(o.fecha).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'}):'';
+  const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
+  openSheet(`<h2>Cargar copia de seguridad</h2>
+  <div class="sinfo"><b>📄 ${esc(IMP.name)}</b><p class="sub" style="margin:4px 0 0">${fd8?'Copia del '+fd8+'. ':''}Contiene ${pl(fc,'campaña','campañas')}, ${pl(fg,'partida','partidas')}, ${pl(fd,'mazo','mazos')}${ff?' y '+pl(ff,'foto','fotos'):''}.</p></div>
+  ${has?`<p style="margin:12px 0 6px"><b>¿Qué quieres hacer con lo que ya tienes?</b> <span class="mut">Ahora hay ${pl(nc,'campaña','campañas')}, ${pl(ng,'partida','partidas')} y ${pl(nd,'mazo','mazos')}.</span></p>
+  <button type="button" class="pri" data-act="imp-go" data-m="replace" style="width:100%">Reemplazar todo por la copia</button>
+  <p class="sub" style="margin:4px 0 10px;color:#c0392b">Se borrará lo que hay ahora en la app (campañas, partidas, mazos y fotos) y quedará solo lo de la copia. No se puede deshacer.</p>
+  <button type="button" data-act="imp-go" data-m="merge" style="width:100%">Añadir a lo que ya tengo</button>
+  <p class="sub" style="margin:4px 0 0">Se suma la copia a tus datos. Si algo está en los dos, se queda la versión de la copia.</p>`
+  :`<p class="sub" style="margin:12px 0 8px">La app está vacía: se cargará todo el contenido de la copia.</p><button type="button" class="pri" data-act="imp-go" data-m="replace" style="width:100%">Cargar la copia</button>`}
+  <div class="foot"><button type="button" data-act="close">Cancelar</button></div>`,'impconf')}
+async function doImport(mode){if(!IMP)return;const {o,name}=IMP;IMP=null;
+  if(mode==='replace'){for(const id of Object.keys(PH.urls))await phDel(id);S.camps={};S.games={};S.decks={};saveLocal()}
+  let n=0;for(const k of['camps','games','decks'])for(const v of Object.values(o[k]||{}))if(v&&v.id){put(k,v,true);n++}
+  const fs=Object.entries(o.fotos||{});for(const [id,d] of fs){try{await phPut(id,await (await fetch(d)).blob())}catch(e){}}
+  setBk({at:Date.now(),snooze:0,ldName:name,ldAt:Date.now()});closeSheet();render();
+  const c=Object.keys(o.camps||{}).length,g=Object.keys(o.games||{}).length,d=Object.keys(o.decks||{}).length;
+  toast(`✓ Copia cargada: ${c} ${c===1?'campaña':'campañas'}, ${g} ${g===1?'partida':'partidas'}, ${d} ${d===1?'mazo':'mazos'}${fs.length?`, ${fs.length} ${fs.length===1?'foto':'fotos'}`:''}.`)}
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
@@ -1595,6 +1612,7 @@ document.addEventListener('click',e=>{
   else if(a==='share-game'){albClose();shareGame(id)}
   else if(a==='sh-go'){if(SHARE)navigator.share({files:[SHARE.file],title:'El Libro Rojo · partida'}).catch(()=>{})}
   else if(a==='gloss')glossForm();
+  else if(a==='imp-go')doImport(b.dataset.m);
   else if(a==='inst-no'){try{localStorage.setItem('lcg-inst-no','1')}catch(e){}render()}
   else if(a==='share-camp'){albClose();const c=S.camps[id];if(c)shareCanvas('Diario de campaña',()=>campCard(c),'diario-'+normN(c.name||'campana').replace(/ /g,'-').slice(0,40)+'.png','Diario de la campaña '+(c.name||''))}
   else if(a==='play-loose'){if(!T.started){const f=S.gf&&S.camps[S.gf]?S.gf:'';if(f)setCampT(f);else{T.camp='';T.scn=''}T.schk=[];saveT()}S.view='turn';S.open=null;render();music();scrollTo(0,0)}
@@ -1658,7 +1676,7 @@ document.addEventListener('click',e=>{
   else if(a==='ph-view'){const u=PH.urls[id];if(u)openSheet(`<h2>Foto de la partida</h2><img src="${u}" alt="Foto de la partida" style="width:100%;border-radius:12px;display:block"><div class="foot"><button type="button" data-act="close">Cerrar</button></div>`,'photo')}
   else if(a==='dl-backup'){(async()=>{const withPh=$('#bkph')&&$('#bkph').checked;const m0=$('#bkm');if(withPh&&m0)m0.textContent='Preparando la copia con fotos…';
     const data={app:'cronicas-lcg',fecha:new Date().toISOString(),camps:S.camps,games:S.games,decks:S.decks};if(withPh)data.fotos=await photoBackup();
-    const blob=new Blob([JSON.stringify(data,null,withPh?0:1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='cronicas-lcg-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);setBk({at:Date.now(),snooze:0});const m=$('#bkm');if(m)m.textContent=withPh?`Copia con fotos descargada (${blob.size<1048576?Math.round(blob.size/1024)+' KB':(blob.size/1048576).toFixed(1).replace('.',',')+' MB'}).`:'Copia descargada.';else render()})()}
+    const blob=new Blob([JSON.stringify(data,null,withPh?0:1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;const fname='cronicas-lcg-'+today()+'.json';l.download=fname;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);setBk({at:Date.now(),snooze:0,dlName:fname,dlAt:Date.now()});const m=$('#bkm');if(m)m.textContent=withPh?`Copia con fotos descargada (${blob.size<1048576?Math.round(blob.size/1024)+' KB':(blob.size/1048576).toFixed(1).replace('.',',')+' MB'}).`:'Copia descargada.';else render()})()}
   else if(a==='bk-later'){setBk({snooze:Date.now()+864e5});render()}
   else if(a==='d-import'){const u=F.url.value.trim(),m=$('#dimp');m.textContent='Importando…';importRDB(u).then(x=>{const id=F.dataset.id||('rdb'+x.rid);const o={...(S.decks[id]||{created:Date.now()}),...x,id,listText:''};put('decks',o);deckForm(o);$('#dimp').textContent='Importado ✓'}).catch(err=>{m.textContent=err instanceof TypeError?'No se pudo conectar con RingsDB. Comprueba la conexión o pega la lista a mano.':(err.message||'No se pudo importar.')})}
   else if(a==='d-refresh'){const d=S.decks[id];if(d.edited&&!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se pierden los cambios: toca otra vez';b.classList.add('pri');return}
