@@ -882,8 +882,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.77';
+const APP_VERSION='1.78';
 const CHANGELOG=[
+['1.78','17/12/2026',['Ajustes: «Recursos de la comunidad», con enlaces a RingsDB, Ringsguide, Hall of Beorn, Vision of the Palantír, El refugio del dúnadan y DragnCards.']],
 ['1.77','16/12/2026',['Resumen: aviso de que al tocar un escenario se abren sus partidas.']],
 ['1.76','16/12/2026',['Resumen: las barras de escenarios, mazos y héroes muestran partidas jugadas y victorias con leyenda, y «3 de 6» en lugar de «3/6».']],
 ['1.75','16/12/2026',['Cargar una copia muestra su contenido y te deja elegir: reemplazar todo (con aviso) o añadirla a lo que tienes.','Confirmación clara al terminar de cargar, y en Copia de seguridad se ve la última copia descargada y la última cargada.','Corregido: tras cargar una copia ya no aparece el aviso de «cambios sin copia de seguridad».']],
@@ -1159,11 +1160,19 @@ function appView(){setTimeout(loadVisits,0);
   iconsHtml()+
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Música por fase</h3><p class="mut" style="margin:0 0 8px">Para ambientar la partida: cada fase del turno puede tener su propia canción. ${nMu?`${nMu} de 7 fases con música en este teléfono.`:'Sin música asignada en este teléfono.'}</p><button data-act="m-setup">Configurar música</button></div>`+
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Glosario</h3><p class="mut" style="margin:0 0 8px">Palabras clave y términos del juego, con buscador.</p><button data-act="gloss">Abrir glosario</button></div>`+
-  customHtml()+privacyHtml()+creditsHtml()+changelogHtml()+
+  customHtml()+linksHtml()+privacyHtml()+creditsHtml()+changelogHtml()+
   `<div class="card dev" style="margin-top:12px"><img src="haven.png" alt="Logo de The HAVEN" width="80" height="80"><div><div class="mut" style="font-size:14px">Desarrollado por</div><div class="devn">The HAVEN</div><a href="mailto:haven.of.outcast@gmail.com?subject=El%20Libro%20Rojo">haven.of.outcast@gmail.com</a><div class="sub" style="margin-top:2px">Fallos, ideas o sugerencias: escríbenos.</div></div></div>`+
   `<div class="card visits" id="visits" style="margin-top:12px"${VIS.n?'':' hidden'}>${visitsHtml()}</div>`+
   ((Object.keys(S.camps).length||Object.keys(S.games).length||Object.keys(S.decks).length)?`<div class="card danger" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Borrar el registro</h3><p class="mut" style="margin:0 0 8px">Elimina de este teléfono las campañas y partidas, los mazos o todo, por ejemplo para empezar de cero. La música y los iconos se conservan.</p><button data-act="wipe">Borrar…</button></div>`:'');
 }
+function linksHtml(){const R=[
+  ['RingsDB','https://ringsdb.com','Cartas, mazos y tu colección para montar mazos con lo que tienes.'],
+  ['Ringsguide','https://ringsguide.co.uk','Guía del juego y «What am I missing?» para saber qué cartas te faltan.'],
+  ['Hall of Beorn','https://hallofbeorn.com','Buscador de todas las cartas, también las de encuentro y escenario.'],
+  ['Vision of the Palantír','https://visionofthepalantir.com','Guías y consejos de cada escenario (en inglés).'],
+  ['El refugio del dúnadan','https://geografiaesdlalcg.wordpress.com','Material en español: Tomo de Atanatar, registro de campaña, fajas e iconos.'],
+  ['DragnCards','https://dragncards.com','Para jugar online con otras personas, gratis.']];
+  return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Recursos de la comunidad</h3></summary><p class="sub" style="margin:6px 0 4px">Webs útiles para complementar El Libro Rojo: aquí registras tus partidas; allí, tu colección, tus mazos o partidas online.</p><ul class="lst">${R.map(([n,u,d])=>`<li style="display:block"><a href="${u}" target="_blank" rel="noopener"><b>${n}</b></a><div class="sub">${d}</div></li>`).join('')}</ul></details>`}
 function privacyHtml(){return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Privacidad y responsabilidad</h3></summary>
   <h4>Tus datos son tuyos</h4><ul>
   <li><b>No recogemos tus datos.</b> El Libro Rojo no tiene cuentas, registro, publicidad ni seguimiento. Los desarrolladores no ven ni reciben tus campañas, partidas, mazos, fotos, música ni ningún otro dato de juego.</li>
