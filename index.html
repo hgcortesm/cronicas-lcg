@@ -822,8 +822,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.65';
+const APP_VERSION='1.66';
 const CHANGELOG=[
+['1.66','16/12/2026',['Créditos: José Manuel Sanz da su visto bueno al uso del PDF de iconos de conjuntos de encuentro.']],
 ['1.65','15/12/2026',['Recuento anónimo de visitas con GoatCounter (sin cookies ni datos personales); se explica en «Privacidad y responsabilidad».']],
 ['1.64','15/12/2026',['Ajustes: nuevo apartado «Privacidad y responsabilidad» (no se recogen datos, qué puede perderse y exención de responsabilidad).']],
 ['1.63','15/12/2026',['Tarjeta para compartir: los héroes que murieron en la partida salen en gris, con calavera y nombre tachado.']],
@@ -1108,7 +1109,7 @@ function creditsHtml(){const L=(u,t)=>`<a href="${u}" target="_blank" rel="noope
   <li><b>Dificultad de la comunidad:</b> ${L('https://lotr-lcg-quest-companion.gamersdungeon.net','LOTR LCG Quest Companion')}.</li>
   <li><b>Nombres de los escenarios en español:</b> <i>Tomo de Atanatar</i>, de José Manuel Sanz, en <a href="https://geografiaesdlalcg.wordpress.com/descargas/" target="_blank" rel="noopener">El refugio del dúnadan</a>.</li>
   <li><b>Glosario y pasos del turno:</b> explicaciones propias. Los términos en español siguen la Guía de referencia oficial de la caja básica revisada, el FAQ oficial traducido y el <i>Tomo de Atanatar</i>.</li>
-  <li><b>Iconos de los conjuntos de encuentro:</b> los carga cada usuario desde el PDF «Fajas para los conjuntos de encuentro», de José Manuel Sanz, en El refugio del dúnadan.</li>
+  <li><b>Iconos de los conjuntos de encuentro:</b> los carga cada usuario desde el PDF «Fajas para los conjuntos de encuentro», de José Manuel Sanz, en El refugio del dúnadan, con su visto bueno. ¡Gracias, José Manuel!</li>
   <li><b>Escenarios de A Long-extended Party (ALeP):</b> contenido de la comunidad, no oficial.</li>
   <li><b>Lectura del PDF de iconos:</b> ${L('https://github.com/mozilla/pdf.js','pdf.js')} (licencia Apache 2.0).</li></ul>
   <p style="font-size:15px;margin:8px 0 0">Los resúmenes de cada escenario y los textos de la app son propios. Los consejos de Vision of the Palantír se usan con permiso de su autor.</p>
