@@ -144,7 +144,7 @@ main{padding:20px 0 60px}
 .visits{display:flex;gap:14px;align-items:center}.vbig{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:34px;color:var(--gold,#c9a227);min-width:76px;text-align:center}
 .inst{border:1px solid var(--gold,#c9a227);margin-bottom:12px}
 .dev{display:flex;gap:14px;align-items:center}.dev img{width:76px;height:76px;object-fit:contain;flex:none;background:none;padding:0}@media (prefers-color-scheme:dark){.dev img{filter:drop-shadow(0 0 1.5px rgba(233,220,184,.9)) drop-shadow(0 0 6px rgba(201,162,39,.35))}}.devn{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:20px;letter-spacing:.03em}.dev a{font-size:15px;white-space:nowrap}.dev>div{min-width:0}
-.fchips{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;margin:0 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.fchips::-webkit-scrollbar{display:none}.fchip{flex:none;min-height:36px;border-radius:99px;padding:0 14px;font-size:15px;white-space:nowrap}.fchip span{opacity:.65;font-weight:400;margin-left:2px}.fchip.on{background:var(--moss,#4d7a52);color:#fff;border-color:transparent}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 10px;margin:0 0 4px}.fchip{flex:none;max-width:100%;min-height:36px;border-radius:99px;padding:0 14px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fchip span{opacity:.65;font-weight:400;margin-left:2px}.fchip.on{background:var(--moss,#4d7a52);color:#fff;border-color:transparent}
 .sfold{margin:6px 0 0}.sfold>summary{cursor:pointer;color:var(--moss,#4d7a52);font-weight:700;font-size:15px;padding:4px 0}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:92vw;background:#1f2a24;color:#f4ead3;border:1px solid #c9a227;border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.25s;z-index:99}#toast.on{opacity:1;transform:translate(-50%,0)}
 .res3{display:flex;gap:6px;justify-content:space-between;margin-top:4px}.res3 div{display:flex;flex-direction:column;align-items:center;flex:1}.res3 b{font-family:Cinzel,Georgia,serif;font-size:28px;line-height:1.1}.res3 b.rw{color:var(--moss,#4d7a52)}.res3 b.rl{color:#c0392b}.res3 b.rq{color:#8a8f86}.res3 span{font-size:12px;color:var(--mut,#777)}
@@ -882,8 +882,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.79';
+const APP_VERSION='1.80';
 const CHANGELOG=[
+['1.80','17/12/2026',['Partidas: los filtros de campaña se ven todos, en varias líneas, en vez de quedar ocultos en una fila que había que deslizar.']],
 ['1.79','17/12/2026',['Recursos de la comunidad: añadidos Susurros del Bosque Viejo, el grupo de Telegram ESDLA LCG y Rings Player.']],
 ['1.78','17/12/2026',['Ajustes: «Recursos de la comunidad», con enlaces a RingsDB, Ringsguide, Hall of Beorn, Vision of the Palantír, El refugio del dúnadan y DragnCards.']],
 ['1.77','16/12/2026',['Resumen: aviso de que al tocar un escenario se abren sus partidas.']],
