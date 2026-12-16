@@ -882,8 +882,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.78';
+const APP_VERSION='1.79';
 const CHANGELOG=[
+['1.79','17/12/2026',['Recursos de la comunidad: añadidos Susurros del Bosque Viejo, el grupo de Telegram ESDLA LCG y Rings Player.']],
 ['1.78','17/12/2026',['Ajustes: «Recursos de la comunidad», con enlaces a RingsDB, Ringsguide, Hall of Beorn, Vision of the Palantír, El refugio del dúnadan y DragnCards.']],
 ['1.77','16/12/2026',['Resumen: aviso de que al tocar un escenario se abren sus partidas.']],
 ['1.76','16/12/2026',['Resumen: las barras de escenarios, mazos y héroes muestran partidas jugadas y victorias con leyenda, y «3 de 6» en lugar de «3/6».']],
@@ -1171,7 +1172,10 @@ function linksHtml(){const R=[
   ['Hall of Beorn','https://hallofbeorn.com','Buscador de todas las cartas, también las de encuentro y escenario.'],
   ['Vision of the Palantír','https://visionofthepalantir.com','Guías y consejos de cada escenario (en inglés).'],
   ['El refugio del dúnadan','https://geografiaesdlalcg.wordpress.com','Material en español: Tomo de Atanatar, registro de campaña, fajas e iconos.'],
-  ['DragnCards','https://dragncards.com','Para jugar online con otras personas, gratis.']];
+  ['Susurros del Bosque Viejo','https://www.susurrosdelbosqueviejo.com/','Blog en español: mazos, análisis de escenarios, trasfondo y material no oficial.'],
+  ['Grupo de Telegram ESDLA LCG','https://t.me/ESDLALCGESP','La comunidad hispanohablante: dudas de reglas, mazos y gente con quien jugar.'],
+  ['DragnCards','https://dragncards.com','Para jugar online con otras personas en el navegador, gratis (en inglés).'],
+  ['Rings Player','https://ringsplayer.app','Otra plataforma para jugar online (en inglés).']];
   return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Recursos de la comunidad</h3></summary><p class="sub" style="margin:6px 0 4px">Webs útiles para complementar El Libro Rojo: aquí registras tus partidas; allí, tu colección, tus mazos o partidas online.</p><ul class="lst">${R.map(([n,u,d])=>`<li style="display:block"><a href="${u}" target="_blank" rel="noopener"><b>${n}</b></a><div class="sub">${d}</div></li>`).join('')}</ul></details>`}
 function privacyHtml(){return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Privacidad y responsabilidad</h3></summary>
   <h4>Tus datos son tuyos</h4><ul>
