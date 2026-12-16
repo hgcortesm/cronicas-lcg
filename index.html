@@ -551,9 +551,11 @@ function gameList(){
   const scns=[...new Set(gs.map(g=>g.scenario).filter(Boolean))].sort((a,b)=>(esName(a)||a).localeCompare(esName(b)||b,'es'));
   let sc=S.gs||'';if(sc&&!scns.includes(sc))sc='';
   const vis=gs.filter(g=>(f==='all'||(f==='loose'?isLoose(g):g.campaignId===f))&&(!sc||g.scenario===sc));
-  const sel=`<div class="gsel"><select id="gscn" aria-label="Filtrar por escenario"><option value="">Escenario: todos</option>${scns.map(x=>`<option value="${esc(x)}"${x===sc?' selected':''}>${esc(esName(x)||x)} (${gs.filter(g=>g.scenario===x).length})</option>`).join('')}</select>${f!=='all'||sc?'<button class="clrf" data-act="gclear">✕ Quitar filtros</button>':''}</div>`;
+  const o=(k,t)=>`<option value="${esc(k)}"${f===k?' selected':''}>${esc(t)} (${n(k)})</option>`;
+  const csel=`<div class="gsel"><select id="gcamp" aria-label="Filtrar por campaña">${o('all','Todas las partidas')}${o('loose','Solo sueltas')}${camps.length?`<optgroup label="Campañas">${camps.map(c=>o(c.id,c.name||'Campaña')).join('')}</optgroup>`:''}</select></div>`;
+  const sel=`<div class="gsel"><select id="gscn" aria-label="Filtrar por escenario"><option value="">Todos los escenarios</option>${scns.map(x=>`<option value="${esc(x)}"${x===sc?' selected':''}>${esc(esName(x)||x)} (${gs.filter(g=>g.scenario===x).length})</option>`).join('')}</select>${f!=='all'||sc?'<button class="clrf" data-act="gclear">✕ Quitar filtros</button>':''}</div>`;
   const av=S.gv==='album';const seg=`<div class="seg" role="tablist"><button data-act="gview" data-v="list" aria-pressed="${!av}" class="${av?'':'on'}">Lista</button><button data-act="gview" data-v="album" aria-pressed="${av}" class="${av?'on':''}">Álbum</button></div>`;
-  const head=h+`<div class="fchips">${chip('all','Todas')}${chip('loose','Sueltas')}${camps.map(c=>chip(c.id,c.name||'Campaña')).join('')}</div>`+sel+seg;
+  const head=h+csel+sel+seg;
   if(av){const cids=f==='loose'?[]:[...new Set(vis.map(g=>g.campaignId).filter(id=>id&&S.camps[id]))];
     ALB=[...cids.map(id=>({t:'c',id})),...vis.map(g=>({t:'g',id:g.id}))];
     setTimeout(albQueue,50);
@@ -882,9 +884,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.80';
+const APP_VERSION='1.81';
 const CHANGELOG=[
-['1.80','17/12/2026',['Partidas: los filtros de campaña se ven todos, en varias líneas, en vez de quedar ocultos en una fila que había que deslizar.']],
+['1.81','17/12/2026',['Partidas: el filtro de campaña es ahora una lista desplegable (Todas · Solo sueltas · cada campaña), igual que la de escenarios.']],
 ['1.79','17/12/2026',['Recursos de la comunidad: añadidos Susurros del Bosque Viejo, el grupo de Telegram ESDLA LCG y Rings Player.']],
 ['1.78','17/12/2026',['Ajustes: «Recursos de la comunidad», con enlaces a RingsDB, Ringsguide, Hall of Beorn, Vision of the Palantír, El refugio del dúnadan y DragnCards.']],
 ['1.77','16/12/2026',['Resumen: aviso de que al tocar un escenario se abren sus partidas.']],
@@ -1708,7 +1710,8 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset&&t.dataset.icpdf&&t.files&&t.files[0]){const m=x=>{const el=$('#icm');if(el)el.textContent=x};loadIconsPdf(t.files[0],m).then(n=>{render();setTimeout(()=>m(n+' iconos cargados ✓'),0)}).catch(err=>m(err.message||'No se pudo leer el PDF.'));return}
   if(t.id==='ts'){T.scn=t.value;saveT();render()}
   else if(t.id==='tc'){setCampT(t.value);saveT();render()}
-  else if(t.id==='gscn'){S.gs=t.value;render()}});
+  else if(t.id==='gscn'){S.gs=t.value;render()}
+  else if(t.id==='gcamp'){S.gf=t.value;render()}});
 document.addEventListener('input',e=>{if(e.target.id==='wpc'||e.target.id==='wpg'||e.target.id==='wpd'){wipeUpd();return}if(e.target.id==='hq'){dhResults();return}if(e.target.id==='gq'){const q=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll('.gitem').forEach(x=>{const ok=!q||x.dataset.q.includes(q);x.hidden=!ok;if(ok)n++});document.querySelectorAll('.gsec').forEach(sec=>sec.hidden=![...sec.querySelectorAll('.gitem')].some(x=>!x.hidden));$('#gnone').hidden=n>0;return}if(e.target.id==='mvol'){M.vol=+e.target.value;saveM();if(!M.a[M.ai].paused)vol(M.ai,M.vol,80)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();else if($('#sheet').hidden&&S.view==='turn'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();tMove(1)}else if(e.key==='ArrowLeft')tMove(-1)}});
 
