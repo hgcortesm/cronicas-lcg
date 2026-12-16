@@ -122,8 +122,8 @@ main{padding:20px 0 60px}
 .sec p{margin:0;white-space:pre-wrap}
 .clist{display:grid;gap:6px}
 .clist div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.hb{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.5em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
-.hb i{display:block;height:14px;border-radius:7px;background:var(--moss)}
+.hb{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.hb i{display:block;height:14px;border-radius:7px}.hb i.pl{background:rgba(127,127,127,.45);overflow:hidden}.hb i.wn{background:var(--moss)}.lg{display:inline-block;width:12px;height:10px;border-radius:3px;vertical-align:middle}.lg.pl{background:rgba(127,127,127,.45)}.lg.wn{background:var(--moss)}
 .hb b{display:block;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
 .empty{text-align:center;padding:40px 16px}
 .empty h3{font-size:22px;margin-bottom:8px}
@@ -882,8 +882,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.75';
+const APP_VERSION='1.76';
 const CHANGELOG=[
+['1.76','16/12/2026',['Resumen: las barras de escenarios, mazos y héroes muestran partidas jugadas y victorias con leyenda, y «3 de 6» en lugar de «3/6».']],
 ['1.75','16/12/2026',['Cargar una copia muestra su contenido y te deja elegir: reemplazar todo (con aviso) o añadirla a lo que tienes.','Confirmación clara al terminar de cargar, y en Copia de seguridad se ve la última copia descargada y la última cargada.','Corregido: tras cargar una copia ya no aparece el aviso de «cambios sin copia de seguridad».']],
 ['1.74','16/12/2026',['El Álbum ahora es tu colección de tarjetas: las de cada partida y los diarios de campaña, generadas al momento y siempre al día. Se deslizan a pantalla completa y se comparten desde ahí.']],
 ['1.73','16/12/2026',['Partidas: vista Álbum con las fotos de las partidas en cuadrícula; se abren a pantalla completa y se deslizan.','El Álbum respeta los filtros y, filtrando una campaña, ofrece su diario.']],
@@ -1236,7 +1237,7 @@ function iconsHtml(){const n=Object.keys(ICON).length;return `<div class="card" 
 function customHtml(){const cc=customCards();if(!cc.length)return'';
   return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Tus cartas</h3><p class="mut" style="margin:0 0 6px">Ayudas y cargas personalizadas. Renombrar o borrar aquí las cambia en todas tus campañas y partidas.</p>
   ${cc.map(c=>`<div class="ccrow">${cardTag(c)}<span class="nm">${esc(c.name)} <span class="mut">· ${c.n} ${c.n===1?'vez':'veces'}</span></span><button data-act="cc-ren" data-t="${esc(c.type)}" data-n="${esc(c.name)}">Renombrar</button><button data-act="cc-del" data-t="${esc(c.type)}" data-n="${esc(c.name)}">Borrar</button></div>`).join('')}</div>`}
-function bars(rows,max){return rows.map(([k,n,v])=>`<div class="hb"><span>${esc(k)}</span><b><i style="width:${Math.max(4,n/max*100)}%"></i></b><span class="mut">${v}/${n}</span></div>`).join('')}
+function bars(rows,max){return rows.map(([k,n,v])=>`<div class="hb" title="${v} victorias en ${n} partidas"><span>${esc(k)}</span><b><i class="pl" style="width:${Math.max(4,n/max*100)}%"><i class="wn" style="width:${n?v/n*100:0}%"></i></i></b><span class="mut">${v} de ${n}</span></div>`).join('')}
 function stats(){
   const gs=Object.values(S.games);
   let h=`<div class="bar"><h2>Resumen</h2></div>`;
@@ -1249,7 +1250,7 @@ function stats(){
       hs.forEach(x=>{(byH[x]??=[0,0])[0]++;if(win)byH[x][1]++});const dn=p.deck||(d&&d.name);if(dn){(byD[dn]??=[0,0])[0]++;if(win)byD[dn][1]++}})});
   const top=o=>Object.entries(o).map(([k,[n,v]])=>[k,n,v]).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const s=top(byS).map(([k,n,v])=>[esName(k)||k,n,v]),hr=top(byH),dk=top(byD);
-  const blk=(t,r,e)=>`<div class="card"><h3 style="font-size:18px;margin-bottom:8px">${t}</h3>${r.length?bars(r,r[0][1])+'<p class="mut">victorias / partidas</p>':`<p class="mut">${e}</p>`}</div>`;
+  const blk=(t,r,e)=>`<div class="card"><h3 style="font-size:18px;margin-bottom:2px">${t}</h3>${r.length?'<p class="sub" style="margin:0 0 8px"><span class="lg pl"></span> partidas jugadas · <span class="lg wn"></span> victorias · «3 de 6» = 3 victorias en 6 partidas</p>'+bars(r,r[0][1]):`<p class="mut">${e}</p>`}</div>`;
   return h+`<div class="kpis"><div class="card"><div class="mut">Partidas</div><div class="big">${gs.length}</div></div>
   <div class="card"><div class="mut">Victorias</div><div class="big">${Math.round(w.length/gs.length*100)}%</div><div class="mut">${w.length} de ${gs.length}</div></div>
   ${(()=>{const L=gs.filter(g=>g.result==='loss').length,Q=gs.filter(g=>g.result==='quit').length;return `<div class="card"><div class="mut">Resultados</div><div class="res3"><div><b class="rw">${w.length}</b><span>${w.length===1?'victoria':'victorias'}</span></div><div><b class="rl">${L}</b><span>${L===1?'derrota':'derrotas'}</span></div><div><b class="rq">${Q}</b><span>${Q===1?'abandono':'abandonos'}</span></div></div></div>`})()}
@@ -1272,7 +1273,7 @@ function moreStats(gs){
   ${rr.length?`<div class="card"><div class="mut">Rondas por victoria</div><div class="big">${(rr.reduce((a,b)=>a+b,0)/rr.length).toFixed(1).replace('.',',')}</div><div class="mut">media; récord ${Math.min(...rr)}</div></div>`:''}</div>`;
   // progreso por ciclo
   const cyc=SCN.map(([c,l])=>{const w=l.filter(n=>won.has(n)).length,pl=l.filter(n=>played.has(n)).length;return[c,l.length,w,pl]}).filter(r=>r[3]);
-  const cycH=cyc.length?`<div class="card"><h3 style="font-size:18px;margin-bottom:8px">Progreso por ciclo</h3>${cyc.map(([c,n,w])=>`<div class="hb"><span>${esc(c)}</span><b><i style="width:${Math.max(4,w/n*100)}%;background:${w===n?'#c9a227':'var(--moss)'}"></i></b><span class="mut">${w}/${n}</span></div>`).join('')}<p class="mut">escenarios ganados / del ciclo · dorado: ciclo completo</p></div>`:'';
+  const cycH=cyc.length?`<div class="card"><h3 style="font-size:18px;margin-bottom:8px">Progreso por ciclo</h3>${cyc.map(([c,n,w])=>`<div class="hb"><span>${esc(c)}</span><b><i style="width:${Math.max(4,w/n*100)}%;background:${w===n?'#c9a227':'var(--moss)'}"></i></b><span class="mut">${w} de ${n}</span></div>`).join('')}<p class="mut">«2 de 6» = 2 escenarios superados de los 6 del ciclo · en dorado, ciclo completo</p></div>`:'';
   // escenarios duros y pendientes
   const byS={};gs.forEach(g=>{const k=g.scenario;if(!k)return;(byS[k]??=[0,0])[0]++;if(g.result==='win')byS[k][1]++});
   const hard=Object.entries(byS).filter(([,[n,v]])=>n-v>=1).sort((a,b)=>(b[1][0]-b[1][1])-(a[1][0]-a[1][1])||a[1][1]/a[1][0]-b[1][1]/b[1][0]).slice(0,5);
