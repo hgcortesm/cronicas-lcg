@@ -823,8 +823,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.69';
+const APP_VERSION='1.70';
 const CHANGELOG=[
+['1.70','16/12/2026',['El recuento de Ajustes muestra «visitas a El Libro Rojo», que es lo que mide.']],
 ['1.69','16/12/2026',['Corregido: el recuento de aperturas no se actualizaba mientras la app seguía abierta en segundo plano.']],
 ['1.68','16/12/2026',['Recuento de aperturas con un texto más cercano.']],
 ['1.67','16/12/2026',['Ajustes: recuento de aperturas de El Libro Rojo (anónimo, se actualiza solo).']],
@@ -1080,7 +1081,7 @@ async function shareCanvas(title,mk,fname,alt){
 }
 let SHARE=null;
 const VIS=(()=>{try{return JSON.parse(localStorage.getItem('lcg-visitas')||'{}')}catch(e){return{}}})();let VISF=false;
-function visitsHtml(){return `<div class="vbig">${esc(VIS.n||'')}</div><div><b>veces se ha abierto El Libro Rojo</b><div class="sub">¡Gracias por acompañarnos en esta aventura por la Tierra Media!</div></div>`}
+function visitsHtml(){return `<div class="vbig">${esc(VIS.n||'')}</div><div><b>visitas a El Libro Rojo</b><div class="sub">¡Gracias por acompañarnos en esta aventura por la Tierra Media!</div></div>`}
 function loadVisits(){const now=Date.now();if(!navigator.onLine||(VISF&&now-VISF<5*60e3))return;VISF=now;
   fetch('https://librorojo.goatcounter.com/counter/TOTAL.json?t='+Math.floor(now/60e3),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.count)return;VIS.n=String(j.count).replace(/,/g,'.');VIS.at=Date.now();try{localStorage.setItem('lcg-visitas',JSON.stringify(VIS))}catch(e){}
     const el=$('#visits');if(el){el.innerHTML=visitsHtml();el.hidden=false}}).catch(()=>{})}
