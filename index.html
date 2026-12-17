@@ -339,7 +339,9 @@ let QIC={};
 async function saveQIcon(k,file){const url=await new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');const r=Math.min(96/im.width,96/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(96-w)/2,(96-h)/2,w,h);URL.revokeObjectURL(u);res(c.toDataURL('image/png'))};im.onerror=()=>rej(new Error('No se pudo leer la imagen.'));im.src=u});
   if(url)QIC[k]=url;else delete QIC[k];const db=await idbI();await new Promise((res,rej)=>{const t=db.transaction('i','readwrite');t.objectStore('i').put(QIC,'q');t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 async function delQIcons(){QIC={};const db=await idbI();await new Promise(res=>{const t=db.transaction('i','readwrite');t.objectStore('i').delete('q');t.oncomplete=res;t.onerror=res})}
-const qIco=k=>QIC[k]?`<img class="qi" src="${QIC[k]}" alt="">`:QI[k];
+const QDEF={};
+[['w','iconos/voluntad.png'],['t','iconos/amenaza.png']].forEach(([k,f])=>{const im=new Image();im.onload=()=>{QDEF[k]=f;render()};im.src=f});
+const qIco=k=>{const u=QIC[k]||QDEF[k];return u?`<img class="qi" src="${u}" alt="">`:QI[k]};
 async function loadIconsPdf(file,msg){
   msg('Leyendo el PDF…');
   const pdfjs=await import('./lib/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=new URL('./lib/pdf.worker.min.mjs',location.href).href;
@@ -909,8 +911,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.84';
+const APP_VERSION='1.85';
 const CHANGELOG=[
+['1.85','17/12/2026',['Recuento de la misión: si la app incluye los archivos iconos/voluntad.png e iconos/amenaza.png, los usa por defecto.']],
 ['1.84','17/12/2026',['Ajustes → Iconos: puedes elegir tus propias imágenes para la Voluntad y la Amenaza del Recuento de la misión.']],
 ['1.83','17/12/2026',['Jugar · fase de Misión: recuento de Voluntad comprometida frente a Amenaza en preparación, con el resultado (fichas de progreso o subida de Amenaza) y un botón para aplicar la subida a todos. Se pone a 0 en cada ronda. Sugerencia de Jesús Mora, ¡gracias!']],
 ['1.82','17/12/2026',['Campañas: lista para ordenarlas por última partida jugada, fecha de creación (recientes o antiguas), nombre o escenarios superados. La app recuerda tu elección.']],
@@ -1279,7 +1282,7 @@ function guideHtml(){
   <li>Con la pantalla siempre encendida el móvil gasta más batería; se desactiva sola al salir de Jugar.</li>
   <li>Toca cualquier retrato de héroe, en cualquier pestaña, para ver su carta.</li></ul></details>`}
 function iconsHtml(){const n=Object.keys(ICON).length;return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Iconos</h3><h4 style="margin:6px 0 4px">Conjuntos de encuentro</h4><p class="mut" style="margin:0 0 8px">${n?`${n} iconos cargados en este teléfono.`:`Descarga el PDF «Fajas para los conjuntos de encuentro» de <a href="https://geografiaesdlalcg.wordpress.com/descargas/" target="_blank" rel="noopener">El refugio del dúnadan</a>, guárdalo en el teléfono (Archivos/iCloud en iPhone, Descargas en Android) y elígelo aquí. La app recorta los iconos y los guarda; solo hace falta una vez.`}</p><label class="mfile">${n?'Volver a cargar el PDF':'Cargar iconos desde el PDF'}<input type="file" accept=".pdf,application/pdf" data-icpdf="1"></label><p class="mut" id="icm" style="margin:6px 0 0"></p>
-  <h4 style="margin:14px 0 4px">Voluntad y Amenaza</h4><p class="mut" style="margin:0 0 8px">Para el Recuento de la misión. Por defecto se usan una estrella y una llama; si lo prefieres, elige tus propias imágenes (PNG con fondo transparente, guardadas en el teléfono).</p>
+  <h4 style="margin:14px 0 4px">Voluntad y Amenaza</h4><p class="mut" style="margin:0 0 8px">Para el Recuento de la misión. ${QDEF.w||QDEF.t?'Por defecto se usan los iconos de la app':'Por defecto se usan una estrella y una llama'}; si lo prefieres, elige tus propias imágenes (PNG con fondo transparente, guardadas en el teléfono).</p>
   <div class="qrow" style="border:0">${qIco('w')}<div class="ql"><b>Voluntad</b></div><label class="mfile">Elegir imagen<input type="file" accept="image/*" data-qic="w"></label></div>
   <div class="qrow" style="border:0">${qIco('t')}<div class="ql"><b>Amenaza</b></div><label class="mfile">Elegir imagen<input type="file" accept="image/*" data-qic="t"></label></div>
   ${QIC.w||QIC.t?'<button data-act="qic-del" style="margin-top:6px">Volver a los iconos de la app</button>':''}</div>`}
