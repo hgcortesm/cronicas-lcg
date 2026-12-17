@@ -138,7 +138,7 @@ main{padding:20px 0 60px}
 #lb img{max-width:100%;max-height:72vh;object-fit:contain;border-radius:10px}.lbc{text-align:center;margin-top:12px;font-size:16px}.lbc .sub{color:#b9c7b4}.lbc button{background:rgba(255,255,255,.1);color:#f4ead3;border-color:rgba(255,255,255,.25)}
 .lbx,.lbp,.lbn{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:50%;width:44px;height:44px;min-height:0;padding:0;font-size:22px}.lbx{top:calc(10px + env(safe-area-inset-top));right:12px}.lbp{left:8px;top:45%}.lbn{right:8px;top:45%;font-size:26px}.lbp{font-size:26px}
 .row.flash{animation:fl 1.6s}@keyframes fl{0%,60%{background:rgba(201,162,39,.25)}100%{background:transparent}}
-.qbox{margin:12px 0}.qrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--soft)}.qi{width:30px;height:30px;flex:none}.ql{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}.ql .mut{font-size:13px}.qb{display:flex;align-items:center;gap:4px;flex:none}.qb button{min-width:36px;min-height:38px;padding:0 6px;font-size:15px}.qv{font-family:Cinzel,serif;font-size:24px;min-width:34px;text-align:center}.qres{margin:8px 0;font-size:15px}.qres.ok{color:var(--moss)}.qres.ko{color:#c93a2e}
+.qbox{margin:12px 0}.qrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--soft)}.qi{width:30px;height:30px;flex:none;object-fit:contain}.ql{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}.ql .mut{font-size:13px}.qb{display:flex;align-items:center;gap:4px;flex:none}.qb button{min-width:36px;min-height:38px;padding:0 6px;font-size:15px}.qv{font-family:Cinzel,serif;font-size:24px;min-width:34px;text-align:center}.qres{margin:8px 0;font-size:15px}.qres.ok{color:var(--moss)}.qres.ko{color:#c93a2e}
 .gsel{display:flex;gap:8px;align-items:center;margin:0 0 12px}.gsel select{flex:1;min-width:0}.clrf{flex:none;min-height:40px;font-size:14px;padding:0 12px;white-space:nowrap}
 .ssum{border:1px solid var(--gold,#c9a227)}.scols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scol{background:rgba(127,127,127,.08);border-radius:10px;padding:8px 10px}
 .hlink{background:none;border:0;padding:0;min-height:0;font:inherit;font-weight:700;color:var(--moss,#4d7a52);text-align:left;cursor:pointer}#sheet .hlink{pointer-events:none;color:inherit}
@@ -334,6 +334,12 @@ const EHDR={"Core Set / Revised Core": 0, "The Dark of Mirkwood": 0, "Shadows of
 let ICON={};
 function idbI(){return new Promise((res,rej)=>{try{const r=indexedDB.open('lcg-iconos',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 (async()=>{try{const db=await idbI();const t=db.transaction('i','readonly');const st=t.objectStore('i');const rq=st.get('all');rq.onsuccess=()=>{if(rq.result){ICON=rq.result;render()}}}catch(e){}})();
+let QIC={};
+(async()=>{try{const db=await idbI();const rq=db.transaction('i','readonly').objectStore('i').get('q');rq.onsuccess=()=>{if(rq.result){QIC=rq.result;render()}}}catch(e){}})();
+async function saveQIcon(k,file){const url=await new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');const r=Math.min(96/im.width,96/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(96-w)/2,(96-h)/2,w,h);URL.revokeObjectURL(u);res(c.toDataURL('image/png'))};im.onerror=()=>rej(new Error('No se pudo leer la imagen.'));im.src=u});
+  if(url)QIC[k]=url;else delete QIC[k];const db=await idbI();await new Promise((res,rej)=>{const t=db.transaction('i','readwrite');t.objectStore('i').put(QIC,'q');t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function delQIcons(){QIC={};const db=await idbI();await new Promise(res=>{const t=db.transaction('i','readwrite');t.objectStore('i').delete('q');t.oncomplete=res;t.onerror=res})}
+const qIco=k=>QIC[k]?`<img class="qi" src="${QIC[k]}" alt="">`:QI[k];
 async function loadIconsPdf(file,msg){
   msg('Leyendo el PDF…');
   const pdfjs=await import('./lib/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=new URL('./lib/pdf.worker.min.mjs',location.href).href;
@@ -795,7 +801,7 @@ const QI={w:'<svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12
   t:'<svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6.5 6 12a6 6 0 0 1-12 0c0-3 1.6-4.6 3-6 .3 2 1.3 3 2.4 3C10.6 8 11 5 12 2z" fill="#c93a2e" stroke="#7a1f17" stroke-width="1"/></svg>'};
 function questBox(){if(T.qr!==T.round){T.qr=T.round;T.qw=0;T.qt=0;T.qa=0;saveT()}
   const w=T.qw||0,t=T.qt||0,d=w-t;
-  const row=(k,lab,sub,v)=>`<div class="qrow">${QI[k]}<div class="ql"><b>${lab}</b><span class="mut">${sub}</span></div><div class="qb"><button data-act="t-q" data-k="${k}" data-d="-5" aria-label="${lab}: restar 5">−5</button><button data-act="t-q" data-k="${k}" data-d="-1" aria-label="${lab}: restar 1">−</button><b class="qv">${v}</b><button data-act="t-q" data-k="${k}" data-d="1" aria-label="${lab}: sumar 1">+</button><button data-act="t-q" data-k="${k}" data-d="5" aria-label="${lab}: sumar 5">+5</button></div></div>`;
+  const row=(k,lab,sub,v)=>`<div class="qrow">${qIco(k)}<div class="ql"><b>${lab}</b><span class="mut">${sub}</span></div><div class="qb"><button data-act="t-q" data-k="${k}" data-d="-5" aria-label="${lab}: restar 5">−5</button><button data-act="t-q" data-k="${k}" data-d="-1" aria-label="${lab}: restar 1">−</button><b class="qv">${v}</b><button data-act="t-q" data-k="${k}" data-d="1" aria-label="${lab}: sumar 1">+</button><button data-act="t-q" data-k="${k}" data-d="5" aria-label="${lab}: sumar 5">+5</button></div></div>`;
   const act=T.pl.slice(0,T.n).filter(p=>num(p.threat)<50).length;
   const res=!w&&!t?'<p class="mut qres">Suma la Voluntad de los personajes comprometidos y la Amenaza de las cartas del área de preparación.</p>'
    :d>0?`<p class="qres ok">✓ Éxito: coloca <b>${d}</b> ${d===1?'ficha':'fichas'} de progreso (primero en la localización activa, si hay).</p>`
@@ -903,8 +909,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.83';
+const APP_VERSION='1.84';
 const CHANGELOG=[
+['1.84','17/12/2026',['Ajustes → Iconos: puedes elegir tus propias imágenes para la Voluntad y la Amenaza del Recuento de la misión.']],
 ['1.83','17/12/2026',['Jugar · fase de Misión: recuento de Voluntad comprometida frente a Amenaza en preparación, con el resultado (fichas de progreso o subida de Amenaza) y un botón para aplicar la subida a todos. Se pone a 0 en cada ronda. Sugerencia de Jesús Mora, ¡gracias!']],
 ['1.82','17/12/2026',['Campañas: lista para ordenarlas por última partida jugada, fecha de creación (recientes o antiguas), nombre o escenarios superados. La app recuerda tu elección.']],
 ['1.81','17/12/2026',['Partidas: el filtro de campaña es ahora una lista desplegable (Todas · Solo sueltas · cada campaña), igual que la de escenarios.']],
@@ -1271,7 +1278,11 @@ function guideHtml(){
   <li>Las fotos, la música y los iconos ocupan espacio y se guardan solo en este teléfono; la copia de seguridad puede incluir las fotos si marcas la casilla.</li>
   <li>Con la pantalla siempre encendida el móvil gasta más batería; se desactiva sola al salir de Jugar.</li>
   <li>Toca cualquier retrato de héroe, en cualquier pestaña, para ver su carta.</li></ul></details>`}
-function iconsHtml(){const n=Object.keys(ICON).length;return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Iconos de conjuntos</h3><p class="mut" style="margin:0 0 8px">${n?`${n} iconos cargados en este teléfono.`:`Descarga el PDF «Fajas para los conjuntos de encuentro» de <a href="https://geografiaesdlalcg.wordpress.com/descargas/" target="_blank" rel="noopener">El refugio del dúnadan</a>, guárdalo en el teléfono (Archivos/iCloud en iPhone, Descargas en Android) y elígelo aquí. La app recorta los iconos y los guarda; solo hace falta una vez.`}</p><label class="mfile">${n?'Volver a cargar el PDF':'Cargar iconos desde el PDF'}<input type="file" accept=".pdf,application/pdf" data-icpdf="1"></label><p class="mut" id="icm" style="margin:6px 0 0"></p></div>`}
+function iconsHtml(){const n=Object.keys(ICON).length;return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Iconos</h3><h4 style="margin:6px 0 4px">Conjuntos de encuentro</h4><p class="mut" style="margin:0 0 8px">${n?`${n} iconos cargados en este teléfono.`:`Descarga el PDF «Fajas para los conjuntos de encuentro» de <a href="https://geografiaesdlalcg.wordpress.com/descargas/" target="_blank" rel="noopener">El refugio del dúnadan</a>, guárdalo en el teléfono (Archivos/iCloud en iPhone, Descargas en Android) y elígelo aquí. La app recorta los iconos y los guarda; solo hace falta una vez.`}</p><label class="mfile">${n?'Volver a cargar el PDF':'Cargar iconos desde el PDF'}<input type="file" accept=".pdf,application/pdf" data-icpdf="1"></label><p class="mut" id="icm" style="margin:6px 0 0"></p>
+  <h4 style="margin:14px 0 4px">Voluntad y Amenaza</h4><p class="mut" style="margin:0 0 8px">Para el Recuento de la misión. Por defecto se usan una estrella y una llama; si lo prefieres, elige tus propias imágenes (PNG con fondo transparente, guardadas en el teléfono).</p>
+  <div class="qrow" style="border:0">${qIco('w')}<div class="ql"><b>Voluntad</b></div><label class="mfile">Elegir imagen<input type="file" accept="image/*" data-qic="w"></label></div>
+  <div class="qrow" style="border:0">${qIco('t')}<div class="ql"><b>Amenaza</b></div><label class="mfile">Elegir imagen<input type="file" accept="image/*" data-qic="t"></label></div>
+  ${QIC.w||QIC.t?'<button data-act="qic-del" style="margin-top:6px">Volver a los iconos de la app</button>':''}</div>`}
 function customHtml(){const cc=customCards();if(!cc.length)return'';
   return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Tus cartas</h3><p class="mut" style="margin:0 0 6px">Ayudas y cargas personalizadas. Renombrar o borrar aquí las cambia en todas tus campañas y partidas.</p>
   ${cc.map(c=>`<div class="ccrow">${cardTag(c)}<span class="nm">${esc(c.name)} <span class="mut">· ${c.n} ${c.n===1?'vez':'veces'}</span></span><button data-act="cc-ren" data-t="${esc(c.type)}" data-n="${esc(c.name)}">Renombrar</button><button data-act="cc-del" data-t="${esc(c.type)}" data-n="${esc(c.name)}">Borrar</button></div>`).join('')}</div>`}
@@ -1702,6 +1713,7 @@ document.addEventListener('click',e=>{
   else if(a==='m-rm'){setTrack(+b.dataset.i,null).then(musicForm)}
   else if(a==='t-chk'){e.preventDefault();const i=+b.dataset.i;T.chk=T.chk||[];T.chk=T.chk.includes(i)?T.chk.filter(x=>x!==i):[...T.chk,i];saveT();render()}
   else if(a==='t-q'){const k=b.dataset.k==='w'?'qw':'qt';T[k]=Math.max(0,(T[k]||0)+ +b.dataset.d);T.qa=0;saveT();render()}
+  else if(a==='qic-del'){delQIcons().then(()=>{render();toast('Iconos de la app restaurados')})}
   else if(a==='t-q0'){T.qw=0;T.qt=0;T.qa=0;saveT();render()}
   else if(a==='t-qapply'){const d=(T.qt||0)-(T.qw||0);if(d>0&&!T.qa){T.pl.slice(0,T.n).forEach(p=>{if(num(p.threat)<50)p.threat=num(p.threat)+d});T.qa=1;saveT();render();toast(`Amenaza +${d}`)}}
   else if(a==='t-round'){T.round=Math.max(1,T.round+ +b.dataset.d);saveT();render()}
@@ -1731,6 +1743,7 @@ document.addEventListener('click',e=>{
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.qic&&t.files&&t.files[0]){saveQIcon(t.dataset.qic,t.files[0]).then(()=>{render();toast('Icono guardado ✓')}).catch(err=>toast(err.message||'No se pudo guardar.'));return}
   if(t.dataset&&t.dataset.icpdf&&t.files&&t.files[0]){const m=x=>{const el=$('#icm');if(el)el.textContent=x};loadIconsPdf(t.files[0],m).then(n=>{render();setTimeout(()=>m(n+' iconos cargados ✓'),0)}).catch(err=>m(err.message||'No se pudo leer el PDF.'));return}
   if(t.id==='ts'){T.scn=t.value;saveT();render()}
   else if(t.id==='tc'){setCampT(t.value);saveT();render()}
