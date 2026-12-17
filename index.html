@@ -340,7 +340,7 @@ async function saveQIcon(k,file){const url=await new Promise((res,rej)=>{const i
   if(url)QIC[k]=url;else delete QIC[k];const db=await idbI();await new Promise((res,rej)=>{const t=db.transaction('i','readwrite');t.objectStore('i').put(QIC,'q');t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 async function delQIcons(){QIC={};const db=await idbI();await new Promise(res=>{const t=db.transaction('i','readwrite');t.objectStore('i').delete('q');t.oncomplete=res;t.onerror=res})}
 const QDEF={};
-[['w','iconos/voluntad.png'],['t','iconos/amenaza.png']].forEach(([k,f])=>{const im=new Image();im.onload=()=>{QDEF[k]=f;render()};im.src=f});
+[['w','voluntad'],['t','amenaza']].forEach(([k,n])=>{const tr=ex=>{if(!ex.length)return;const f='iconos/'+n+ex[0],im=new Image();im.onload=()=>{QDEF[k]=f;render()};im.onerror=()=>tr(ex.slice(1));im.src=f};tr(['.png','.PNG'])});
 const qIco=k=>{const u=QIC[k]||QDEF[k];return u?`<img class="qi" src="${u}" alt="">`:QI[k]};
 async function loadIconsPdf(file,msg){
   msg('Leyendo el PDF…');
@@ -911,8 +911,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.85';
+const APP_VERSION='1.86';
 const CHANGELOG=[
+['1.86','17/12/2026',['Los iconos de Voluntad y Amenaza se reconocen también con la extensión en mayúsculas (.PNG).']],
 ['1.85','17/12/2026',['Recuento de la misión: si la app incluye los archivos iconos/voluntad.png e iconos/amenaza.png, los usa por defecto.']],
 ['1.84','17/12/2026',['Ajustes → Iconos: puedes elegir tus propias imágenes para la Voluntad y la Amenaza del Recuento de la misión.']],
 ['1.83','17/12/2026',['Jugar · fase de Misión: recuento de Voluntad comprometida frente a Amenaza en preparación, con el resultado (fichas de progreso o subida de Amenaza) y un botón para aplicar la subida a todos. Se pone a 0 en cada ronda. Sugerencia de Jesús Mora, ¡gracias!']],
