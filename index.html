@@ -912,9 +912,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.91';
+const APP_VERSION='1.90';
 const CHANGELOG=[
-['1.91','18/12/2026',['Nuevo icono junto al título: el Libro Rojo abierto, con el Árbol Blanco, el mapa y la pluma.']],
+['1.90','18/12/2026',['Nuevo icono junto al título: el Libro Rojo abierto, con el Árbol Blanco, el mapa y la pluma.']],
 ['1.89','17/12/2026',['Nuevo icono de la app: el Libro Rojo con el Anillo. En iPhone, para verlo hay que quitar la app de la pantalla de inicio y volver a añadirla desde Safari (los datos se conservan).']],
 ['1.88','17/12/2026',['El salto rápido del Recuento de la misión es ±3 por defecto.']],
 ['1.87','17/12/2026',['Ajustes → Iconos: «Salto rápido del recuento» para que los botones grandes del Recuento de la misión sumen ±2, ±3, ±5 o ±10.']],
