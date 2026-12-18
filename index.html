@@ -134,8 +134,9 @@ main{padding:20px 0 60px}
 .album{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.ath{position:relative;padding:0;border:0;min-height:0;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:linear-gradient(#0b1a20,#14302a);box-shadow:0 2px 8px rgba(0,0,0,.25)}.ath.dia{background:linear-gradient(#f5ead1,#ecdcb8)}.ath img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}.aph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;color:#e9b85c;font-family:Cinzel,Georgia,serif;font-size:14px;font-weight:700;animation:pul 1.4s ease-in-out infinite}.ath.dia .aph{color:#a8361f}@keyframes pul{50%{opacity:.45}}.lbw{color:#e9b85c;font-size:17px}
 .ares{position:absolute;right:5px;bottom:5px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;background:#8a8f86}.ares.win{background:#3f7a44}.ares.loss{background:#c0392b}
 .diary{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:0 0 12px;font-weight:400}
-#lb{position:fixed;inset:0;z-index:90;background:rgba(5,10,8,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(56px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));color:#f4ead3}#lb[hidden]{display:none}
-#lb img{max-width:100%;max-height:72vh;object-fit:contain;border-radius:10px}.lbc{text-align:center;margin-top:12px;font-size:16px}.lbc .sub{color:#b9c7b4}.lbc button{background:rgba(255,255,255,.1);color:#f4ead3;border-color:rgba(255,255,255,.25)}
+#lb,#cv{position:fixed;inset:0;z-index:90;background:rgba(5,10,8,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(56px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));color:#f4ead3}#lb[hidden],#cv[hidden],#dg[hidden]{display:none}#cv{z-index:95}
+#lb img,#cv img{max-width:100%;max-height:72vh;object-fit:contain;border-radius:10px}#cv .lbc a{color:#e8c878}
+#dg{position:fixed;inset:0;z-index:85;background:var(--bg,#f3efe4);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px calc(16px + env(safe-area-inset-bottom))}.dgh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 0 10px;background:inherit;border-bottom:1px solid var(--soft);font-size:18px}.dgh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dgh button{flex:none;min-width:44px}.dgb h4{margin:14px 0 6px}.dgg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dgc{position:relative;padding:0;min-height:0;aspect-ratio:5/7;border-radius:8px;overflow:hidden;background:#20302a;color:#f4ead3;display:flex;align-items:flex-end;justify-content:center}.dgc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.dgn{position:relative;font-size:11px;line-height:1.2;padding:4px;text-align:center}.dgc img+.dgn{display:none}.dgx{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.75);color:#fff;font-weight:700;font-size:13px;border-radius:99px;padding:1px 7px}.lbc{text-align:center;margin-top:12px;font-size:16px}.lbc .sub{color:#b9c7b4}.lbc button{background:rgba(255,255,255,.1);color:#f4ead3;border-color:rgba(255,255,255,.25)}
 .lbx,.lbp,.lbn{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:50%;width:44px;height:44px;min-height:0;padding:0;font-size:22px}.lbx{top:calc(10px + env(safe-area-inset-top));right:12px}.lbp{left:8px;top:45%}.lbn{right:8px;top:45%;font-size:26px}.lbp{font-size:26px}
 .row.flash{animation:fl 1.6s}@keyframes fl{0%,60%{background:rgba(201,162,39,.25)}100%{background:transparent}}
 .okline{margin:0 0 8px;color:var(--moss);font-weight:600}.mchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.mchips span{font-size:13px;padding:3px 9px;border-radius:99px;border:1px solid var(--soft);color:var(--mut,#777)}.mchips span.on{background:var(--moss);border-color:transparent;color:#fff}
@@ -837,6 +838,32 @@ async function importRDB(url){
   const cards=list.filter(x=>x.type!=='hero'&&x.type!=='side').reduce((a,x)=>a+x.n,0);
   return{name:d.name,heroes,list,threat:d.starting_threat||heroes.reduce((a,h)=>a+(+h.threat||0),0),cards,pending:false,heroesText:heroes.map(h=>h.name).join(', '),url,rkind:m[1],rid:m[2]};
 }
+/* ---- galería de cartas del mazo ---- */
+let CV=[],CVI=0,CVD=null;
+const lcCode=c=>c.code||((c.url||'').split('/card/')[1]||'').replace(/[^0-9A-Za-z].*$/,'');
+const cvSrc=it=>{const c=CARDDB&&CARDDB.get(it.code);return c&&c.imagesrc?RDB+c.imagesrc:`${RDB}/bundles/cards/${it.code}.png`};
+function deckItems(d){const out=[];
+  (d.heroes||[]).forEach(h=>{const code=heroCode(h);out.push({code,name:h.name,n:1,g:'Héroes'})});
+  const L=d.list||[];[...TYPES.filter(t=>t[0]!=='hero').map(t=>[t[0],t[1]]),['other','Otras']].forEach(([k,lab])=>{L.filter(c=>c.type===k).forEach(c=>{const code=lcCode(c);if(code&&out.some(x=>x.code===code&&x.g==='Héroes'))return;out.push({code,name:c.name,n:c.n,g:lab})})});
+  return out}
+async function deckGal(id){const d=S.decks[id];if(!d)return;CVD=id;try{await cardsDB()}catch(e){}CV=deckItems(d);
+  let el=$('#dg');if(!el){el=document.createElement('div');el.id='dg';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
+  let gi=0;const groups=[...new Set(CV.map(x=>x.g))];
+  el.innerHTML=`<div class="dgh"><b>${esc(d.name||'Mazo')}</b><button data-act="dg-close" aria-label="Cerrar">✕</button></div><div class="dgb">${groups.map(g=>{const its=CV.map((x,i)=>[x,i]).filter(([x])=>x.g===g);
+    return `<h4>${esc(g)} (${its.reduce((a,[x])=>a+x.n,0)})</h4><div class="dgg">${its.map(([x,i])=>`<button class="dgc" data-act="cv-open" data-i="${i}" aria-label="${esc(x.name)}">${x.code?`<img loading="lazy" src="${esc(cvSrc(x))}" alt="" onerror="this.remove()">`:''}<span class="dgn">${esc(x.name)}</span>${x.n>1?`<span class="dgx">×${x.n}</span>`:''}</button>`).join('')}</div>`}).join('')}
+    <p class="mut" style="text-align:center;margin:14px 0 4px">Toca una carta para verla en grande y desliza para pasar a la siguiente.</p></div>`;
+  el.hidden=false;el.scrollTop=0;document.body.style.overflow='hidden'}
+function dgClose(){const el=$('#dg');if(el)el.hidden=true;cvClose();document.body.style.overflow=''}
+function cvShow(i){if(!CV.length)return;CVI=(i+CV.length)%CV.length;const it=CV[CVI];let el=$('#cv');
+  if(!el){el=document.createElement('div');el.id='cv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);
+    let x0=null;el.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});el.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)cvShow(CVI+(dx<0?1:-1))})}
+  const nav=CV.length>1?`<button class="lbp" data-act="cv-prev" aria-label="Anterior">‹</button><button class="lbn" data-act="cv-next" aria-label="Siguiente">›</button>`:'';
+  el.innerHTML=`<button class="lbx" data-act="cv-close" aria-label="Cerrar">✕</button>${nav}${it.code?`<img src="${esc(cvSrc(it))}" alt="${esc(it.name)}">`:`<p class="lbw">${esc(it.name)}<br><span class="sub">Sin imagen en RingsDB</span></p>`}<div class="lbc"><b>${esc(it.name)}</b>${it.n>1?` · ×${it.n}`:''}<div class="sub">${esc(it.g)} · ${CVI+1} de ${CV.length}</div>${it.code?`<a href="${RDB}/card/${esc(it.code)}" target="_blank" rel="noopener">Ver en RingsDB</a>`:''}</div>`;
+  const im=el.querySelector('img');if(im)im.onerror=function(){this.replaceWith(Object.assign(document.createElement('p'),{className:'lbw',textContent:'Esta carta no tiene imagen en RingsDB.'}))};
+  el.hidden=false;
+  [CVI+1,CVI-1].forEach(j=>{const n=CV[(j+CV.length)%CV.length];if(n&&n.code){const p=new Image();p.src=cvSrc(n)}})}
+function cvClose(){const el=$('#cv');if(el)el.hidden=true}
+document.addEventListener('keydown',e=>{const el=$('#cv');if(el&&!el.hidden){if(e.key==='Escape')cvClose();else if(e.key==='ArrowRight')cvShow(CVI+1);else if(e.key==='ArrowLeft')cvShow(CVI-1);return}const g=$('#dg');if(g&&!g.hidden&&e.key==='Escape')dgClose()});
 function cardImg(c){return c&&c.imagesrc?RDB+c.imagesrc:(c&&c.code?`${RDB}/bundles/cards/${c.code}.png`:'')}
 async function showCard(code,name){
   openSheet(`<h2>${esc(name)}</h2><div class="cimg"><p class="mut">Cargando imagen…</p></div><div class="foot"><button type="button" class="pri" data-act="close">Cerrar</button></div>`,'card');
@@ -899,6 +926,7 @@ function deckList(){
     ${heroPortraits(d)}
     <div class="mut">${d.pending?'Pendiente de importar · ':''}${d.threat?'Amenaza inicial '+esc(d.threat)+' · ':''}${d.cards?esc(d.cards)+' cartas · ':''}${used.length} partidas, ${w} victorias</div>
     ${listHtml(d.list)}
+    ${(d.list&&d.list.length)||(d.heroes&&d.heroes.length)?`<button data-act="d-gal" data-id="${esc(d.id)}" style="margin-top:8px">🖼 Ver galería de cartas</button>`:''}
     ${url?`<p style="margin:6px 0 0"><a href="${esc(url)}" target="_blank" rel="noopener">Ver en RingsDB</a></p>`:''}
     ${url?`<p class="sub" style="margin:8px 0 0">${d.edited?'<b style="color:#c0392b">Modificado en la app.</b> ':''}«Actualizar» vuelve a cargar el mazo desde RingsDB: se pierden los cambios hechos aquí (por ejemplo, héroes sustituidos). Si cambiaste un héroe, cámbialo también en RingsDB.</p>`:''}
     <div class="act" style="margin-top:8px">${url?`<button data-act="d-refresh" data-id="${esc(d.id)}">Actualizar</button>`:''}<button data-act="edit-deck" data-id="${esc(d.id)}">Editar</button><button data-act="del-deck" data-id="${esc(d.id)}">Borrar</button></div></div>`}).join('')+`</div>`;
@@ -913,8 +941,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.94';
+const APP_VERSION='1.95';
 const CHANGELOG=[
+['1.95','18/12/2026',['Mazos: «Ver galería de cartas» muestra todas las cartas del mazo con su imagen de RingsDB, agrupadas por tipo y con el número de copias. Toca una para verla en grande y desliza para pasar a la siguiente.']],
 ['1.94','18/12/2026',['Recursos de la comunidad: añadida A Long-extended Party.']],
 ['1.93','18/12/2026',['Nuevo botón «FAQ» junto al Glosario (en Jugar y en Ajustes), con enlaces a la Errata y FAQ semioficial 1.10 de A Long-extended Party y a Hall of Beorn.']],
 ['1.92','18/12/2026',['Jugar: la Amenaza de cada jugador tiene también botones de salto rápido (±3 por defecto; se cambia en Ajustes → Iconos → Salto rápido).']],
@@ -1695,6 +1724,12 @@ document.addEventListener('click',e=>{
   else if(a==='gview'){S.gv=b.dataset.v;render()}
   else if(a==='alb')albShow(+b.dataset.i);
   else if(a==='lb-close')albClose();
+  else if(a==='d-gal')deckGal(b.dataset.id);
+  else if(a==='dg-close')dgClose();
+  else if(a==='cv-open')cvShow(+b.dataset.i);
+  else if(a==='cv-prev')cvShow(CVI-1);
+  else if(a==='cv-next')cvShow(CVI+1);
+  else if(a==='cv-close')cvClose();
   else if(a==='lb-prev')albShow(ALI-1);
   else if(a==='lb-next')albShow(ALI+1);
   else if(a==='lb-share')albShare();
