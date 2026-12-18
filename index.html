@@ -913,8 +913,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.93';
+const APP_VERSION='1.94';
 const CHANGELOG=[
+['1.94','18/12/2026',['Recursos de la comunidad: añadida A Long-extended Party.']],
 ['1.93','18/12/2026',['Nuevo botón «FAQ» junto al Glosario (en Jugar y en Ajustes), con enlaces a la Errata y FAQ semioficial 1.10 de A Long-extended Party y a Hall of Beorn.']],
 ['1.92','18/12/2026',['Jugar: la Amenaza de cada jugador tiene también botones de salto rápido (±3 por defecto; se cambia en Ajustes → Iconos → Salto rápido).']],
 ['1.91','18/12/2026',['Ajustes: «Música por fase» confirma cuántas fases tienen música y cuáles, y avisa si el teléfono olvidó algún archivo. Los iconos de conjuntos muestran también su confirmación.']],
@@ -1221,6 +1222,7 @@ function linksHtml(){const R=[
   ['Hall of Beorn','https://hallofbeorn.com','Buscador de todas las cartas, también las de encuentro y escenario.'],
   ['Vision of the Palantír','https://visionofthepalantir.com','Guías y consejos de cada escenario (en inglés).'],
   ['El refugio del dúnadan','https://geografiaesdlalcg.wordpress.com','Material en español: Tomo de Atanatar, registro de campaña, fajas e iconos.'],
+  ['A Long-extended Party','https://alongextendedparty.com','Expansiones de aficionados que continúan el juego, más la Errata y FAQ semioficial (en inglés).'],
   ['Susurros del Bosque Viejo','https://www.susurrosdelbosqueviejo.com/','Blog en español: mazos, análisis de escenarios, trasfondo y material no oficial.'],
   ['Grupo de Telegram ESDLA LCG','https://t.me/ESDLALCGESP','La comunidad hispanohablante: dudas de reglas, mazos y gente con quien jugar.'],
   ['DragnCards','https://dragncards.com','Para jugar online con otras personas en el navegador, gratis (en inglés).'],
