@@ -784,7 +784,7 @@ function turnView(){
   return `<div class="bar"><h2>Partida en curso</h2><div class="rnd"><span class="mut">Ronda</span><button data-act="t-round" data-d="-1" aria-label="Ronda anterior">−</button><b>${T.round}</b><button data-act="t-round" data-d="1" aria-label="Ronda siguiente">+</button></div></div>
   <div class="ph">${PHASES.map((x,i)=>`<button class="${i===pi?'on':i<pi?'done':''}" data-act="t-go" data-i="${i}">${ico(x)}${x}</button>`).join('')}</div>
   <div class="mbar"><button data-act="m-toggle" aria-pressed="${M.on}" class="${M.on?'pri':''}">♪ Música ${M.on?'activada':'desactivada'}</button>
-  ${M.on?`<input type="range" id="mvol" min="0" max="1" step="0.05" value="${M.vol}" aria-label="Volumen">`:''}<button data-act="m-setup">Configurar</button><button data-act="gloss">📖 Glosario</button>${'wakeLock' in navigator?`<button data-act="wake" aria-pressed="${wlOn()}">${wlOn()?'☀ Pantalla siempre encendida':'☾ Pantalla normal'}</button>`:''}</div>
+  ${M.on?`<input type="range" id="mvol" min="0" max="1" step="0.05" value="${M.vol}" aria-label="Volumen">`:''}<button data-act="m-setup">Configurar</button><button data-act="gloss">📖 Glosario</button><button data-act="faq">❓ FAQ</button>${'wakeLock' in navigator?`<button data-act="wake" aria-pressed="${wlOn()}">${wlOn()?'☀ Pantalla siempre encendida':'☾ Pantalla normal'}</button>`:''}</div>
   ${M.on?`<p class="mut" style="margin:-4px 0 10px;font-size:14px">${M.names[pi]?'♪ '+esc(M.names[pi]):MMAP[pi]?'El teléfono olvidó los archivos: Configurar → Elegir varias pistas.':'Sin música asignada para '+ph.toLowerCase()+'.'}</p>`:''}
   ${T.startAt?`<p class="clock">⏱ Jugando desde las ${new Date(T.startAt).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})} · <b id="tclock">${fmtDur(elapsed())||'menos de 1 min'}</b></p>`:''}
   <div class="step2">${ico(ph,'bgi')}
@@ -913,8 +913,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.92';
+const APP_VERSION='1.93';
 const CHANGELOG=[
+['1.93','18/12/2026',['Nuevo botón «FAQ» junto al Glosario (en Jugar y en Ajustes), con enlaces a la Errata y FAQ semioficial 1.10 de A Long-extended Party y a Hall of Beorn.']],
 ['1.92','18/12/2026',['Jugar: la Amenaza de cada jugador tiene también botones de salto rápido (±3 por defecto; se cambia en Ajustes → Iconos → Salto rápido).']],
 ['1.91','18/12/2026',['Ajustes: «Música por fase» confirma cuántas fases tienen música y cuáles, y avisa si el teléfono olvidó algún archivo. Los iconos de conjuntos muestran también su confirmación.']],
 ['1.90','18/12/2026',['Nuevo icono junto al título: el Libro Rojo abierto, con el Árbol Blanco, el mapa y la pluma.']],
@@ -1208,6 +1209,7 @@ function appView(){setTimeout(loadVisits,0);
   iconsHtml()+
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Música por fase</h3><p class="mut" style="margin:0 0 8px">Para ambientar la partida: cada fase del turno puede tener su propia canción.</p>${musicStatus()}<button data-act="m-setup">${nMu?'Cambiar música':'Configurar música'}</button></div>`+
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Glosario</h3><p class="mut" style="margin:0 0 8px">Palabras clave y términos del juego, con buscador.</p><button data-act="gloss">Abrir glosario</button></div>`+
+  `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">FAQ y erratas</h3><p class="mut" style="margin:0 0 8px">Erratas de cartas y aclaraciones de reglas (en inglés).</p><button data-act="faq">Ver FAQ y erratas</button></div>`+
   customHtml()+linksHtml()+privacyHtml()+creditsHtml()+changelogHtml()+
   `<div class="card dev" style="margin-top:12px"><img src="haven.png" alt="Logo de The HAVEN" width="80" height="80"><div><div class="mut" style="font-size:14px">Desarrollado por</div><div class="devn">The HAVEN</div><a href="mailto:haven.of.outcast@gmail.com?subject=El%20Libro%20Rojo">haven.of.outcast@gmail.com</a><div class="sub" style="margin-top:2px">Fallos, ideas o sugerencias: escríbenos.</div></div></div>`+
   `<div class="card visits" id="visits" style="margin-top:12px"${VIS.n?'':' hidden'}>${visitsHtml()}</div>`+
@@ -1679,6 +1681,10 @@ document.addEventListener('click',e=>{
   else if(a==='share-game'){albClose();shareGame(id)}
   else if(a==='sh-go'){if(SHARE)navigator.share({files:[SHARE.file],title:'El Libro Rojo · partida'}).catch(()=>{})}
   else if(a==='gloss')glossForm();
+  else if(a==='faq')openSheet(`<h2>FAQ y erratas</h2><p class="sub" style="margin:0 0 10px">Se abren en una pestaña aparte, sin salir de la partida. Están en inglés.</p><ul class="lst">
+<li style="display:block"><a href="https://alongextendedparty.com/semi-official-errata-faq-1-10/" target="_blank" rel="noopener"><b>Errata y FAQ semioficial 1.10</b></a><div class="sub">De A Long-extended Party. Recoge el último FAQ oficial (1.9, de 2017) y todas las erratas y aclaraciones posteriores. La más actualizada.</div></li>
+<li style="display:block"><a href="https://hallofbeorn.com" target="_blank" rel="noopener"><b>Hall of Beorn</b></a><div class="sub">Busca una carta y verás su texto con erratas y aclaraciones. Lo más rápido para una duda concreta.</div></li></ul>
+<p class="mut" style="margin:10px 0 0">El Libro Rojo no comprueba reglas: estas webs te ayudan a resolver dudas.</p><div class="foot"><button type="button" class="pri" data-act="close">Listo</button></div>`);
   else if(a==='imp-go')doImport(b.dataset.m);
   else if(a==='inst-no'){try{localStorage.setItem('lcg-inst-no','1')}catch(e){}render()}
   else if(a==='share-camp'){albClose();const c=S.camps[id];if(c)shareCanvas('Diario de campaña',()=>campCard(c),'diario-'+normN(c.name||'campana').replace(/ /g,'-').slice(0,40)+'.png','Diario de la campaña '+(c.name||''))}
