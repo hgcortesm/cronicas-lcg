@@ -142,6 +142,7 @@ main{padding:20px 0 60px}
 .okline{margin:0 0 8px;color:var(--moss);font-weight:600}.mchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.mchips span{font-size:13px;padding:3px 9px;border-radius:99px;border:1px solid var(--soft);color:var(--mut,#777)}.mchips span.on{background:var(--moss);border-color:transparent;color:#fff}
 .dkh{display:flex;align-items:flex-start;gap:8px}.dkh h3{flex:1;min-width:0}.star{flex:none;min-width:40px;min-height:40px;padding:0;border:0;background:none;font-size:26px;line-height:1;color:#b8952e}.card.fav{box-shadow:inset 3px 0 0 #d9a52b}
 .sstar{float:right;min-width:36px;min-height:36px;font-size:24px;margin:-6px -4px 0 6px}.rate{display:flex;gap:4px;margin:4px 0 12px}.rate button{flex:1;min-width:0;min-height:52px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:18px;font-weight:700}.rate small{font-size:10px;font-weight:500;line-height:1.1}.rate button[aria-pressed=true]{background:var(--moss);color:#fff;border-color:transparent}
+.srow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 4px;min-height:52px;border:0;border-top:1px solid var(--soft);border-radius:0;background:none}.srow[hidden],.sgrp[hidden]{display:none}.sst{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:rgba(127,127,127,.15);color:var(--mut,#777)}.sst.won{background:var(--moss);color:#fff}.sst.tried{background:#c0392b;color:#fff}.snm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.snm b{font-weight:600}.snm small{font-size:12px;color:var(--mut,#777);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sfm{font-style:normal;color:#b8952e}.sdf{flex:none;display:grid;grid-template-columns:auto auto;column-gap:4px;align-items:baseline;font-size:14px;font-weight:600;text-align:right}.sdf small{font-size:10px;font-weight:400;color:var(--mut,#777)}
 .qbox{margin:12px 0}.qrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--soft)}.qi{width:30px;height:30px;flex:none;object-fit:contain}.ql{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}.ql .mut{font-size:13px}.qb{display:flex;align-items:center;gap:4px;flex:none}.qb button{min-width:36px;min-height:38px;padding:0 6px;font-size:15px}.qv{font-family:Cinzel,serif;font-size:24px;min-width:34px;text-align:center}.qres{margin:8px 0;font-size:15px}.qres.ok{color:var(--moss)}.qres.ko{color:#c93a2e}
 .gsel{display:flex;gap:8px;align-items:center;margin:0 0 12px}.gsel select{flex:1;min-width:0}.clrf{flex:none;min-height:40px;font-size:14px;padding:0 12px;white-space:nowrap}
 .ssum{border:1px solid var(--gold,#c9a227)}.scols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scol{background:rgba(127,127,127,.08);border-radius:10px;padding:8px 10px}
@@ -955,8 +956,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.98';
+const APP_VERSION='1.99';
 const CHANGELOG=[
+['1.99','18/12/2026',['Resumen → Escenarios: todos los escenarios del juego por ciclos, con buscador y filtros (sin jugar, jugados sin ganar, superados, favoritos y ciclo). Cada uno muestra tu estado y la dificultad de la comunidad y la tuya; al tocarlo se abre su ficha con consejos, favoritos, tus partidas y un botón para jugarlo.']],
 ['1.98','18/12/2026',['Escenarios favoritos: marca la ☆ en la ficha del escenario. Salen arriba en un grupo «★ Favoritos» al elegir escenario, y en Partidas puedes filtrar «Solo favoritos».','Dificultad personal: al registrar una partida puedes valorar de 1 (muy fácil) a 5 (brutal) qué tal te resultó. La ficha del escenario compara tu valoración con la oficial y la de la comunidad, y en Resumen puedes ver tus escenarios más duros según tu valoración.']],
 ['1.97','18/12/2026',['Mazos: marca tus favoritos con la ☆ y ordénalos por favoritos, nombre, más jugados, más victorias o los añadidos más recientes. Al elegir mazo en una partida, los favoritos salen primero.']],
 ['1.96','18/12/2026',['Galería de cartas: todas las cartas se ven al mismo tamaño en grande, aunque la imagen de RingsDB tenga otra resolución.']],
@@ -1324,7 +1326,7 @@ function guideHtml(){
   <li><b>Jugar, durante la partida:</b> avanza fase a fase con los pasos y ventanas de acción oficiales; toca un paso para ver qué hacer y márcalo al terminar. En la fase de Misión, el <b>Recuento de la misión</b> compara la Voluntad comprometida con la Amenaza en preparación y te dice cuántas fichas de progreso pones o cuánto sube la amenaza (con un botón para aplicarlo). Lleva la amenaza de cada jugador y la ronda. Arriba tienes la música, el <b>📖 Glosario</b> y el botón de pantalla siempre encendida.</li>
   <li><b>Al terminar:</b> pulsa Victoria, Derrota o Abandono, completa lo que falte (amenaza final, daño, puntos de victoria, ayudas y cargas) y guarda. Toca los retratos de los héroes que murieron: en una campaña ganada pasan solos a héroes caídos. Puedes añadir una foto de la partida.</li>
   <li><b>Partidas:</b> tu historial completo, con filtros para ver todas, solo las sueltas, las de una campaña o las de un escenario (con su resumen: victorias, mejor puntuación y comparación entre campaña y sueltas). «Álbum» muestra las tarjetas de tus partidas y los diarios de campaña para deslizarlas y compartirlas (dentro de cada campaña ves también las suyas). Cada partida guarda los héroes con los que se jugó, aunque luego cambies el mazo (se corrigen en «Héroes en esta partida»). «Compartir» crea una tarjeta con el resultado, los héroes y la foto, lista para WhatsApp.</li>
-  <li><b>Resumen:</b> victorias, derrotas y abandonos, rachas, mejores puntuaciones, progreso por ciclo, escenarios más duros y pendientes, mazos y héroes más usados, y actividad del último año.</li>
+  <li><b>Resumen:</b> dos vistas. <b>Escenarios</b> reúne todos los escenarios del juego con buscador y filtros; toca uno para ver su ficha, consejos y tus partidas, marcarlo como favorito o jugarlo. <b>Estadísticas</b>: victorias, derrotas y abandonos, rachas, mejores puntuaciones, progreso por ciclo, escenarios más duros y pendientes, mazos y héroes más usados, y actividad del último año.</li>
   <li><b>Ajustes:</b> copia de seguridad, glosario, música, iconos de conjuntos, tus cartas personalizadas, créditos, novedades y «Borrar el registro» (elimina campañas y partidas, mazos o todo, con confirmación).</li></ol>
   <h4>Estado de este teléfono</h4><ul class="st">
   ${st(b.at,b.at?`Última copia de seguridad: ${new Date(b.at).toLocaleDateString('es')}`:'Aún no has hecho ninguna copia de seguridad')}
@@ -1354,9 +1356,31 @@ function customHtml(){const cc=customCards();if(!cc.length)return'';
   return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Tus cartas</h3><p class="mut" style="margin:0 0 6px">Ayudas y cargas personalizadas. Renombrar o borrar aquí las cambia en todas tus campañas y partidas.</p>
   ${cc.map(c=>`<div class="ccrow">${cardTag(c)}<span class="nm">${esc(c.name)} <span class="mut">· ${c.n} ${c.n===1?'vez':'veces'}</span></span><button data-act="cc-ren" data-t="${esc(c.type)}" data-n="${esc(c.name)}">Renombrar</button><button data-act="cc-del" data-t="${esc(c.type)}" data-n="${esc(c.name)}">Borrar</button></div>`).join('')}</div>`}
 function bars(rows,max){return rows.map(([k,n,v])=>`<div class="hb" title="${v} victorias en ${n} partidas"><span>${esc(k)}</span><b><i class="pl" style="width:${Math.max(4,n/max*100)}%"><i class="wn" style="width:${n?v/n*100:0}%"></i></i></b><span class="mut">${v} de ${n}</span></div>`).join('')}
+function scnBrowser(){
+  const gs=Object.values(S.games),st=n=>{const h=hist(n);return h.w?'won':h.n?'tried':'none'};
+  const all=SCN.flatMap(([c,l])=>l.map(n=>({n,c,s:st(n),f:SFAV.has(n)})));
+  const f=S.sf||'all',cy=S.scy||'';
+  const ok=x=>(f==='all'||(f==='fav'?x.f:x.s===f))&&(!cy||x.c===cy);
+  const cnt=k=>all.filter(x=>(k==='all'||(k==='fav'?x.f:x.s===k))&&(!cy||x.c===cy)).length;
+  const opt=(k,t)=>`<option value="${k}"${f===k?' selected':''}>${t} (${cnt(k)})</option>`;
+  const ico={won:'<span class="sst won" title="Superado">✓</span>',tried:'<span class="sst tried" title="Jugado sin ganar">✗</span>',none:'<span class="sst" title="Sin jugar">·</span>'};
+  let h=`<p class="sub" style="margin:-4px 0 10px">Todos los escenarios del juego. Toca uno para ver su ficha, consejos y tus partidas.</p>
+  <div class="gsel"><input id="sfq" type="search" placeholder="Buscar escenario…" autocomplete="off" aria-label="Buscar escenario"></div>
+  <div class="gsel"><select id="sfst" aria-label="Filtrar por estado">${opt('all','Todos')}${opt('none','Sin jugar')}${opt('tried','Jugados sin ganar')}${opt('won','Superados')}${opt('fav','★ Favoritos')}</select></div>
+  <div class="gsel"><select id="sfcy" aria-label="Filtrar por ciclo"><option value="">Todos los ciclos</option>${SCN.map(([c])=>`<option value="${esc(c)}"${cy===c?' selected':''}>${esc(c)}</option>`).join('')}</select></div>
+  ${f!=='all'||cy?'<button data-act="sfclear" style="margin:-4px 0 10px">✕ Quitar filtros</button>':''}`;
+  const groups=SCN.map(([c,l])=>{const its=all.filter(x=>x.c===c&&ok(x));if(!its.length)return'';const won=l.filter(n=>st(n)==='won').length;
+    return `<div class="card sgrp"><h3 style="font-size:17px;margin:0 0 2px">${esc(c)}</h3><p class="mut" style="margin:0 0 6px;font-size:13px">${won} de ${l.length} superados</p>${its.map(x=>{const e=ESD[x.n],m=myRate(x.n);
+      return `<button class="srow" data-act="scn-open" data-scn="${esc(x.n)}" data-q="${esc(normN(x.n+' '+(esName(x.n)||'')))}">${ico[x.s]}<span class="snm"><b>${x.f?'<i class="sfm">★</i> ':''}${esc(esName(x.n)||x.n)}</b>${esName(x.n)?`<small>${esc(x.n)}</small>`:''}</span><span class="sdf">${e&&e[1]!=null?`<small>Comunidad</small>${String(e[1]).replace('.',',')}`:''}${m?`<small>Tú</small>${(Math.round(m.avg*20)/10).toString().replace('.',',')}`:''}</span></button>`}).join('')}</div>`}).join('');
+  return h+(groups||'<div class="card empty"><p class="mut">Ningún escenario con estos filtros.</p></div>')+'<p class="mut" id="sfnone" hidden style="text-align:center">Ningún escenario coincide con la búsqueda.</p>'}
+function scnOpen(n){const cy=(SCN.find(x=>x[1].includes(n))||[''])[0];
+  openSheet(`<h2>${esc(esName(n)||n)}</h2><p class="mut" style="margin:-6px 0 8px">${esName(n)?esc(n)+' · ':''}${esc(cy)}</p>${sinfo(n)}
+  <div class="foot"><button type="button" data-act="close">Cerrar</button>${hist(n).n?`<button type="button" data-act="scn-go" data-scn="${esc(n)}">Ver partidas</button>`:''}<button type="button" class="pri" data-act="scn-play" data-scn="${esc(n)}">▶ Jugar</button></div>`,'scn')}
 function stats(){
   const gs=Object.values(S.games);
-  let h=`<div class="bar"><h2>Resumen</h2></div>`;
+  const sv=S.sv==='scn';
+  let h=`<div class="bar"><h2>Resumen</h2></div><div class="seg" role="tablist"><button data-act="sview" data-v="stats" aria-pressed="${!sv}" class="${sv?'':'on'}">Estadísticas</button><button data-act="sview" data-v="scn" aria-pressed="${sv}" class="${sv?'on':''}">Escenarios</button></div>`;
+  if(sv)return h+scnBrowser();
   if(!gs.length)return h+`<div class="card empty"><h3>Sin datos aún</h3><p class="mut">Las estadísticas aparecen al registrar partidas.</p></div>`;
   const w=gs.filter(g=>g.result==='win');const scs=w.map(scoreOf).filter(v=>v!=null);
   const best=scs.length?Math.min(...scs):'—',avg=scs.length?Math.round(scs.reduce((a,b)=>a+b,0)/scs.length):'—';
@@ -1746,7 +1770,7 @@ document.addEventListener('click',e=>{
   else if(a==='alb')albShow(+b.dataset.i);
   else if(a==='lb-close')albClose();
   else if(a==='d-gal')deckGal(b.dataset.id);
-  else if(a==='s-fav'){const n=b.dataset.scn;if(SFAV.has(n))SFAV.delete(n);else SFAV.add(n);saveSFav();const on=SFAV.has(n);document.querySelectorAll('.sstar').forEach(x=>{if(x.dataset.scn===n){x.textContent=on?'★':'☆';x.setAttribute('aria-pressed',on)}});if(!$('#sheet')||$('#sheet').hidden)render();toast(on?'★ Escenario favorito':'Quitado de favoritos')}
+  else if(a==='s-fav'){const n=b.dataset.scn;if(SFAV.has(n))SFAV.delete(n);else SFAV.add(n);saveSFav();const on=SFAV.has(n);document.querySelectorAll('.sstar').forEach(x=>{if(x.dataset.scn===n){x.textContent=on?'★':'☆';x.setAttribute('aria-pressed',on)}});if(!$('#sheet')||$('#sheet').hidden||(S.view==='stats'&&S.sv==='scn'))render();toast(on?'★ Escenario favorito':'Quitado de favoritos')}
   else if(a==='g-rate'){const F=b.closest('form'),h=F&&F.querySelector('[name=rate]');if(h){const v=b.dataset.v;h.value=h.value===v?'':v;F.querySelectorAll('[data-act=g-rate]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===h.value))}}
   else if(a==='d-fav'){const d=S.decks[b.dataset.id];if(d){const n={...d,fav:!d.fav};put('decks',n,true);render();toast(n.fav?'★ Añadido a favoritos':'Quitado de favoritos')}}
   else if(a==='dg-close')dgClose();
@@ -1760,7 +1784,11 @@ document.addEventListener('click',e=>{
   else if(a==='lb-camp'){albClose();S.view='camps';S.open=id;render();scrollTo(0,0)}
   else if(a==='lb-game'){albClose();S.gv='list';render();setTimeout(()=>{const r=document.querySelector(`[data-act=edit-game][data-id="${CSS.escape(id)}"]`);const row=r&&r.closest('.row');if(row){row.scrollIntoView({block:'center'});row.classList.add('flash');setTimeout(()=>row.classList.remove('flash'),1600)}},50)}
   else if(a==='gclear'){S.gf='all';S.gs='';render()}
-  else if(a==='scn-go'){S.gs=b.dataset.scn;S.gf='all';S.view='games';S.open=null;render();scrollTo(0,0)}
+  else if(a==='sview'){S.sv=b.dataset.v;render();scrollTo(0,0)}
+  else if(a==='sfclear'){S.sf='all';S.scy='';render()}
+  else if(a==='scn-open')scnOpen(b.dataset.scn);
+  else if(a==='scn-play'){const n=b.dataset.scn;closeSheet();if(T.started){toast('Ya hay una partida en curso: termínala antes de empezar otra.')}else{T.camp='';T.scn=n;T.schk=[];saveT()}S.view='turn';S.open=null;render();music();scrollTo(0,0)}
+  else if(a==='scn-go'){if(!$('#sheet').hidden)closeSheet();S.gs=b.dataset.scn;S.gf='all';S.view='games';S.open=null;render();scrollTo(0,0)}
   else if(a==='wipe'){const nc=Object.keys(S.camps).length,ng=Object.keys(S.games).length,nd=Object.keys(S.decks).length,nf=Object.keys(PH.urls).filter(k=>S.games[k]).length,b0=bk();
     openSheet(`<h2 style="color:#c0392b">Borrar el registro</h2>
     <p style="margin:0 0 6px"><b>¿Qué quieres borrar?</b></p>
@@ -1834,9 +1862,11 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='gscn'){S.gs=t.value;render()}
   else if(t.id==='gcamp'){S.gf=t.value;render()}
   else if(t.id==='qstep'){try{localStorage.setItem('lcg-qstep',t.value)}catch(e){}render();toast('Salto rápido: ±'+t.value)}
+  else if(t.id==='sfst'){S.sf=t.value;render()}
+  else if(t.id==='sfcy'){S.scy=t.value;render()}
   else if(t.id==='dsort'){try{localStorage.setItem('lcg-dsort',t.value)}catch(e){}render()}
   else if(t.id==='csort'){try{localStorage.setItem('lcg-csort',t.value)}catch(e){}render()}});
-document.addEventListener('input',e=>{if(e.target.id==='wpc'||e.target.id==='wpg'||e.target.id==='wpd'){wipeUpd();return}if(e.target.id==='hq'){dhResults();return}if(e.target.id==='gq'){const q=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll('.gitem').forEach(x=>{const ok=!q||x.dataset.q.includes(q);x.hidden=!ok;if(ok)n++});document.querySelectorAll('.gsec').forEach(sec=>sec.hidden=![...sec.querySelectorAll('.gitem')].some(x=>!x.hidden));$('#gnone').hidden=n>0;return}if(e.target.id==='mvol'){M.vol=+e.target.value;saveM();if(!M.a[M.ai].paused)vol(M.ai,M.vol,80)}});
+document.addEventListener('input',e=>{if(e.target.id==='sfq'){const q=normN(e.target.value);let any=0;document.querySelectorAll('.sgrp').forEach(g=>{let k=0;g.querySelectorAll('.srow').forEach(r=>{const v=!q||r.dataset.q.includes(q);r.hidden=!v;if(v)k++});g.hidden=!k;any+=k});const no=$('#sfnone');if(no)no.hidden=!!any;return}if(e.target.id==='wpc'||e.target.id==='wpg'||e.target.id==='wpd'){wipeUpd();return}if(e.target.id==='hq'){dhResults();return}if(e.target.id==='gq'){const q=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll('.gitem').forEach(x=>{const ok=!q||x.dataset.q.includes(q);x.hidden=!ok;if(ok)n++});document.querySelectorAll('.gsec').forEach(sec=>sec.hidden=![...sec.querySelectorAll('.gitem')].some(x=>!x.hidden));$('#gnone').hidden=n>0;return}if(e.target.id==='mvol'){M.vol=+e.target.value;saveM();if(!M.a[M.ai].paused)vol(M.ai,M.vol,80)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();else if($('#sheet').hidden&&S.view==='turn'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();tMove(1)}else if(e.key==='ArrowLeft')tMove(-1)}});
 
 render();
