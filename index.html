@@ -135,7 +135,7 @@ main{padding:20px 0 60px}
 .ares{position:absolute;right:5px;bottom:5px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;background:#8a8f86}.ares.win{background:#3f7a44}.ares.loss{background:#c0392b}
 .diary{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:0 0 12px;font-weight:400}
 #lb,#cv{position:fixed;inset:0;z-index:90;background:rgba(5,10,8,.97);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(56px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));color:#f4ead3}#lb[hidden],#cv[hidden],#dg[hidden]{display:none}#cv{z-index:95}
-#lb img,#cv img{max-width:100%;max-height:72vh;object-fit:contain;border-radius:10px}#cv .lbc a{color:#e8c878}
+#lb img,#cv img{max-width:100%;max-height:72vh;object-fit:contain;border-radius:10px}#cv .lbc a{color:#e8c878}#cv .lbp,#cv .lbn,#cv .lbx{z-index:2}#cv img{width:100%;height:min(72vh,calc((100vw - 24px)/.716));max-width:560px;object-fit:contain;border-radius:0;filter:drop-shadow(0 8px 24px rgba(0,0,0,.5))}
 #dg{position:fixed;inset:0;z-index:85;background:var(--bg,#f3efe4);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px calc(16px + env(safe-area-inset-bottom))}.dgh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 0 10px;background:inherit;border-bottom:1px solid var(--soft);font-size:18px}.dgh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dgh button{flex:none;min-width:44px}.dgb h4{margin:14px 0 6px}.dgg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dgc{position:relative;padding:0;min-height:0;aspect-ratio:5/7;border-radius:8px;overflow:hidden;background:#20302a;color:#f4ead3;display:flex;align-items:flex-end;justify-content:center}.dgc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.dgn{position:relative;font-size:11px;line-height:1.2;padding:4px;text-align:center}.dgc img+.dgn{display:none}.dgx{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.75);color:#fff;font-weight:700;font-size:13px;border-radius:99px;padding:1px 7px}.lbc{text-align:center;margin-top:12px;font-size:16px}.lbc .sub{color:#b9c7b4}.lbc button{background:rgba(255,255,255,.1);color:#f4ead3;border-color:rgba(255,255,255,.25)}
 .lbx,.lbp,.lbn{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:50%;width:44px;height:44px;min-height:0;padding:0;font-size:22px}.lbx{top:calc(10px + env(safe-area-inset-top));right:12px}.lbp{left:8px;top:45%}.lbn{right:8px;top:45%;font-size:26px}.lbp{font-size:26px}
 .row.flash{animation:fl 1.6s}@keyframes fl{0%,60%{background:rgba(201,162,39,.25)}100%{background:transparent}}
@@ -941,8 +941,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='1.95';
+const APP_VERSION='1.96';
 const CHANGELOG=[
+['1.96','18/12/2026',['Galería de cartas: todas las cartas se ven al mismo tamaño en grande, aunque la imagen de RingsDB tenga otra resolución.']],
 ['1.95','18/12/2026',['Mazos: «Ver galería de cartas» muestra todas las cartas del mazo con su imagen de RingsDB, agrupadas por tipo y con el número de copias. Toca una para verla en grande y desliza para pasar a la siguiente.']],
 ['1.94','18/12/2026',['Recursos de la comunidad: añadida A Long-extended Party.']],
 ['1.93','18/12/2026',['Nuevo botón «FAQ» junto al Glosario (en Jugar y en Ajustes), con enlaces a la Errata y FAQ semioficial 1.10 de A Long-extended Party y a Hall of Beorn.']],
