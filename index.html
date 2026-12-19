@@ -951,7 +951,7 @@ function editCustom(type,name,to){
 }
 const APP_VERSION='2.00';
 const CHANGELOG=[
-['2.00','19/12/2026',['FAQ en español dentro de la app: las 59 aclaraciones de reglas y las 97 preguntas y respuestas de la Errata y FAQ semioficial 1.10 de A Long-extended Party, traducidas con su permiso. Se abre con el botón «❓ FAQ» (en Jugar y en Ajustes) sin cortar la música, con buscador y pestañas por sección, y funciona sin conexión. Las erratas y los dictámenes llegarán más adelante.','Iconos de las esferas (Liderazgo, Saber, Espíritu, Táctica, Neutral, Comunidad y Bolsón) en cada mazo y en un nuevo apartado «Esferas» de Resumen, con las victorias y partidas de cada una.','Jugar: los ataques enemigos llevan el icono de defensa y los ataques de los jugadores el de ataque.','Corregido: la vista Escenarios alteraba el aspecto de las fases en Jugar.','Nueva ilustración en la cabecera y como fondo de la app: la torre con el Ojo, el volcán y el bosque bajo la luna.','Tarjetas para compartir con ilustración según el resultado: la ciudad blanca al amanecer para la victoria, la ciudad en ruinas para la derrota y el caminante que se aleja para el abandono.']],
+['2.00','19/12/2026',['FAQ en español dentro de la app: las 59 aclaraciones de reglas y las 97 preguntas y respuestas de la Errata y FAQ semioficial 1.10 de A Long-extended Party, traducidas con su permiso. Se abre con el botón «❓ FAQ» (en Jugar y en Ajustes) sin cortar la música, con buscador y pestañas por sección, y funciona sin conexión. Las erratas y los dictámenes llegarán más adelante.','Iconos de las esferas (Liderazgo, Saber, Espíritu, Táctica, Neutral, Comunidad y Bolsón) en cada mazo y en un nuevo apartado «Esferas» de Resumen, con las victorias y partidas de cada una.','Jugar: los ataques enemigos llevan el icono de defensa y los ataques de los jugadores el de ataque.','Corregido: la vista Escenarios alteraba el aspecto de las fases en Jugar.','Nueva ilustración en la cabecera y como fondo de la app: la torre con el Ojo, el volcán y el bosque bajo la luna.','Tarjetas para compartir con ilustración según el resultado: la ciudad blanca al amanecer para la victoria, la ciudad en ruinas para la derrota y el caminante que se aleja para el abandono.','Diario de campaña sobre un pergamino ilustrado, que se alarga según el contenido.']],
 ['1.99','18/12/2026',['Resumen → Escenarios: todos los escenarios del juego por ciclos, con buscador y filtros (sin jugar, jugados sin ganar, superados, favoritos y ciclo). Cada uno muestra tu estado y la dificultad de la comunidad y la tuya; al tocarlo se abre su ficha con consejos, favoritos, tus partidas y un botón para jugarlo.','Las vistas Lista · Álbum (Partidas) y Estadísticas · Escenarios (Resumen) marcan claramente la elegida: fondo verde y ✓.','Escenarios: si tienes cargados los iconos de conjuntos, cada escenario muestra su icono, con una ✓ verde si lo has superado, una ✗ roja si lo has jugado sin ganar, o atenuado si aún no lo has jugado.']],
 ['1.98','18/12/2026',['Escenarios favoritos: marca la ☆ en la ficha del escenario. Salen arriba en un grupo «★ Favoritos» al elegir escenario, y en Partidas puedes filtrar «Solo favoritos».','Dificultad personal: al registrar una partida puedes valorar de 1 (muy fácil) a 5 (brutal) qué tal te resultó. La ficha del escenario compara tu valoración con la oficial y la de la comunidad, y en Resumen puedes ver tus escenarios más duros según tu valoración.']],
 ['1.97','18/12/2026',['Mazos: marca tus favoritos con la ☆ y ordénalos por favoritos, nombre, más jugados, más victorias o los añadidos más recientes. Al elegir mazo en una partida, los favoritos salen primero.']],
@@ -1184,7 +1184,7 @@ async function shareGame(id){
 }
 /* ---- Diario de campaña en imagen ---- */
 async function campCard(c){
-  const W=1080,P=70,IW=W-2*P;
+  const W=1080,P=108,IW=W-2*P;
   try{await Promise.all(['700 60px Cinzel','400 60px Cinzel','700 40px "Alegreya Sans"','400 40px "Alegreya Sans"','italic 400 40px "Alegreya Sans"'].map(f=>document.fonts.load(f)))}catch(e){}
   const CZ="'Cinzel',Georgia,serif",AS="'Alegreya Sans',system-ui,sans-serif";
   const INK='#3a2a18',MUTI='#7a6448',RED='#a8361f',GOLD='#a9802f',LINE='rgba(110,80,40,.35)',GREEN='#3f6f3a';
@@ -1204,20 +1204,29 @@ async function campCard(c){
   let H=0;H+=230;H+=wrap(c.name||'Campaña',`700 54px ${CZ}`,IW).slice(0,2).length*62+60;H+=190;
   H+=94+pls.length*150;H+=70+scnRows.length*46+60;H+=fallen.length?90:0;
   H+=70+Math.max(bL.length,uL.length,1)*34+20;H+=notes.length?70+notes.length*34:0;H+=110;
+  const PG=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='tarjetas/diario.jpg'});
+  const OFF=PG?208:0;if(PG)H=Math.max(1332,H+478);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const dia=(cx,cy,r)=>{x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r,cy);x.lineTo(cx,cy+r);x.lineTo(cx-r,cy);x.closePath();x.fill()};
+  if(PG){// pergamino ilustrado: partes fijas arriba, centro y abajo; las franjas lisas se repiten para alargar la hoja
+    const sc=PG.width/W,seg=(sy,sh,dy,dh)=>x.drawImage(PG,0,sy*sc,PG.width,sh*sc,0,dy,W,dh);
+    const ex=H-1332,eA=Math.round(ex*.4),eB=ex-eA;let yy=0;seg(0,410,0,410);yy=410;
+    const tile=(sy,sh,len)=>{let left=len;while(left>0){const h=Math.min(sh,left);seg(sy,h,yy,h);yy+=h;left-=h}};
+    tile(410,110,110+eA);seg(520,280,yy,280);yy+=280;tile(800,160,160+eB);seg(960,372,yy,372);
+  }else{
   // pergamino
   const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#f5ead1');bg.addColorStop(1,'#ecdcb8');x.fillStyle=bg;x.fillRect(0,0,W,H);
   const vg=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(120,80,30,.28)');x.fillStyle=vg;x.fillRect(0,0,W,H);
   x.strokeStyle=GOLD;x.lineWidth=3;x.strokeRect(30,30,W-60,H-60);x.lineWidth=1.2;x.strokeRect(42,42,W-84,H-84);
-  const dia=(cx,cy,r)=>{x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r,cy);x.lineTo(cx,cy+r);x.lineTo(cx-r,cy);x.closePath();x.fill()};
   x.fillStyle=GOLD;[[30,30],[W-30,30],[30,H-30],[W-30,H-30]].forEach(([a,b])=>dia(a,b,9));
+  }
   const rule=(y)=>{x.strokeStyle=LINE;x.lineWidth=1.5;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke()};
   const head=(t,y)=>{x.textAlign='left';x.font=`700 30px ${CZ}`;x.fillStyle=RED;x.fillText(t.toUpperCase(),P,y);rule(y+14);return y+56};
   x.textAlign='center';
-  x.font=`700 40px ${CZ}`;const t1='EL LIBRO ',t2='ROJO';const w1=x.measureText(t1).width,w2=x.measureText(t2).width;x.textAlign='left';x.fillStyle=INK;x.fillText(t1,W/2-(w1+w2)/2,110);x.fillStyle=RED;x.fillText(t2,W/2-(w1+w2)/2+w1,110);x.textAlign='center';
-  x.font=`italic 400 30px ${AS}`;x.fillStyle=GOLD;x.fillText('Diario de campaña',W/2,152);
-  x.strokeStyle=GOLD;x.lineWidth=2;x.beginPath();x.moveTo(W/2-200,185);x.lineTo(W/2-14,185);x.moveTo(W/2+14,185);x.lineTo(W/2+200,185);x.stroke();x.fillStyle=GOLD;dia(W/2,185,7);
-  let y=262;x.font=`700 54px ${CZ}`;x.fillStyle=INK;wrap(c.name||'Campaña',`700 54px ${CZ}`,IW).slice(0,2).forEach(l=>{x.fillText(l,W/2,y);y+=62});
+  {const ty=PG?262:110;x.font=`700 ${PG?48:40}px ${CZ}`;const t1='EL LIBRO ',t2='ROJO';const w1=x.measureText(t1).width,w2=x.measureText(t2).width;x.textAlign='left';x.fillStyle=INK;x.fillText(t1,W/2-(w1+w2)/2,ty);x.fillStyle=RED;x.fillText(t2,W/2-(w1+w2)/2+w1,ty);x.textAlign='center';
+  x.font=`italic 400 ${PG?32:30}px ${AS}`;x.fillStyle=PG?'#7a5a2a':GOLD;x.fillText('Diario de campaña',W/2,ty+46);
+  if(!PG){x.strokeStyle=GOLD;x.lineWidth=2;x.beginPath();x.moveTo(W/2-200,185);x.lineTo(W/2-14,185);x.moveTo(W/2+14,185);x.lineTo(W/2+200,185);x.stroke();x.fillStyle=GOLD;dia(W/2,185,7)}}
+  let y=262+OFF;x.font=`700 54px ${CZ}`;x.fillStyle=INK;wrap(c.name||'Campaña',`700 54px ${CZ}`,IW).slice(0,2).forEach(l=>{x.fillText(l,W/2,y);y+=62});
   x.font=`400 28px ${AS}`;x.fillStyle=MUTI;x.fillText([c.cycle,c.diff,c.twoHanded&&'A dos manos'].filter(Boolean).join(' · ')||' ',W/2,y);y+=50;
   // cifras
   const st=[[`${wins.length}/${route.length||scnRows.length}`,'escenarios'],[String(total),'puntuación'],[`+${num(c.threatPenalty)}`,'penalización'],[String(gs.length),'partidas']];
@@ -1227,7 +1236,7 @@ async function campCard(c){
   y=head('Jugadores y héroes',y);
   for(let i=0;i<pls.length;i++){const p=pls[i],d=p.deckId&&S.decks[p.deckId];const hs=(d?deckHeroes(d):splitH(p.heroes).map(n=>({name:n}))).slice(0,4);
     x.textAlign='left';x.fillStyle=PCOL[i%4];x.fillRect(P,y,6,120);x.font=`700 30px ${AS}`;x.fillStyle=INK;const nm=p.name||`Jugador ${i+1}`;x.fillText(nm,P+20,y+30);
-    const dn=p.deck||(d&&d.name)||'';if(dn){const nw=x.measureText(nm).width;x.font=`400 26px ${AS}`;x.fillStyle=MUTI;x.fillText('· '+dn,P+20+nw+12,y+30)}
+    const dn=p.deck||(d&&d.name)||'';if(dn){const nw=x.measureText(nm).width;x.font=`400 26px ${AS}`;x.fillStyle=MUTI;let dt='· '+dn;const mw=IW-20-nw-12;if(x.measureText(dt).width>mw){while(dt.length>3&&x.measureText(dt+'…').width>mw)dt=dt.slice(0,-1);dt+='…'}x.fillText(dt,P+20+nw+12,y+30)}
     let hx=P+20;for(const h of hs){const r=34,cx=hx+r,cy=y+82,dead=fs.has(normN(h.name));
       x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();x.fillStyle=SPH[h.sphere]||'#8a7a5a';x.fill();x.clip();const im=await heroImgFor(h);
       if(im){const s=im.width*.78;if(dead)x.filter='grayscale(1)';x.drawImage(im,im.width*.61-s/2,im.height*.30-s/2,s,s,cx-r,cy-r,2*r,2*r);x.filter='none'}else{x.fillStyle='#fff';x.font=`700 30px ${CZ}`;x.textAlign='center';x.fillText((h.name||'?')[0],cx,cy+10);x.textAlign='left'}
@@ -1251,7 +1260,7 @@ async function campCard(c){
   for(let k=0;k<rows;k++){if(bL[k])x.fillText(bL[k],P,y+k*34);if(uL[k])x.fillText(uL[k],P+IW/2+10,y+k*34)}
   if(!bL.length){x.fillStyle=MUTI;x.fillText('—',P,y)}if(!uL.length){x.fillStyle=MUTI;x.fillText('—',P+IW/2+10,y)}y+=rows*34+20;
   if(notes.length){y=head('Notas',y);x.textAlign='left';x.font=`400 26px ${AS}`;x.fillStyle=INK;notes.forEach((l,k)=>x.fillText(l,P,y+k*34-10));y+=notes.length*34}
-  x.textAlign='center';x.font=`400 24px ${AS}`;x.fillStyle=MUTI;x.fillText(`${fdate(today())}  ·  librorojo.quest`,W/2,H-62);
+  x.textAlign='center';x.font=`400 24px ${AS}`;x.fillStyle=MUTI;x.fillText(`${fdate(today())}  ·  librorojo.quest`,W/2,PG?H-180:H-62);
   return cv;
 }
 async function shareCanvas(title,mk,fname,alt){
