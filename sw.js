@@ -1,5 +1,5 @@
-const C='cronicas-v120';
-const SHELL=['./','./index.html','./lib/pdf.min.mjs','./lib/pdf.worker.min.mjs','./manifest.webmanifest','./icon-192.png','./haven.png','./titulo.png','./icon-512.png','./apple-touch-icon.png'];
+const C='cronicas-v121';
+const SHELL=['./','./index.html','./lib/pdf.min.mjs','./lib/pdf.worker.min.mjs','./manifest.webmanifest','./icon-192.png','./haven.png','./titulo.png','./faq-es.json','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

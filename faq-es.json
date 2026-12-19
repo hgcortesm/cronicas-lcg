@@ -1,0 +1,805 @@
+{
+ "titulo": "Errata y FAQ semioficial",
+ "version": "1.10",
+ "actualizado": "original actualizado el 22/1/2026",
+ "original": "https://alongextendedparty.com/semi-official-errata-faq-1-10/",
+ "traductores": [
+  "El Libro Rojo, con permiso de A Long-extended Party (pendiente de revisión por su equipo de traducción al español)"
+ ],
+ "secciones": [
+  {
+   "id": "aclaraciones",
+   "titulo": "Aclaraciones de reglas",
+   "nota": "Aclaraciones oficiales del último FAQ de FFG (versión 1.9, de 2017). Los nombres de las cartas se dejan en inglés con su código [producto número] para buscarlas en RingsDB o Hall of Beorn.",
+   "items": [
+    {
+     "id": "1.00",
+     "t": "La regla de oro",
+     "x": "La regla de oro dice: «Si el texto de juego de una carta contradice el texto del reglamento, prevalece el texto de la carta».\n\nLa regla de oro se aplica cuando hay una contradicción directa entre el texto de una carta y el de las reglas. Si es posible cumplir a la vez el texto de la carta y el del reglamento, se cumplen ambos.\n\n*Ejemplo:* el reglamento (p. 15) dice: «Las fichas de progreso que se fueran a colocar en una carta de misión se colocan en su lugar en el lugar activo». Legolas [CORE 5] tiene un efecto que dice: «…coloca 2 fichas de progreso en la misión actual». El efecto de Legolas colocaría 2 fichas de progreso en la misión, y la regla básica de la página 15 las coloca en su lugar en el lugar activo. Así, la capacidad de Legolas se resuelve correctamente y la regla básica también se cumple, sin crear una situación de regla de oro.\n\n(Si el efecto de una carta dijera «coloca una ficha de progreso en la misión actual, ignorando el lugar activo», sí habría una contradicción directa entre la carta y el reglamento, y entonces se aplicaría la regla de oro)."
+    },
+    {
+     "id": "1.01",
+     "t": "Palabras clave de encuentro",
+     "x": "Las palabras clave Oleada, Maldito y Protegido se resuelven cada vez que se revela del mazo de encuentros la carta que las tiene, también durante la preparación."
+    },
+    {
+     "id": "1.02",
+     "t": "Efectos simultáneos",
+     "x": "Si dos o más efectos en conflicto se fueran a producir a la vez, el jugador inicial decide en qué orden se resuelven.\n\n*Ejemplo:* Tom juega Sneak Attack [CORE 23] para poner en juego a Beorn [CORE 31] durante la fase de combate. Sneak Attack tiene la condición «Al final de la fase, si ese aliado sigue en juego, devuélvelo a tu mano». Durante el combate, Tom usa la capacidad desencadenada de Beorn, que tiene la condición «Al final de la fase en la que desencadenes este efecto, baraja a Beorn de vuelta en tu mazo». Al final de la fase, dos efectos en conflicto intentan resolverse a la vez sobre Beorn. El jugador inicial decide cuál se resuelve primero. (El segundo efecto ya no se aplica cuando Beorn abandona el juego)."
+    },
+    {
+     "id": "1.03",
+     "t": "Objetivo de efectos en conflicto",
+     "x": "Si un efecto de encuentro o de misión intenta afectar a un solo jugador o a una sola carta y hay varios objetivos válidos, el jugador inicial elige el objetivo entre las opciones válidas.\n\n*Ejemplo:* la carta Caught in a Web [CORE 80] tiene un efecto que dice: «El jugador con el nivel de amenaza más alto vincula esta carta a uno de sus héroes». Tom y Kris empatan con el nivel de amenaza más alto cuando se revela Caught in a Web, así que el jugador inicial decide si la carta afecta a Tom o a Kris."
+    },
+    {
+     "id": "1.04",
+     "t": "Daño y varios defensores",
+     "x": "Si un jugador usa efectos de cartas para declarar varios defensores contra un solo ataque enemigo, el jugador defensor debe asignar todo el daño de ese ataque a un único personaje defensor."
+    },
+    {
+     "id": "1.05",
+     "t": "Retirar fichas de progreso de las misiones",
+     "x": "Cuando un efecto de carta retira fichas de progreso de una misión o carta de misión, el efecto se aplica específicamente a la carta de misión y nunca al lugar activo."
+    },
+    {
+     "id": "1.06",
+     "t": "Control de cartas de encuentro que no son objetivos",
+     "x": "Los jugadores no obtienen el control de las cartas de encuentro salvo que un efecto de carta se lo conceda expresamente. Cuando una carta de encuentro (como Caught in a Web [CORE 80]) se convierte en carta vinculada y se vincula a un personaje, el controlador de ese personaje no obtiene el control de la carta vinculada."
+    },
+    {
+     "id": "1.07",
+     "t": "Control de cartas de objetivo",
+     "x": "Cuando un jugador reclama una carta de objetivo, obtiene su control salvo que un efecto de carta indique lo contrario."
+    },
+    {
+     "id": "1.08",
+     "t": "Respuestas por desencadenante",
+     "x": "Si se desencadena una capacidad de Respuesta u Obligado, su efecto solo puede producirse una vez por desencadenante.\n\n*Ejemplo:* Théodred [CORE 2] dice: «Respuesta: Después de que Théodred se comprometa a una misión…». Este efecto solo puede desencadenarse una vez cada vez que Théodred se compromete a una misión."
+    },
+    {
+     "id": "1.09",
+     "t": "Capacidades Obligado",
+     "x": "Las capacidades Obligado se resuelven inmediatamente cuando se produce su requisito, y antes que cualquier efecto de Respuesta que también pueda desencadenarse con ese mismo requisito.\n\n*Ejemplo:* Tower Gate [CORE 107] dice: «Obligado: Después de viajar a Tower Gate…». Si un jugador quiere jugar una Respuesta como Strength of Will [CORE 47] después de que los jugadores viajen a Tower Gate, debe esperar a que se resuelva la capacidad Obligado."
+    },
+    {
+     "id": "1.10",
+     "t": "Límites de las Acciones",
+     "x": "Las Acciones solo están limitadas por que el jugador pueda pagar su coste o por los límites que incluya la propia carta, como «límite de una vez por ronda».\n\n*Ejemplo:* Protector of Lórien [CORE 70] dice: «Acción: Descarta una carta de tu mano para…». Esta Acción puede desencadenarse tres veces por fase, siempre que su controlador tenga cartas en la mano que descartar."
+    },
+    {
+     "id": "1.11",
+     "t": "Límites de los ataques",
+     "x": "Cuando un jugador es el atacante activo durante la fase de combate, las reglas del juego le permiten declarar 1 ataque contra cada enemigo con el que esté enfrentado. Si, gracias a efectos de cartas como A distancia, un jugador puede declarar ataques contra enemigos con los que no está enfrentado, las reglas siguen permitiendo un solo ataque contra cada uno de esos enemigos.\n\nSin embargo, si un jugador ataca a un enemigo mediante un efecto de carta como Quick Strike [CORE 35] o Hands Upon the Bow [D 131], se trata de un ataque adicional y no cuenta para el límite de 1 ataque.\n\nNo hay límite a las veces que un personaje puede participar en ataques contra el mismo enemigo, siempre que cada ataque pueda declararse legalmente y el personaje esté preparado y pueda ser declarado como atacante."
+    },
+    {
+     "id": "1.12",
+     "t": "Agotamiento y cartas vinculadas",
+     "x": "Las cartas vinculadas y la carta a la que están vinculadas se agotan y se preparan de forma independiente.\n\n*Ejemplo:* Steward of Gondor [CORE 26] dice: «Acción: Agota Steward of Gondor para…». Usar esta Acción solo agota la carta Steward of Gondor, no el héroe al que está vinculada. Del mismo modo, agotar al héroe al que está vinculada Steward of Gondor no agota la carta Steward of Gondor."
+    },
+    {
+     "id": "1.13",
+     "t": "Personajes y enemigos",
+     "x": "«Personaje» se refiere tanto a las cartas de héroe como a las de aliado. Las cartas de enemigo no se consideran personajes."
+    },
+    {
+     "id": "1.14",
+     "t": "La palabra «no puede»",
+     "x": "Si un efecto de carta usa la expresión «no puede», es absoluta: ningún otro efecto puede anularla."
+    },
+    {
+     "id": "1.15",
+     "t": "La palabra «después»",
+     "x": "Si un efecto de carta usa la palabra «después» (en inglés, *then*) para encadenar efectos, el efecto anterior debe resolverse con éxito para que se resuelva el efecto que depende de él."
+    },
+    {
+     "id": "1.16",
+     "t": "La expresión «poner en juego»",
+     "x": "Si un efecto de carta usa la expresión «poner en juego», significa que la carta entra en juego mediante un efecto de carta y no mediante el proceso normal de pagar recursos y jugarla desde la mano. Los efectos de «poner en juego» no se consideran jugar la carta y no desencadenan ningún efecto que se refiera a jugar una carta. En cambio, «poner en juego» sí desencadena los efectos que se producen cuando una carta «entra en juego».\n\n*Ejemplo:* la misión Through the Caverns [CORE 124] dice: «Los jugadores, como grupo, no pueden jugar más de una carta de aliado cada ronda». Mientras esta misión está activa, un jugador puede poner en juego un aliado con Stand and Fight [CORE 51] aunque ya se haya jugado un aliado esta ronda."
+    },
+    {
+     "id": "1.17",
+     "t": "Objetivos no reclamados",
+     "x": "Un objetivo no reclamado es el que no está reclamado ni bajo el control de un jugador en ese momento. Un objetivo no reclamado puede estar protegido o desprotegido. Un objetivo protegido se trata como una carta vinculada si lo protege un enemigo o un lugar, y sigue vinculado a esa carta hasta que esta abandona el juego, momento en el que vuelve al área de preparación. Cualquier objetivo no reclamado del área de preparación que no esté vinculado a una carta se considera desprotegido. Si un objetivo se reclama en algún momento y después vuelve al área de preparación, recupera la condición de no reclamado."
+    },
+    {
+     "id": "1.18",
+     "t": "Lugares explorados que abandonan el juego",
+     "x": "Una carta de lugar se descarta inmediatamente del juego en cuanto tiene tantas fichas de progreso como puntos de misión, esté activa o no."
+    },
+    {
+     "id": "1.19",
+     "t": "Efectos de cartas durante la preparación",
+     "x": "Los efectos «Al ser revelada» se resuelven si las cartas se revelan durante la preparación. Los jugadores pueden desencadenar Respuestas durante la preparación siguiendo las reglas normales del juego. Los jugadores no pueden realizar Acciones durante la preparación.\n\nLos efectos «Al ser revelada» que duran «hasta el final de la fase» duran hasta el final de la primera fase de recursos. Los que duran «hasta el final de la ronda» duran hasta el final de la primera ronda.\n\n*Nota de ALeP:* esto invalida el punto 3.054."
+    },
+    {
+     "id": "1.20",
+     "t": "Enemigos enfrentados",
+     "x": "Durante la fase de misión, los enemigos enfrentados no suman su amenaza a la del área de preparación. Un enemigo sigue enfrentado a un jugador hasta que es derrotado o hasta que un efecto de carta lo devuelve al área de preparación, lo enfrenta a otro jugador o lo retira del juego."
+    },
+    {
+     "id": "1.21",
+     "t": "Efectos de búsqueda",
+     "x": "Cada vez que un jugador busca en un mazo, lo baraja después de buscar salvo que un efecto de carta diga lo contrario. Los jugadores no barajan ni cambian el orden de una pila de descartes después de buscar en ella."
+    },
+    {
+     "id": "1.22",
+     "t": "Efectos «Al ser revelada»",
+     "x": "Solo se considera que una carta se revela si la carta o el efecto de juego que la hace entrar en juego usa expresamente alguna forma de la palabra «revelar».\n\n*Ejemplo:* si los jugadores usan el efecto de la carta de misión de la etapa 3B «Don't Leave the Path!» [CORE 121] para buscar un King Spider [CORE 74] y ponerlo en juego, el efecto «Al ser revelada» del King Spider no se desencadena, porque el efecto de «Don't Leave the Path!» no usa expresamente ninguna forma de la palabra «revelar»."
+    },
+    {
+     "id": "1.23",
+     "t": "Cartas vinculadas",
+     "x": "Cualquier carta de objetivo que se vincula a otra carta se trata como carta vinculada además de sus otros tipos de carta.\n\nCualquier carta que no sea de objetivo y se vincule a otra carta pierde su tipo de carta original y adquiere el tipo de carta vinculada.\n\nEl texto «Vincular a…» de una carta vinculada es solo una restricción para jugarla y no se tiene en cuenta una vez vinculada."
+    },
+    {
+     "id": "1.24",
+     "t": "Tener éxito en la misión",
+     "x": "Tener éxito en la misión y colocar físicamente las fichas de progreso son dos sucesos distintos del juego que ocurren uno tras otro durante el paso de resolución de la misión. En cuanto los jugadores determinan que la Fuerza de Voluntad total comprometida es mayor que la Amenaza total del área de preparación, se considera que han tenido éxito en la misión. Los efectos Obligado o constantes que se inician al tener éxito en la misión se resuelven antes de colocar físicamente las fichas de progreso.\n\n*Ejemplo:* Tom acaba de tener éxito en la misión durante la etapa 1B de The Hunt Begins [SoM 11] y va a colocar progreso suficiente para avanzar a la siguiente etapa. Sin embargo, antes debe resolver el efecto Obligado (que se resuelve inmediatamente al «tener éxito en la misión») y después colocar las fichas de progreso en la misión."
+    },
+    {
+     "id": "1.25",
+     "t": "Obtener, añadir, mover y ganar recursos",
+     "x": "Obtener recursos se refiere tanto a obtener recursos durante la fase de recursos como a ganarlos mediante otros efectos de cartas. Un efecto que impide a un héroe obtener recursos le impide ambas formas de conseguir recursos nuevos.\n\nAñadir un recurso a la reserva de un héroe consiste en tomar un recurso del montón de fichas y colocarlo en la reserva de ese héroe. Añadir un recurso siempre aumenta el número total de recursos que controlan los jugadores.\n\nMover un recurso consiste en tomar un recurso de la reserva de un héroe y colocarlo en la de otro. No cuenta como «añadir» un recurso, porque no se ha tomado un recurso nuevo del montón y el total de recursos de los jugadores no ha aumentado.\n\nGanar un recurso es un término general que incluye obtener, añadir y mover. Cada vez que aumenta el número de recursos de la reserva de un héroe, ese héroe ha ganado uno o más recursos."
+    },
+    {
+     "id": "1.26",
+     "t": "La palabra «intercambiar»",
+     "x": "Para que se produzca un intercambio, los elementos intercambiados deben existir en ambos lados del intercambio."
+    },
+    {
+     "id": "1.27",
+     "t": "Ignorar el lugar activo",
+     "x": "La única vez que el lugar activo no actúa como amortiguador para el progreso que se coloca en una misión es cuando el texto de una carta indica expresamente a los jugadores que «ignoren» el lugar activo."
+    },
+    {
+     "id": "1.28",
+     "t": "Ataques enemigos fuera de la fase de combate",
+     "x": "Si un enemigo ataca fuera de la fase de combate, también se le reparte una carta de Sombra al comienzo del ataque. Después se siguen los pasos del cuadro de resolución de ataques enemigos, como se indica en las reglas. Hay una ventana de acción después de cada paso. Las cartas de Sombra repartidas al enemigo atacante se descartan cuando se resuelve el ataque.\n\n*Nota de ALeP:* consulta el punto 3.349 para una aclaración adicional."
+    },
+    {
+     "id": "1.29",
+     "t": "Zona de victoria",
+     "x": "La zona de victoria es un área de juego donde se llevan los puntos de victoria. Las cartas de la zona de victoria se consideran fuera del juego, pero no forman parte de la pila de descartes de encuentros. Las cartas de la zona de victoria no se consideran «retiradas del juego», y algunos efectos de cartas pueden seguir interactuando con ellas."
+    },
+    {
+     "id": "1.30",
+     "t": "Eliminación del jugador inicial",
+     "x": "Si se elimina al jugador que tiene la ficha de jugador inicial, la ficha pasa inmediatamente en el sentido de las agujas del reloj al siguiente jugador que pueda recibirla."
+    },
+    {
+     "id": "1.31",
+     "t": "Efectos que se refieren a la propia carta",
+     "x": "Si una carta menciona su propio título en su texto, se entiende que se refiere solo a esa copia de la carta. Una carta que se refiere a otras copias de sí misma usa expresiones como «cualquier copia de…», «otra copia de…» o «una carta con el título…»."
+    },
+    {
+     "id": "1.32",
+     "t": "Cambio de control o de enfrentamiento durante un ataque",
+     "x": "Si una carta que participa en un combate cambia de control, vuelve al área de preparación o se enfrenta a otro jugador mientras se resuelve un ataque, ese ataque se sigue resolviendo y la carta sigue participando desde su nueva situación."
+    },
+    {
+     "id": "1.33",
+     "t": "Ataques de enemigos no enfrentados",
+     "x": "Cuando un enemigo ataca a un jugador, ese jugador puede declarar 1 defensor tanto si el enemigo está enfrentado a él como si no. Centinela también puede usarse para defender contra esos ataques."
+    },
+    {
+     "id": "1.34",
+     "t": "Dos lugares activos",
+     "x": "Si un efecto de carta hace que haya dos lugares activos a la vez, ambos se consideran el lugar activo. Sin embargo, cuando un efecto de carta afecta a «el lugar activo», no afecta a los dos a la vez: el jugador inicial debe elegir a cuál de ellos afecta el efecto. Los dos lugares activos sirven de amortiguador para la etapa de misión, y al colocar progreso en el lugar activo, los jugadores pueden repartirlo entre ambos como quieran."
+    },
+    {
+     "id": "1.35",
+     "t": "«Entra en el área de preparación»",
+     "x": "«Entra en el área de preparación» es un término que se aplica a cualquier carta (enemigo, lugar, objetivo, etc.) que se coloca en el área de preparación. Se aplica tanto si la carta se ha revelado del mazo de encuentros como si se ha colocado en el área de preparación desde fuera del juego, ha vuelto de la pila de descartes, ha dejado de estar enfrentada a un jugador o ha llegado por otros medios."
+    },
+    {
+     "id": "1.36",
+     "t": "Capacidades desencadenadas y capacidades constantes",
+     "x": "Las capacidades desencadenadas son las que tienen una palabra desencadenante en negrita, como Obligado, Respuesta o Acción. Solo se aplican cuando se desencadenan. Las capacidades constantes son las que tienen un efecto continuo sin palabra desencadenante en negrita. Como no tienen desencadenante, están siempre activas y no se pueden «desencadenar»."
+    },
+    {
+     "id": "1.37",
+     "t": "Orden de resolución de los efectos",
+     "x": "Al resolver varios efectos con una misma condición, los jugadores deben seguir este orden: primero las capacidades constantes, después las capacidades Obligado y por último las Respuestas. Para ordenar las capacidades dentro de cada una de esas categorías, se resuelven primero las que usan la palabra «cuando» y después las que usan la palabra «después».\n\nUn efecto de carta de jugador que cancela un efecto de carta de encuentro interrumpe esta estructura. Un efecto de cancelación debe desencadenarse inmediatamente después del efecto de la carta de encuentro que cancela.\n\n*Nota de ALeP:* conviene señalar que este concepto se aclaró más en la definición de «Cancelar» de la Guía de referencia, que dice que «las capacidades de cancelación interrumpen el inicio de un efecto e impiden que se inicie»."
+    },
+    {
+     "id": "1.38",
+     "t": "Control de las cartas vinculadas",
+     "x": "Cuando un jugador juega una carta vinculada sobre un personaje controlado por otro jugador, el controlador de ese personaje obtiene el control de la carta vinculada. Cuando un jugador juega una carta vinculada en el área de preparación, o sobre un enemigo o un lugar, ese jugador conserva su control."
+    },
+    {
+     "id": "1.39",
+     "t": "Añadir cartas de objetivo al área de preparación",
+     "x": "Cuando un jugador revela un objetivo del mazo de encuentros, lo añade al área de preparación salvo que el objetivo le indique hacer otra cosa."
+    },
+    {
+     "id": "1.40",
+     "t": "La letra X",
+     "x": "Salvo que lo especifique un efecto de carta o que se deje a elección del jugador, la letra «X» es igual a 0."
+    },
+    {
+     "id": "1.41",
+     "t": "Ataques contra un personaje",
+     "x": "Un ataque contra un personaje funciona igual que un ataque contra un jugador, con una excepción: el daño sin defensa de un ataque contra un personaje debe asignarse a ese personaje.\n\n*Ejemplo:* Bilbo Baggins [OtD 1] es quien tiene más veneno vinculado cuando se revela del mazo de encuentros Crazy Cob [OtD 29], cuyo efecto «Al ser revelada» desencadena un ataque contra el personaje con más veneno vinculado. Aunque el jugador inicial controla otros 3 héroes, el daño sin defensa de este ataque debe asignarse a Bilbo Baggins. Como Bilbo ya está agotado por haberse comprometido a la misión, no puede agotarse para defenderse y morirá si el ataque no se defiende. Sabiéndolo, el jugador inicial agota a uno de sus personajes preparados, Bombur [D 35/DoD 4], para declararlo defensor de este ataque. Entonces el ataque se resuelve con normalidad y el daño se asigna a Bombur."
+    },
+    {
+     "id": "1.42",
+     "t": "Ataques adicionales de un enemigo",
+     "x": "Cuando un enemigo realiza un ataque adicional, descarta todas las cartas de Sombra que se le hayan repartido antes de repartirle una nueva."
+    },
+    {
+     "id": "1.43",
+     "t": "Modificadores de cantidades variables",
+     "x": "El juego comprueba y, si hace falta, actualiza constantemente cualquier cantidad variable que se esté modificando. Cada vez que se aplica un modificador nuevo, la cantidad se recalcula entera teniendo en cuenta todos los modificadores activos.\n\nUna cantidad no puede reducirse por debajo de cero: una carta no puede tener coste, estadísticas, palabras clave, etc. «negativos».\n\n*Nota de ALeP:* conviene señalar que lo que aclara el segundo párrafo de este punto también se aplica al marcador de amenaza de un jugador; consulta el punto 2.85 del FAQ oficial."
+    },
+    {
+     "id": "1.44",
+     "t": "«Debe X o Y» y «debe X o bien Y»",
+     "x": "Si una carta indica a un jugador que realice una tarea u otra con la estructura «… debe X o Y…», el jugador debe intentar realizar la primera, y solo realiza la segunda si no puede realizar la primera.\n\nSi la carta usa en cambio la estructura «… debe o bien X o bien Y…» (en inglés, *must either X or Y*), el jugador puede elegir qué tarea realizar, aunque debe realizar una de ellas por completo, si puede."
+    },
+    {
+     "id": "1.45",
+     "t": "«Revelar» y «revelar y añadir»",
+     "x": "Cada vez que se «revelan» cartas del mazo de encuentros, los jugadores deben seguir las reglas de preparación explicadas en la página 14 del reglamento y en el punto 1.39 de este documento.\n\nSi un efecto de carta usa la expresión «revela y añade al área de preparación», significa lo mismo que usar solo la palabra «revelar», y se siguen los pasos anteriores (es decir, las cartas de traición se colocan en la pila de descartes tras resolver sus efectos, salvo que el texto de la carta indique otra cosa)."
+    },
+    {
+     "id": "1.46",
+     "t": "El «siguiente» jugador",
+     "x": "Si solo hay un jugador en la partida, no hay siguiente jugador. Los efectos de cartas que afectan al «siguiente» jugador no se desencadenan si solo hay un jugador.\n\n*Ejemplo:* el efecto de Sombra de Pathless Country [TBR 72/TFotR 171] dice: «Sombra: Después de este ataque, el enemigo atacante se enfrenta al siguiente jugador y después realiza un ataque inmediato». Si solo hay un jugador, no hay siguiente jugador al que enfrentarse. La palabra «después» indica que el ataque inmediato depende de que el enemigo se enfrente al siguiente jugador, así que el enemigo no realiza el ataque inmediato."
+    },
+    {
+     "id": "1.47",
+     "t": "«Inmune a efectos de cartas de jugador», en detalle",
+     "x": "Las cartas con el texto «Inmune a efectos de cartas de jugador» ignoran los efectos de todas las cartas de jugador. Esto significa que los efectos de cartas de jugador no pueden influir ni interactuar directamente con una carta inmune a ellos. Por ejemplo: infligir daño a un enemigo, colocar progreso en un lugar, alterar el texto o las estadísticas de una carta, mover una carta, enfrentarse a un enemigo, viajar a un lugar o descartar una carta.\n\nSin embargo, una carta inmune a efectos de cartas de jugador sí puede verse afectada por los efectos normales del funcionamiento del juego, como colocar progreso al tener éxito en la misión, enfrentarse a un enemigo durante la fase de encuentros o infligir daño mediante un ataque de un personaje.\n\n*Ejemplo:* la capacidad constante de Pippin [TBR 4/TFotR 6] no puede aumentar el coste de enfrentamiento de un enemigo inmune a efectos de cartas de jugador, porque ese enemigo ignora la capacidad de Pippin. Pero si te enfrentas a un enemigo inmune a efectos de cartas de jugador con un coste de enfrentamiento mayor que tu amenaza, sí puedes usar la Respuesta de Pippin para robar una carta, porque esa Respuesta no afecta al enemigo de ninguna manera.\n\nAdemás, las cartas inmunes a efectos de cartas de jugador no pueden ser elegidas como objetivo de efectos de cartas de jugador. Es decir, ninguna carta de jugador que use alguna forma de las palabras «objetivo» o «elegir» puede elegir como objetivo una carta inmune a efectos de cartas de jugador. Esto incluye el texto «Vincular a…» de cualquier carta vinculada de jugador. Las cartas de jugador que no usan las palabras «objetivo» o «elegir» pero obligan al jugador a escoger una carta concreta tampoco pueden escoger una carta inmune a efectos de cartas de jugador.\n\n*Ejemplo:* Hands Upon the Bow [D 131] no puede usarse para atacar a un enemigo inmune a efectos de cartas de jugador, porque indica claramente que el jugador debe escoger un enemigo del área de preparación para atacarlo. Es distinto de Quick Strike [CORE 35], que se dirige a un personaje y le permite realizar un ataque normal, lo cual es un efecto del funcionamiento del juego."
+    },
+    {
+     "id": "1.48",
+     "t": "Descartar cartas y colocar cartas en la pila de descartes",
+     "x": "Cuando un personaje es destruido o se juega una carta de evento, se coloca en la pila de descartes. Eso no es lo mismo que ser «descartado». Las cartas solo se descartan cuando un efecto de carta indica a un jugador que descarte una carta."
+    },
+    {
+     "id": "1.49",
+     "t": "Enfrentarse a enemigos y que un enemigo se enfrente a ti",
+     "x": "Cuando un jugador se enfrenta a un enemigo, ese enemigo también se ha enfrentado a él, y cuando un enemigo se enfrenta a un jugador, ese jugador también se ha enfrentado a ese enemigo. No hay diferencia entre enfrentarse a un enemigo y que un enemigo se enfrente a ti. Los efectos que se desencadenan «después de que un enemigo se enfrente a ti» se desencadenan a la vez que los que se desencadenan «después de que te enfrentes a un enemigo»."
+    },
+    {
+     "id": "1.50",
+     "t": "«Se considera enfrentado» y enfrentamiento real",
+     "x": "Un enemigo que no abandona el área de preparación pero se considera enfrentado a un jugador no se enfrenta realmente a ese jugador, ni el jugador a él. Para que un jugador se enfrente a un enemigo, la carta del enemigo debe entrar físicamente en su área de juego.\n\n*Ejemplo:* Durin's Bane [D 150] no puede abandonar el área de preparación y se considera enfrentado a dos jugadores. El jugador 1 tiene a Mablung [TRM 84] y quiere desencadenar su Respuesta, pero no puede porque no se ha enfrentado realmente a Durin's Bane. El jugador 2 quiere jugar Feint [CORE 34/DoG 22/RoR 22] para impedir que Durin's Bane le ataque. Sí puede, porque Durin's Bane se considera enfrentado a él."
+    },
+    {
+     "id": "1.51",
+     "t": "Límites de los efectos de cartas",
+     "x": "Cuando una carta con un efecto desencadenado tiene un límite de veces que puede desencadenarse (por ejemplo, «Una vez por ronda» o «Límite de 3 veces por fase»), el límite es propio de esa carta. Sin embargo, si una carta tiene un límite de «una vez por partida», el límite es propio del jugador que la desencadenó."
+    },
+    {
+     "id": "1.52",
+     "t": "«El jugador defensor»",
+     "x": "Cuando un enemigo ataca a un jugador o a un personaje controlado por un jugador, ese jugador es «el jugador defensor», sea quien sea el controlador del personaje declarado como defensor. Los efectos de cartas, incluidos los de las cartas de Sombra, que afectan a «el jugador defensor» o a «ti» siguen afectando al jugador al que ataca el enemigo, aunque otro jugador declare a uno de sus personajes como defensor de ese ataque."
+    },
+    {
+     "id": "1.53",
+     "t": "Cancelar el efecto de una carta de encuentro",
+     "x": "Cuando se cancela el efecto de una carta de encuentro, la partida continúa como si ese efecto nunca se hubiera desencadenado. El resto de la carta de encuentro se resuelve con normalidad.\n\n*Ejemplo:* si un jugador juega A Test of Will [CORE 50/EoL 19/RoR 20] para cancelar el efecto «Al ser revelada» de Dark Sorcery [TLR 65], cada jugador debe aumentar igualmente su amenaza en 2 por la palabra clave Maldito 2 de Dark Sorcery. Además, cualquier efecto que se desencadene después de revelar una carta con el rasgo Hechicería se sigue desencadenando, porque Dark Sorcery tiene ese rasgo y, aunque su efecto «Al ser revelada» se canceló, la carta sí se reveló."
+    },
+    {
+     "id": "1.54",
+     "t": "Cancelar una carta de encuentro",
+     "x": "Cuando se cancela una carta de encuentro, la partida continúa como si nunca se hubiera revelado, salvo que sigue contando como la carta de encuentro revelada. Los efectos que se habrían desencadenado al revelarse la carta cancelada no pueden desencadenarse.\n\n*Ejemplo:* si un jugador juega The Door is Closed [AA 92/AAHE 67] para cancelar Dark Sorcery [TLR 65], la palabra clave Maldito 2 de Dark Sorcery no se desencadena, ni tampoco ningún efecto que se desencadene después de revelar una carta con el rasgo Hechicería, porque se ha cancelado la carta de encuentro entera."
+    },
+    {
+     "id": "1.55",
+     "t": "Efectos duraderos",
+     "x": "Hay dos clases de efectos duraderos en el juego: los que crean las cartas de jugador y los que crean las cartas de encuentro. Cada clase se trata de forma distinta:\n\nUn efecto duradero creado por la capacidad de una carta de jugador se calcula en el momento en que se desencadena la capacidad, y no se recalcula si cambia la situación de la partida.\n\n*Ejemplo:* si un jugador desencadena la Acción de misión de Nenya [TRM 121/EoL 16] para añadir los 4 de Fuerza de Voluntad de Galadriel [TRM 112/EoL 2] a otro héroe hasta el final de la fase, esa bonificación de +4 no se recalcula si la Fuerza de Voluntad de Galadriel aumenta más tarde en esa fase.\n\nUn efecto duradero creado por la capacidad de una carta de encuentro sí se recalcula si cambia la situación de la partida.\n\n*Ejemplo:* parte del efecto «Al ser revelada» de Poisoned Vapour [TToS 61/TTTo 86] dice: «Hasta el final de la fase de combate, trata el recuadro de texto de cada personaje dañado como si estuviera en blanco (salvo los rasgos)». Si Aragorn [TToS 1/TTTo 5] tenía 1 de daño cuando se reveló Poisoned Vapour, su recuadro de texto se trata como si estuviera en blanco. Pero si se cura ese daño, su recuadro de texto deja de considerarse en blanco. Si vuelve a recibir daño, su recuadro de texto se trata como si estuviera en blanco hasta el final de la fase de combate.\n\n*Nota de ALeP:* conviene señalar que el texto «Si Aragorn abandona el juego, los jugadores pierden la partida» no puede modificarse con efectos de cartas de jugador ni de encuentro, como aclara el reglamento de la expansión de saga The Flame of the West."
+    },
+    {
+     "id": "1.56",
+     "t": "«No puede tener cartas vinculadas»",
+     "x": "El texto «no puede tener cartas vinculadas» es absoluto. Es posible jugar cartas vinculadas sobre una carta con este texto mientras su recuadro de texto se considera en blanco, pero todas las cartas vinculadas a ella deben descartarse inmediatamente en cuanto su texto vuelve a estar activo."
+    },
+    {
+     "id": "1.57",
+     "t": "Eliminación por amenaza",
+     "x": "Un jugador queda eliminado de la partida inmediatamente en cuanto su amenaza alcanza su nivel de eliminación por amenaza, independientemente de los efectos de cartas en juego.\n\n*Ejemplo:* un jugador que ha jugado Vanish from Sight [TDC 11/TDCHE 75] trata su amenaza como si fuera 20 hasta el final de la fase, pero si su marcador de amenaza alcanza su nivel de eliminación, queda eliminado de la partida inmediatamente."
+    },
+    {
+     "id": "1.58",
+     "t": "Desencadenar efectos Obligado",
+     "x": "Un efecto Obligado debe estar en juego y activo en el momento en que se produce su desencadenante para poder resolverse. Si la resolución de otro efecto hace que un efecto Obligado entre en juego o se active después de que se haya producido su desencadenante, ese efecto Obligado no se resuelve.\n\n*Ejemplo:* la etapa 1B de Helm's Deep dice: «Obligado: Al final de la ronda, avanza a la etapa 2A», y la etapa 2B dice: «Obligado: Al final de la ronda, coloca 1 ficha de progreso aquí por cada enemigo del área de preparación». Cuando se desencadena el final de la ronda, los jugadores resuelven el efecto Obligado de la etapa 1 y avanzan a la etapa 2, pero no resuelven el efecto Obligado de la etapa 2B, porque no estaba en juego cuando se desencadenó el final de la ronda."
+    }
+   ]
+  },
+  {
+   "id": "preguntas",
+   "titulo": "Preguntas y respuestas",
+   "nota": "Preguntas y respuestas oficiales del FAQ de FFG 1.9 y, desde la 2.89, las del modo campaña del folleto de The Road Darkens. Si una aclaración, una respuesta o un dictamen se contradicen, manda el más reciente; las notas de ALeP lo indican. Los puntos 3.xxx son dictámenes de los desarrolladores, aún no traducidos.",
+   "items": [
+    {
+     "id": "2.00",
+     "t": "Si los jugadores no comprometen ningún personaje a una misión, ¿sigue contando contra ellos la amenaza del área de preparación?",
+     "x": "**R:** Sí. La amenaza del área de preparación sigue contando contra los jugadores, que tienen una Fuerza de Voluntad total comprometida de 0."
+    },
+    {
+     "id": "2.01",
+     "t": "¿Un jugador compromete sus personajes a una misión todos a la vez o de uno en uno? ¿Cuándo puede desencadenar Respuestas a comprometer sus personajes?",
+     "x": "**R:** Un jugador compromete a la vez todos los personajes que quiera comprometer a una misión. Después puede desencadenar, en el orden que elija, las Respuestas a comprometer esos personajes (como las de Aragorn [CORE 1] y Théodred [CORE 2]). Cuando un jugador ha comprometido sus personajes (y desencadenado las Respuestas correspondientes), el siguiente jugador tiene la oportunidad de comprometer los suyos."
+    },
+    {
+     "id": "2.02",
+     "t": "¿El efecto de Legolas [CORE 5] coloca las fichas de progreso en el lugar activo, si lo hay?",
+     "x": "**R:** Sí. Las fichas de progreso siempre se colocan en el lugar activo en vez de en la misión, salvo que la capacidad diga expresamente que se ignora el lugar activo."
+    },
+    {
+     "id": "2.03",
+     "t": "¿Cuándo se resuelven los efectos Obligado del tipo «después de que este enemigo ataque», como los de Chieftain Ufthak [CORE 90] y Wargs [CORE 85]?",
+     "x": "**R:** Se resuelven inmediatamente después del paso 4 de la resolución de ataques enemigos.\n\n*Nota de ALeP:* conviene señalar que el «paso 4» al que se refiere este punto corresponde al diagrama de la primera Caja básica; equivale al paso 6.4.4 del diagrama actualizado de la Guía de referencia o de la Caja básica revisada."
+    },
+    {
+     "id": "2.04",
+     "t": "¿Puede un jugador tener en su mazo cartas de una esfera que no coincida con la de ninguno de sus héroes?",
+     "x": "**R:** Nada en las reglas lo prohíbe, aunque el jugador necesitará combinaciones de cartas ingeniosas para aprovecharlas."
+    },
+    {
+     "id": "2.05",
+     "t": "¿Dungeon Jailer [CORE 101] baraja en el mazo de encuentros los objetivos protegidos?",
+     "x": "**R:** Sí. Dungeon Jailer baraja cualquier objetivo no reclamado, esté protegido o no."
+    },
+    {
+     "id": "2.06",
+     "t": "¿Puede un jugador usar durante la preparación una Respuesta como la de Eleanor [CORE 8]?",
+     "x": "**R:** Sí. Las Respuestas pueden desencadenarse en cualquier momento en que se cumpla su requisito, también durante la preparación."
+    },
+    {
+     "id": "2.07",
+     "t": "Los Orc Guards que generan el lugar Tower Gate [CORE 107] y la carta de misión Out of the Dungeons [CORE 125], ¿tienen el rasgo Orco?",
+     "x": "**R:** No. Las cartas boca abajo no tienen rasgos salvo que los obtengan mediante un efecto de carta."
+    },
+    {
+     "id": "2.08",
+     "t": "¿Cuándo hay que jugar Feint [CORE 34/DoG 22/RoR 22]?",
+     "x": "**R:** En cualquier momento antes de resolver el paso 1 del ataque del enemigo objetivo durante la fase de combate. (Una vez empieza la resolución del ataque de un enemigo, ya es tarde para impedir que ataque con Feint).\n\n*Nota de ALeP:* conviene señalar que el «paso 1» al que se refiere este punto corresponde al diagrama de la primera Caja básica; equivale al paso 6.4b del diagrama actualizado de la Guía de referencia o de la Caja básica revisada."
+    },
+    {
+     "id": "2.09",
+     "t": "¿En qué orden se resuelve el enfrentamiento opcional de los jugadores?",
+     "x": "**R:** El jugador inicial tiene la primera oportunidad de enfrentarse opcionalmente a un enemigo o pasar. Después, cada jugador, en el sentido de las agujas del reloj, puede enfrentarse a un enemigo. Cuando todos han tenido esta oportunidad, el paso termina."
+    },
+    {
+     "id": "2.10",
+     "t": "¿Qué ocurre con Banks of the Anduin [CORE 113] si sale como carta de Sombra?",
+     "x": "**R:** Se descarta del juego al final de la fase de combate, como las demás cartas de Sombra. Cuando una carta se roba como carta de Sombra, solo se considera activo su texto de Sombra."
+    },
+    {
+     "id": "2.11",
+     "t": "Si Wolf Rider [CORE 81] sale como carta de Sombra, ¿cuándo vuelve a la parte superior del mazo de encuentros?",
+     "x": "**R:** «Después del combate» se refiere al final de la fase de combate, cuando las cartas de Sombra abandonan el juego normalmente."
+    },
+    {
+     "id": "2.12",
+     "t": "Si cancelo el efecto de Sombra de una carta repartida a The Nazgûl of Dol Guldur [CORE 102], ¿se considera igualmente que el efecto se ha resuelto y tengo que descartar un personaje?",
+     "x": "**R:** No. Resolver un efecto significa que el efecto se desencadenó y se resolvió en la mayor medida posible. Cancelar el efecto impide que se desencadene la capacidad de The Nazgûl of Dol Guldur, igual que si la carta no tuviera efecto de Sombra."
+    },
+    {
+     "id": "2.13",
+     "t": "¿Un jugador con Dungeon Torch [CORE 109] aumenta su amenaza en 2 o en 3 durante la fase de recuperación?",
+     "x": "**R:** El efecto de Dungeon Torch no sustituye el aumento normal de 1 de amenaza, sino que se suma a él. Así que el jugador con Dungeon Torch aumenta su amenaza en 3."
+    },
+    {
+     "id": "2.14",
+     "t": "Si Legolas tiene Blade of Gondolin [CORE 39] y destruye un enemigo, ¿puede desencadenar su Respuesta, completar una carta de misión y colocar aun así fichas de progreso en la siguiente misión con la Respuesta de Blade of Gondolin?",
+     "x": "**R:** Sí. Las cartas de misión se sustituyen inmediatamente en cuanto los jugadores colocan en ellas progreso suficiente, y esa sustitución no interrumpe la secuencia de la ronda en curso. Si a la carta de misión actual solo le falta 1 ficha de progreso, el jugador puede desencadenar primero el efecto de la espada y después el de Legolas para colocar el máximo de fichas. (El progreso sobrante de un efecto no pasa a la siguiente misión)."
+    },
+    {
+     "id": "2.15",
+     "t": "¿Cómo se resuelve que un mismo héroe tenga vinculadas varias copias de Caught in a Web [CORE 80]?",
+     "x": "**R:** El jugador debe pagar por cada copia de Caught in a Web antes de que el héroe pueda prepararse. Cada copia crea una condición independiente que hay que cumplir para preparar al héroe, así que si no se cumplen todas, el héroe no puede prepararse. En resumen: si un héroe tiene dos copias vinculadas, el jugador tendrá que pagar 4 recursos de la reserva de ese héroe para prepararlo."
+    },
+    {
+     "id": "2.16",
+     "t": "Si los jugadores han colocado en una misión tantas fichas de progreso como puntos de misión, pero un efecto de juego les impide avanzar, ¿pueden seguir colocando fichas de progreso en ella?",
+     "x": "**R:** Sí. No hay límite de fichas de progreso que se puedan colocar en una misión."
+    },
+    {
+     "id": "2.17",
+     "t": "¿Pueden los personajes con la palabra clave A distancia participar en un ataque declarado con Quick Strike [CORE 35]?",
+     "x": "**R:** No. Otros personajes no tienen ocasión de unirse a un ataque de Quick Strike. Se agota un personaje para pagar el coste de Quick Strike, y el efecto es que ese personaje se declara inmediatamente atacante contra el enemigo objetivo. La resolución de la carta no incluye un paso normal de declaración en el que puedan declararse otros personajes."
+    },
+    {
+     "id": "2.18",
+     "t": "Wilyador [SoM 64] no puede curarse de más de 5 heridas con un mismo efecto. ¿Cómo se resuelve entonces el texto «Al ser revelada» de Return to Rhosgobel 3B [SoM 62]?",
+     "x": "**R:** Cura 5 heridas a Wilyador por cada carta de objetivo Athelas [SoM 63], cada una como una acción independiente."
+    },
+    {
+     "id": "2.19",
+     "t": "¿Puede Brand son of Bain [SoM 72] desencadenar su Respuesta si participa en un ataque a distancia que derrota a un enemigo enfrentado a otro jugador, en vez de declarar él mismo el ataque?",
+     "x": "**R:** Sí. Declarar un ataque y participar en un ataque son dos formas de atacar. En ambos casos Brand ataca y puede desencadenar su Respuesta si el enemigo es derrotado."
+    },
+    {
+     "id": "2.20",
+     "t": "Si se coloca una carta Sacked! [SoM 48] en un héroe mientras está en la misión, ¿se retira a ese héroe de la misión?",
+     "x": "**R:** No. Sacked! solo dice que el héroe no puede comprometerse a la misión, y el héroe ya está comprometido. Sin embargo, no podrá comprometerse a misiones en rondas futuras mientras tenga Sacked! vinculada."
+    },
+    {
+     "id": "2.21",
+     "t": "Si se usa a Eleanor [CORE 8] para cancelar los efectos «Al ser revelada» de una carta de traición, ¿se cancelan también sus palabras clave Oleada o Maldito?",
+     "x": "**R:** No. Eleanor solo cancela los efectos «Al ser revelada» de la carta de traición. Las palabras clave Oleada o Maldito de la carta se resuelven antes de revelar la carta nueva que la sustituye."
+    },
+    {
+     "id": "2.22",
+     "t": "¿Es Against the Trolls [SoM 32] la etapa final de Conflict at the Carrock?",
+     "x": "**R:** Sí."
+    },
+    {
+     "id": "2.23",
+     "t": "¿Qué ocurre si Wandering Took [CORE 43] cambia de controlador durante el combate después de haber sido declarado defensor?",
+     "x": "**R:** Como nada retira a Wandering Took del combate ni del juego, sigue declarado como defensor contra el ataque. (El «jugador defensor» no cambia, aunque haya cambiado el controlador del personaje defensor).\n\n*Nota de ALeP:* consulta también el punto 1.32 del FAQ oficial."
+    },
+    {
+     "id": "2.24",
+     "t": "Si un jugador queda eliminado durante el paso de preparación de la fase de misión, antes de revelar todas las cartas de encuentro, ¿se reduce el número de cartas que hay que revelar?",
+     "x": "**R:** El número básico de cartas que se revelan se fija al comienzo del paso de preparación y no cambia si un jugador queda eliminado durante ese paso."
+    },
+    {
+     "id": "2.25",
+     "t": "Si en el escenario Escape from Dol Guldur se destruyen todos los héroes de un jugador (salvo el héroe capturado), ¿queda eliminado ese jugador?",
+     "x": "**R:** Sí. El jugador queda eliminado y los jugadores (como grupo) han perdido."
+    },
+    {
+     "id": "2.26",
+     "t": "Al pagar una carta de Criatura con recursos de la reserva de Radagast [SoM 59], ¿hace falta correspondencia de recursos?",
+     "x": "**R:** No. La capacidad de Radagast elimina la necesidad de correspondencia de recursos si todos los recursos salen de su reserva. (Si se combinan con recursos de la reserva de otro héroe, la esfera de ese héroe debe coincidir con la de la Criatura que se juega)."
+    },
+    {
+     "id": "2.27",
+     "t": "Si no puedo descartar 3 recursos de todos mis héroes por Bitter Wind [KD 56], ¿tengo que cumplir el efecto en parte?",
+     "x": "**R:** Sí. Los jugadores deben resolver todo lo que puedan de cualquier efecto de «descartar»."
+    },
+    {
+     "id": "2.28",
+     "t": "Si un jugador no declara ningún defensor contra un ataque, ¿se le sigue considerando el jugador defensor?",
+     "x": "**R:** Sí. El jugador al que ataca un enemigo se considera el jugador defensor. Que declare defensores o no, y que otro jugador los declare por él o no, no cambia su condición de jugador defensor en ese ataque."
+    },
+    {
+     "id": "2.29",
+     "t": "Si se juega A Light in the Dark [CORE 52] en mitad de un ataque (por ejemplo, después de declarar el defensor), ¿devolver al enemigo al área de preparación termina el ataque porque ya no está enfrentado a ningún jugador?",
+     "x": "**R:** No. A Light in the Dark no cancela ni detiene un ataque que ya se está resolviendo. El único paso en el que el enemigo debe estar enfrentado al jugador atacado es el paso 1 de la fase de combate. Así que, para impedir un ataque, A Light in the Dark debe jugarse sobre un enemigo enfrentado antes de elegir resolver su ataque durante el paso 1.\n\n*Nota de ALeP:* conviene señalar que el «paso 1» al que se refiere este punto corresponde al diagrama de la primera Caja básica; equivale al paso 6.4b del diagrama actualizado de la Guía de referencia o de la Caja básica revisada.\n\n*Nota de ALeP:* consulta también el punto 1.32 del FAQ oficial."
+    },
+    {
+     "id": "2.30",
+     "t": "¿Puedo usar Son of Arnor [CORE 15] para enfrentarme a The Watcher [D 72], aunque The Watcher diga «…no puede ser objeto de un enfrentamiento opcional»?",
+     "x": "**R:** Sí. La capacidad de Son of Arnor no cuenta como enfrentarse opcionalmente a The Watcher. El enfrentamiento opcional solo se produce durante el paso 1 de la fase de encuentros.\n\n*Nota de ALeP:* conviene señalar que el «paso 1» al que se refiere este punto corresponde al diagrama de la primera Caja básica; equivale al paso 5.2 del diagrama actualizado de la Guía de referencia o de la Caja básica revisada."
+    },
+    {
+     "id": "2.31",
+     "t": "Si Caradhras [D 15] está en mi zona de victoria cuando completo la etapa 2 de The Redhorn Gate, ¿se convierte en el lugar activo aunque no esté en juego?",
+     "x": "**R:** Sí. Retira Caradhras de tu zona de victoria y vuelve a ponerlo en juego como lugar activo. Las cartas de la zona de victoria no están retiradas del juego y los efectos pueden seguir haciendo referencia a ellas. ¡Si los jugadores se adelantan demasiado con efectos de cartas, descubrirán que hace falta un viaje de vuelta!"
+    },
+    {
+     "id": "2.32",
+     "t": "Si hay dos copias de Pelennor Fields [TMaO 10] en el área de preparación y viajo a una de ellas, ¿tengo que aumentar igualmente mi amenaza en 3? ¿Y si puedo viajar y no viajo a ninguna?",
+     "x": "**R:** Si una carta se refiere a sí misma, solo se refiere a esa copia. Así que si viajas a una copia de Pelennor Fields, la otra aumenta tu amenaza en 3, porque solo tiene en cuenta si viajaste a esa copia concreta. Y si no viajas a ninguna, se resuelven las dos y debes aumentar tu amenaza en 6."
+    },
+    {
+     "id": "2.33",
+     "t": "Cuando un enemigo me ataca desde el área de preparación, ¿puedo declarar un defensor?",
+     "x": "**R:** Sí. Si un enemigo te ataca, puedes agotar 1 personaje que controles para declararlo defensor contra ese ataque, tanto si el enemigo está enfrentado a ti como si no."
+    },
+    {
+     "id": "2.34",
+     "t": "¿Qué diferencia hay entre «añadir» una carta al área de preparación y «colocar» una carta en el área de preparación?",
+     "x": "**R:** Ninguna. Estas palabras se usan indistintamente y significan lo mismo en todos los casos."
+    },
+    {
+     "id": "2.35",
+     "t": "¿Se descartan las cartas vinculadas que ya están en juego cuando Amon Lhaw [SoM 84] se convierte en el lugar activo?",
+     "x": "**R:** No. Las cartas vinculadas solo comprueban sus restricciones al entrar en juego. Las que ya están en juego siguen vinculadas."
+    },
+    {
+     "id": "2.36",
+     "t": "Cuando los jugadores tienen áreas de preparación separadas en la etapa 4 de Foundations of Stone, ¿puede haber en juego varias copias de cartas únicas?",
+     "x": "**R:** No. Los jugadores deben seguir respetando las reglas de las cartas únicas aunque estén separados. Por ejemplo, si un jugador tiene a Gandalf [CORE 73/DoD 10/EoL 7/DoG 11/RoR 6] en juego, ningún otro jugador puede jugar a Gandalf."
+    },
+    {
+     "id": "2.37",
+     "t": "¿Cómo funciona Lost and Alone [D 124]? ¿Y si el héroe acaba vinculado a una Nameless Thing [D 125] o era mi último héroe en juego?",
+     "x": "**R:** Solo vuelves a poner en juego al héroe perdido si lo robas, ya sea en la fase de recursos o mediante un efecto de carta. Si el héroe se descarta o se vincula a una carta como Nameless Thing, trátalo como cualquier otra carta. En ese último caso, el valor del héroe sería nulo, porque no tiene coste impreso. Si tu último héroe se baraja en tu mazo, no quedas eliminado: los héroes no se consideran muertos salvo que estén en tu pila de descartes. Sigues jugando hasta que robes al héroe, quedes eliminado por otro motivo o termine la partida.\n\n*Nota de ALeP:* esto invalida el punto 3.030."
+    },
+    {
+     "id": "2.38",
+     "t": "Cuando juego We Are Not Idle [D 129/DoD 23] y agoto a Bombur [OtD 5], ¿obtengo 2 recursos?",
+     "x": "**R:** No. La capacidad de Bombur solo funciona con cartas que cuentan el número de personajes Enano que controlas. Si agotas a Bombur con We Are Not Idle, solo estás agotando 1 personaje Enano y, por tanto, solo recibes 1 recurso."
+    },
+    {
+     "id": "2.39",
+     "t": "Cuando uso la capacidad de Vilya [D 137/EoL 30] para jugar una carta, ¿sigo necesitando correspondencia de recursos?",
+     "x": "**R:** No. Jugar una carta «sin coste» no es lo mismo que jugarla «por coste 0». Una carta de coste 0 sigue necesitando correspondencia de recursos; en cambio, jugar una carta «sin coste» elimina esa necesidad."
+    },
+    {
+     "id": "2.40",
+     "t": "Si una carta vinculada da una bonificación permanente a una estadística, ¿se sigue aplicando cuando la carta vinculada está agotada?",
+     "x": "**R:** Sí. Agotar una carta vinculada no anula las bonificaciones permanentes que da al personaje al que está vinculada."
+    },
+    {
+     "id": "2.41",
+     "t": "Si hay un lugar activo con el texto «Inmune a efectos de cartas de jugador» cuando Legolas [CORE 5] participa en un ataque que destruye a un enemigo, ¿coloco las 2 fichas de progreso en el lugar activo o en la misión?",
+     "x": "**R:** En ninguno de los dos. Cuando la capacidad de Legolas fuera a colocar progreso en la misión actual y hay un lugar activo, lo coloca en ese lugar. Si el lugar es inmune a efectos de cartas de jugador, ignora la capacidad de Legolas. Por tanto, no se coloca progreso ni en el lugar activo ni en la misión actual."
+    },
+    {
+     "id": "2.42",
+     "t": "Si un enemigo no ataca o su ataque se cancela, ¿qué pasa con sus cartas de Sombra?",
+     "x": "**R:** Al final de la fase de combate, descarta todas las cartas de Sombra sin resolver que haya en juego. (No resuelvas sus efectos)."
+    },
+    {
+     "id": "2.43",
+     "t": "Si se revela un lugar después de que se haya revelado Treacherous Fog [CORE 118] en la misma fase de misión, ¿recibe el lugar revelado +1 de Amenaza por el efecto «Al ser revelada» de Treacherous Fog?",
+     "x": "**R:** Sí. El efecto «Al ser revelada» de Treacherous Fog crea un efecto duradero hasta el final de la fase que afecta a cada lugar del área de preparación. Es distinto de Driven by Shadow [CORE 92], que usa la expresión «que haya en ese momento en el área de preparación» al revelarse, y solo afecta a los enemigos y lugares que estaban en el área de preparación cuando se reveló."
+    },
+    {
+     "id": "2.44",
+     "t": "¿Puedo usar Fortune or Fate [CORE 54] para poner en juego a Beorn [OHaUH 5] desde la pila de descartes de un jugador, aunque sea inmune a efectos de cartas de jugador?",
+     "x": "**R:** Sí. La capacidad de un héroe solo está activa mientras está en juego. Por tanto, Beorn no es inmune a efectos de cartas de jugador (como Fortune or Fate) mientras está en la pila de descartes."
+    },
+    {
+     "id": "2.45",
+     "t": "Si hay unas Ranger Spikes [HoN 17/DoG 30] sin vincular en el área de preparación cuando se revela del mazo un enemigo con la palabra clave Emboscada, ¿qué ocurre?",
+     "x": "**R:** Las Ranger Spikes se vinculan a ese enemigo, lo que impide a los jugadores hacer las comprobaciones de enfrentamiento de Emboscada."
+    },
+    {
+     "id": "2.46",
+     "t": "Cuando Óin [OtD 4] obtiene el icono de recurso de Táctica por su capacidad, ¿cuenta como icono de Táctica «impreso»?",
+     "x": "**R:** No. El icono de recurso «impreso» siempre se refiere al que aparece en el espacio del icono de recurso, tal como se indica en la página 8 del reglamento."
+    },
+    {
+     "id": "2.47",
+     "t": "Si no hay personajes con veneno vinculado cuando se revela del mazo de encuentros Crazy Cob [OtD 29], ¿sigue atacando?",
+     "x": "**R:** Sí. Como cada personaje tiene 0 de veneno, el jugador inicial elige a qué personaje ataca Crazy Cob."
+    },
+    {
+     "id": "2.48",
+     "t": "Si cedo el control de uno de mis héroes a otro jugador con Desperate Alliance [OtD 10] y mis otros héroes mueren, ¿quedo eliminado?",
+     "x": "**R:** No. Un jugador no queda eliminado salvo que mueran todos sus héroes. El héroe elegido con Desperate Alliance sigue en juego y volverá a tu control al final de la fase."
+    },
+    {
+     "id": "2.49",
+     "t": "Si juego Expecting Mischief [OHaUH 18] y causa daño suficiente para destruir al primer enemigo revelado, ¿se resuelven igualmente sus efectos «Al ser revelada» o sus palabras clave?",
+     "x": "**R:** No. El efecto de Expecting Mischief se resuelve igual que el de Thalin [CORE 6]."
+    },
+    {
+     "id": "2.50",
+     "t": "¿Un efecto de carta de Sombra se considera un efecto de carta de encuentro?",
+     "x": "**R:** Sí. Las cartas que impiden a los personajes cancelar efectos de cartas de encuentro también impiden a los jugadores cancelar efectos de cartas de Sombra."
+    },
+    {
+     "id": "2.51",
+     "t": "Si el efecto de Dwarrowdelf Axe [KD 7] destruye a un enemigo, ¿puedo jugar Foe-hammer [OHaUH 15/DoG 26]?",
+     "x": "**R:** No. Para jugar Foe-hammer, el personaje atacante tiene que destruir al enemigo, es decir, infligirle daño suficiente con su Fuerza de Ataque."
+    },
+    {
+     "id": "2.52",
+     "t": "¿Puedes poner en juego gratis a Fíli [OHaUH 6/DoD 27] desde la mano después de jugar a Kíli [OHaUH 7/DoD 26]?",
+     "x": "**R:** No. Para que funcione la capacidad de cualquiera de los dos, el otro personaje debe entrar en juego desde tu mazo."
+    },
+    {
+     "id": "2.53",
+     "t": "Después de revelar False Lead [AtS 25] y resolver su efecto, ¿siguen los jugadores con la preparación?",
+     "x": "**R:** No. La fase de misión termina inmediatamente y los jugadores no siguen con la preparación."
+    },
+    {
+     "id": "2.54",
+     "t": "¿Qué ocurre si un enemigo atacante es destruido antes de que se resuelva su ataque?",
+     "x": "**R:** Al resolver un ataque enemigo, el jugador defensor debe comprobar el estado del enemigo atacante al final de cada paso: ¿sigue habiendo un enemigo atacante? Si es así, se pasa al siguiente paso. Si no, el ataque termina."
+    },
+    {
+     "id": "2.55",
+     "t": "Cuando un enemigo que ya ha atacado se enfrenta a otro jugador durante la fase de combate, ¿vuelve a atacar?",
+     "x": "**R:** No, salvo que un efecto de carta lo indique.\n\n*Nota de ALeP:* esto quedó invalidado por el punto 3.376, aunque según cómo se interpreten, ambas respuestas pueden no contradecirse directamente."
+    },
+    {
+     "id": "2.56",
+     "t": "Al intentar resolver un acertijo en el escenario Dungeons Deep and Caverns Dim, ¿cuándo pueden los jugadores realizar Acciones?",
+     "x": "**R:** Después del paso 2 y antes del paso 3."
+    },
+    {
+     "id": "2.57",
+     "t": "Al intentar un robo (*Burgle*) en el escenario The Lonely Mountain, ¿cuándo pueden los jugadores realizar Acciones?",
+     "x": "**R:** Después del paso 2 y antes del paso 3."
+    },
+    {
+     "id": "2.58",
+     "t": "¿Puedo jugar una carta vinculada sobre un enemigo o un lugar inmune a efectos de cartas de jugador?",
+     "x": "**R:** No. Jugar una carta vinculada sobre una carta es una forma de elegirla como objetivo, y las cartas «inmunes a efectos de cartas de jugador» no pueden ser objetivo de cartas de jugador."
+    },
+    {
+     "id": "2.59",
+     "t": "¿Puedo usar Quick Strike [CORE 35] para declarar un ataque contra un enemigo inmune a efectos de cartas de jugador?",
+     "x": "**R:** Sí. El efecto de Quick Strike se dirige a un personaje y le permite atacar, así que la inmunidad del enemigo elegido no influye."
+    },
+    {
+     "id": "2.60",
+     "t": "¿Qué cuenta como ataque «a distancia»?",
+     "x": "**R:** Un ataque a distancia es el que realiza un personaje con la palabra clave A distancia contra un enemigo enfrentado a otro jugador."
+    },
+    {
+     "id": "2.61",
+     "t": "¿Puedo usar A Good Harvest [AtS 10] para jugar una carta de coste 0 sin correspondencia de recursos?",
+     "x": "**R:** No. A Good Harvest solo te permite gastar recursos como si fueran de la esfera nombrada; para jugar cartas de coste 0 sigue haciendo falta correspondencia de recursos."
+    },
+    {
+     "id": "2.62",
+     "t": "Si una carta se vincula a Nameless Thing [D 125] al resolver su efecto Obligado, ¿está activo el texto de juego de esa carta?",
+     "x": "**R:** No. Las cartas que se vinculan a Nameless Thing (o Elder Nameless Thing) al desencadenar su efecto Obligado se consideran cartas vinculadas sin título ni texto de juego. La única parte activa de la carta vinculada es su coste.\n\n*Nota de ALeP:* esto invalida el punto 3.023 y parte de la respuesta n.º 2 del punto 3.030."
+    },
+    {
+     "id": "2.63",
+     "t": "Cuando un enemigo ataca como parte de su efecto «Al ser revelada», ¿está en el área de preparación?",
+     "x": "**R:** No. Los enemigos se añaden al área de preparación después de resolver sus efectos «Al ser revelada». Un enemigo que ataca como parte de ese efecto no está en el área de preparación ni enfrentado al jugador defensor, salvo que un efecto de carta diga lo contrario."
+    },
+    {
+     "id": "2.64",
+     "t": "Al jugar con el mazo Pesadilla de A Journey to Rhosgobel, ¿pueden vincularse Shot From the Sky [AJtRNM 7] y Noxious Supplies [AJtRNM 8] a Wilyador [SoM 64], aunque tenga el texto «Sin cartas vinculadas»?",
+     "x": "**R:** Sí. El folleto del pack de aventura A Journey to Rhosgobel define «sin cartas vinculadas» como que «los jugadores no pueden jugar ni mover cartas vinculadas sobre Wilyador». Como los jugadores no están jugando ni moviendo estas cartas (las vincula un efecto de carta de encuentro), pueden vincularse a Wilyador."
+    },
+    {
+     "id": "2.65",
+     "t": "Si me enfrento a más de un enemigo con coste de enfrentamiento mayor que mi amenaza, ¿se desencadena más de una vez la segunda parte de la capacidad de Sam Gamgee [TBR 2/TFotR 3], aunque no pueda prepararlo más de una vez?",
+     "x": "**R:** Sí. Como no usa la palabra «después» (*then*), la bonificación de Sam a la Fuerza de Voluntad, de Ataque y de Defensa no depende de que se prepare. Prepararse y la bonificación son dos efectos distintos que tienen el mismo desencadenante: enfrentarse a un enemigo con coste de enfrentamiento mayor que tu amenaza."
+    },
+    {
+     "id": "2.66",
+     "t": "Si un enemigo se pone en juego directamente enfrentado a mí, ¿se ha «enfrentado» a mí a efectos de los efectos Obligado o Respuestas que se desencadenan al enfrentarse a un enemigo?",
+     "x": "**R:** Sí. Un enemigo que entra en juego directamente enfrentado a un jugador se ha enfrentado a ese jugador."
+    },
+    {
+     "id": "2.67",
+     "t": "¿Puedo usar a Dori [OHaUH 9/DoD 5] para impedir que se asigne daño a Beorn [OHaUH 5], aunque Beorn sea inmune a efectos de cartas de jugador?",
+     "x": "**R:** Sí. La Respuesta de Dori se dirige al daño que se asigna, no al personaje que lo recibe, así que la inmunidad de Beorn no influye."
+    },
+    {
+     "id": "2.68",
+     "t": "Al jugar The Blood of Gondor, si un efecto de carta como la etapa 1B de The Ambush [AtS 117] o Lying in Wait [AtS 129] pone boca arriba todas mis cartas ocultas, y una de ellas me obliga a tomar otra carta oculta, ¿tengo que ponerla también boca arriba?",
+     "x": "**R:** No. Cuando se te indica que pongas boca arriba todas tus cartas ocultas, solo se ponen boca arriba las que tienes delante en ese momento; las cartas ocultas que tengas que tomar como parte de ese efecto, como por Evil Crow [AtS 122], se quedan boca abajo delante de ti."
+    },
+    {
+     "id": "2.69",
+     "t": "Durante la preparación de la etapa 1A de The Necromancer's Tower [CORE 123], ¿cada objetivo debe tener vinculada una carta de encuentro o dos?",
+     "x": "**R:** Una. Cuando revelas un objetivo Protegido, debes revelar la carta superior del mazo de encuentros y vincularla a ese objetivo para protegerlo. La instrucción adicional de The Necromancer's Tower de «…vincular 1 carta de encuentro a cada carta de objetivo» es un recordatorio para que los jugadores sepan que deben vincular 1 carta de encuentro a cada objetivo Protegido."
+    },
+    {
+     "id": "2.70",
+     "t": "Cuando un efecto de carta de encuentro me indica que busque un enemigo en el mazo de encuentros y la pila de descartes, lo revele y lo añada al área de preparación durante una misión a la que está comprometido Thalin [CORE 6], ¿inflige igualmente 1 de daño a un enemigo elegido de la pila de descartes?",
+     "x": "**R:** Sí. Los enemigos revelados del mazo de encuentros y de la pila de descartes por efectos de cartas de misión o de encuentro se siguen considerando revelados del mazo de encuentros.\n\n*Nota de ALeP:* esto invalida el punto 3.155."
+    },
+    {
+     "id": "2.71",
+     "t": "Si tengo Light of Valinor [D 107] vinculada a un héroe que controlo, ¿puede ese héroe comprometerse a la misión estando agotado?",
+     "x": "**R:** No. Los personajes deben estar preparados y poder agotarse para ir a la misión, atacar o defender. Los efectos de cartas que permiten a un personaje hacer alguna de esas cosas sin agotarse no permiten hacerlas a personajes agotados."
+    },
+    {
+     "id": "2.72",
+     "t": "¿Qué ocurre cuando un enemigo con el texto «no puede abandonar el juego» tiene daño igual o superior a sus puntos de impacto?",
+     "x": "**R:** Nada. El enemigo no puede abandonar el juego y, por tanto, sigue funcionando como un enemigo en juego."
+    },
+    {
+     "id": "2.73",
+     "t": "Cuando revelo la última carta del mazo de encuentros, ¿lo reinicio inmediatamente antes de resolver la preparación de la carta revelada?",
+     "x": "**R:** No. Resuelve la preparación de la carta revelada, incluidos sus efectos «Al ser revelada», antes de reiniciar el mazo, si puedes. Si no puedes resolver del todo la preparación de la carta porque te indica interactuar de algún modo con el mazo de encuentros, reinicia el mazo de encuentros y termina de resolver el efecto."
+    },
+    {
+     "id": "2.74",
+     "t": "Si estoy enfrentado a The Lord of the Dead [TSoE 5] cuando juego a Saruman [TVoI 3], ¿tengo que aumentar igualmente la amenaza de cada jugador por su Maldito 3?",
+     "x": "**R:** No. En cuanto Saruman entra en juego bajo tu control, el efecto constante de The Lord of the Dead hace que trates su recuadro de texto como si estuviera en blanco, antes de que pueda desencadenarse la palabra clave Maldito."
+    },
+    {
+     "id": "2.75",
+     "t": "Si uso la Respuesta de Saruman [TVoI 3] para tratar como fuera del juego una carta de encuentro que protege un objetivo, ¿puedo reclamar ese objetivo porque está libre de encuentros?",
+     "x": "**R:** No. Cuando una carta se considera fuera del juego, todas las cartas vinculadas a ella también. Como los objetivos con la palabra clave Protegido están vinculados al enemigo o lugar que los protege, si ese enemigo o lugar se considera fuera del juego, el objetivo protegido también."
+    },
+    {
+     "id": "2.76",
+     "t": "¿Cuántas palabras clave tiene The Balrog [TRD 44/TFotR 116]?",
+     "x": "**R:** Una. Indestructible es su única palabra clave."
+    },
+    {
+     "id": "2.77",
+     "t": "¿Se desencadena la palabra clave Protegido cuando la carta de encuentro que la tiene se «añade» al área de preparación (y no se «revela»)?",
+     "x": "**R:** No. Para que se desencadene Protegido, la carta de encuentro que la tiene debe «revelarse» del mazo de encuentros."
+    },
+    {
+     "id": "2.78",
+     "t": "Si Mines of Moria [TRD 52/TFotR 124] está en el área de preparación y hay un lugar activo, ¿dónde se coloca primero el progreso?",
+     "x": "**R:** El progreso debe colocarse en Mines of Moria, en el área de preparación, antes de poder colocarse en el lugar activo, porque el texto de juego de Mines of Moria prevalece sobre las reglas según la regla de oro."
+    },
+    {
+     "id": "2.79",
+     "t": "Si hay un lugar activo con una Respuesta que se desencadena al explorarlo y los jugadores consiguen progreso suficiente para explorarlo y avanzar a la siguiente etapa, ¿cuándo resuelven la Respuesta del lugar?",
+     "x": "**R:** Los jugadores deben avanzar inmediatamente a la siguiente etapa y resolver sus efectos «Al ser revelada», y después resolver la Respuesta del lugar activo.\n\n*Nota de ALeP:* esto quedó invalidado por el punto 3.260."
+    },
+    {
+     "id": "2.80",
+     "t": "Si vinculo Sword-thain [AA 149/AAHE 72] a un aliado único de Saber (y lo convierto en héroe), ¿tiene ese héroe el icono de Saber impreso?",
+     "x": "**R:** Sí. Si un aliado con un icono de esfera impreso se convierte en héroe, ese héroe también se considera que tiene ese icono de esfera impreso."
+    },
+    {
+     "id": "2.81",
+     "t": "Si uso Sneak Attack [CORE 23] para poner en juego un aliado único durante la fase de planificación y le vinculo Sword-thain [AA 149/AAHE 72], ¿vuelve ese aliado a mi mano al final de la fase?",
+     "x": "**R:** No. El aliado que entró en juego con Sneak Attack ya no es un aliado porque tiene Sword-thain vinculada, y el efecto postergado de Sneak Attack ya no le afecta."
+    },
+    {
+     "id": "2.82",
+     "t": "¿Puede un personaje con la palabra clave A distancia unirse a un ataque contra un enemigo del área de preparación?",
+     "x": "**R:** No. A distancia solo da a los personajes que la tienen la capacidad de atacar a enemigos enfrentados a otro jugador."
+    },
+    {
+     "id": "2.83",
+     "t": "Si una misión secundaria es la misión «actual», ¿sigue activo el texto de la misión principal?",
+     "x": "**R:** Sí. El texto de cada carta de misión en juego está activo."
+    },
+    {
+     "id": "2.84",
+     "t": "Si un efecto de carta de encuentro con la palabra clave Peligro hace que un enemigo me ataque, ¿puede mi compañero usar su personaje con Centinela para defender el ataque?",
+     "x": "**R:** Sí. Una vez iniciado el ataque enemigo, se siguen todos los pasos de la «resolución de ataques enemigos», y las ventanas de acción entre pasos están abiertas a todos los jugadores."
+    },
+    {
+     "id": "2.85",
+     "t": "¿Puede reducirse la amenaza de un jugador por debajo de 0?",
+     "x": "**R:** No. El marcador de amenaza no admite valores negativos."
+    },
+    {
+     "id": "2.86",
+     "t": "¿Puedo usar Proud Hunters [TH 32] para añadir recursos a la reserva de Beorn [OHaUH 5], aunque sea inmune a efectos de cartas de jugador?",
+     "x": "**R:** Sí. La reserva de recursos de un héroe es un elemento del juego distinto de la carta del héroe, así que las cartas que se dirigen a la reserva de Beorn (y no a Beorn) no se ven afectadas por su inmunidad."
+    },
+    {
+     "id": "2.87",
+     "t": "¿Puedo jugar Elevenses [TDC 36/TDCHE 49] después de resolver una misión, ya que los personajes se consideran comprometidos a la misión hasta el final de la fase de misión?",
+     "x": "**R:** No. Elevenses dice «Juega esta carta solo después del paso de preparación», lo que significa que solo puede jugarse inmediatamente después de que termine ese paso."
+    },
+    {
+     "id": "2.88",
+     "t": "¿Hay alguna carta de jugador que me permita atacar a un enemigo del área de preparación si es inmune a efectos de cartas de jugador?",
+     "x": "**R:** No. Ninguna."
+    },
+    {
+     "id": "2.89",
+     "t": "Al jugar un escenario de la expansión de saga The Road Darkens en modo campaña, ¿puedo usar como Portador del Anillo a Frodo Baggins de la esfera Comunidad de la caja The Black Riders?",
+     "x": "**R:** Sí. Al preparar la partida en modo campaña debes elegir un héroe de la esfera Comunidad con el rasgo Portador del Anillo y vincularle The One Ring. Cualquier héroe que cumpla estos requisitos es válido.\n\n*Nota de ALeP:* cuando salió este FAQ aún no existían los escenarios en los que el héroe de la Comunidad es Aragorn, así que puedes considerar que solo se refiere a los escenarios de la saga El Señor de los Anillos en los que se usa a Frodo Baggins como héroe de la Comunidad."
+    },
+    {
+     "id": "2.90",
+     "t": "En modo campaña, si usé una versión de un héroe en un escenario anterior y quiero usar otra versión de ese héroe en el siguiente, ¿sufro la penalización de +1 de amenaza?",
+     "x": "**R:** No. Mientras el héroe nuevo tenga el mismo título que el anterior, no hay penalización."
+    },
+    {
+     "id": "2.91",
+     "t": "Al jugar en grupo en modo campaña, si queremos intercambiar el control de héroes dentro del grupo, ¿sufrimos la penalización de +1 de amenaza por cada héroe intercambiado?",
+     "x": "**R:** No. Mientras ningún héroe se haya retirado de la partida y sustituido por otro distinto, los jugadores no sufren la penalización de +1 de amenaza por intercambiar héroes dentro del grupo."
+    },
+    {
+     "id": "2.92",
+     "t": "Si empecé la campaña con solo 2 héroes, ¿sufro la penalización de +1 de amenaza si añado un 3.er héroe durante la preparación de un escenario?",
+     "x": "**R:** No. Mientras ningún héroe se haya retirado de la partida y sustituido por otro distinto, los jugadores no sufren la penalización de +1 de amenaza por añadir un héroe nuevo."
+    },
+    {
+     "id": "2.93",
+     "t": "Si empecé la campaña con 3 héroes, ¿puedo decidir no usar 1 o 2 de ellos al preparar un escenario para bajar mi amenaza inicial?",
+     "x": "**R:** No. Cada jugador debe usar todos sus héroes tal como figuran en el diario de campaña al preparar un escenario en modo campaña."
+    },
+    {
+     "id": "2.94",
+     "t": "Si el nombre de un héroe está en la lista de héroes caídos, ¿puedo jugar la versión de aliado de ese héroe?",
+     "x": "**R:** No. Cuando el nombre de un héroe se añade a la lista de héroes caídos, ese personaje se considera incapacitado durante el resto de la campaña. Por tanto, no puede usarse ninguna versión de ese personaje, ni de héroe ni de aliado."
+    },
+    {
+     "id": "2.95",
+     "t": "Si un héroe es destruido durante un escenario en modo campaña y decido volver a jugar el escenario, ¿se añade igualmente su nombre a la lista de héroes caídos?",
+     "x": "**R:** No. Los jugadores solo anotan sus resultados en el diario de campaña después de superar un escenario. Además, si superan el escenario pero no están contentos con el resultado, pueden decidir no anotarlo y volver a intentarlo."
+    },
+    {
+     "id": "2.96",
+     "t": "Si uso la capacidad de Leaf-wrapped Lembas [TRD 18/TFotR 163] («Añade Leaf-wrapped Lembas a la zona de victoria y retírala de la reserva de campaña para preparar a todos los héroes en juego») pero pierdo el escenario y tengo que volver a jugarlo, ¿retiro igualmente Leaf-wrapped Lembas de la reserva de campaña?",
+     "x": "**R:** No. Aunque retirar la ayuda de la reserva de campaña forma parte del coste para desencadenar la Acción de cada carta vinculada Regalo (Phial of Galadriel [TRD 15/TFotR 160], Three Golden Hairs [TRD 16/TFotR 161], Lórien Rope [TRD 17/TFotR 162] o Leaf-wrapped Lembas), esa decisión no se anota hasta después de superar el escenario. Incluso entonces, si los jugadores no están contentos con el resultado, pueden decidir no anotarlo y volver a intentarlo."
+    }
+   ]
+  }
+ ]
+}

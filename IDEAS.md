@@ -9,11 +9,10 @@ Ideas que han salido mientras se desarrollaba la app y que quedan en remojo para
 ## En marcha
 
 ### FAQ y erratas en español
-- **Estado:** en contacto con A Long-extended Party (ALeP). Oleksandr (equipo ALeP) propone que sea una traducción «oficial» de ALeP y nos invitó a su Discord.
-- **Siguiente paso:** presentarse en #main, ponerse el rol *Translation Assistant* en #discord-info y escribir en #translations a **dietervanhertz**, el traductor principal al español.
-- **Base:** *Semi-official Errata & FAQ 1.10* de ALeP (https://alongextendedparty.com/semi-official-errata-faq-1-10/), que parte del último FAQ oficial de FFG (1.9, de 2017).
-- **En la app:** se consultaría dentro, con buscador y por secciones como el glosario, accesible desde Jugar sin cortar la música. Llevaría crédito a ALeP, enlace al original y aviso de que es una traducción no oficial.
-- **Mientras tanto:** el botón «❓ FAQ» enlaza al original en inglés y a Hall of Beorn.
+- **Hecho (2.00):** aclaraciones de reglas (59) y preguntas y respuestas (97) en la app, con buscador, traducidas con permiso de ALeP (Oleksandr y Dieter van Hertz, traductor principal al español).
+- **Pendiente:** que el equipo de traducción de ALeP revise la traducción (el archivo es `faq-es.json`).
+- **Más adelante:** erratas (unas 6.100 palabras; en el PDF el texto tachado y el nuevo van por colores) y dictámenes de los desarrolladores (unas 57.000 palabras, conviene repartirlos en el equipo).
+- **Criterio:** términos de la Guía de referencia en español; nombres de cartas en inglés con su código [producto número].
 
 ---
 
