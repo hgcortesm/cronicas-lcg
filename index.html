@@ -951,7 +951,7 @@ function editCustom(type,name,to){
 }
 const APP_VERSION='2.00';
 const CHANGELOG=[
-['2.00','19/12/2026',['FAQ en español dentro de la app: las 59 aclaraciones de reglas y las 97 preguntas y respuestas de la Errata y FAQ semioficial 1.10 de A Long-extended Party, traducidas con su permiso. Se abre con el botón «❓ FAQ» (en Jugar y en Ajustes) sin cortar la música, con buscador y pestañas por sección, y funciona sin conexión. Las erratas y los dictámenes llegarán más adelante.','Iconos de las esferas (Liderazgo, Saber, Espíritu, Táctica, Neutral, Comunidad y Bolsón) en cada mazo y en un nuevo apartado «Esferas» de Resumen, con las victorias y partidas de cada una.','Jugar: los ataques enemigos llevan el icono de defensa y los ataques de los jugadores el de ataque.','Corregido: la vista Escenarios alteraba el aspecto de las fases en Jugar.','Nueva ilustración en la cabecera y como fondo de la app: la torre con el Ojo, el volcán y el bosque bajo la luna.']],
+['2.00','19/12/2026',['FAQ en español dentro de la app: las 59 aclaraciones de reglas y las 97 preguntas y respuestas de la Errata y FAQ semioficial 1.10 de A Long-extended Party, traducidas con su permiso. Se abre con el botón «❓ FAQ» (en Jugar y en Ajustes) sin cortar la música, con buscador y pestañas por sección, y funciona sin conexión. Las erratas y los dictámenes llegarán más adelante.','Iconos de las esferas (Liderazgo, Saber, Espíritu, Táctica, Neutral, Comunidad y Bolsón) en cada mazo y en un nuevo apartado «Esferas» de Resumen, con las victorias y partidas de cada una.','Jugar: los ataques enemigos llevan el icono de defensa y los ataques de los jugadores el de ataque.','Corregido: la vista Escenarios alteraba el aspecto de las fases en Jugar.','Nueva ilustración en la cabecera y como fondo de la app: la torre con el Ojo, el volcán y el bosque bajo la luna.','Tarjetas para compartir con ilustración según el resultado: la ciudad blanca al amanecer para la victoria, la ciudad en ruinas para la derrota y el caminante que se aleja para el abandono.']],
 ['1.99','18/12/2026',['Resumen → Escenarios: todos los escenarios del juego por ciclos, con buscador y filtros (sin jugar, jugados sin ganar, superados, favoritos y ciclo). Cada uno muestra tu estado y la dificultad de la comunidad y la tuya; al tocarlo se abre su ficha con consejos, favoritos, tus partidas y un botón para jugarlo.','Las vistas Lista · Álbum (Partidas) y Estadísticas · Escenarios (Resumen) marcan claramente la elegida: fondo verde y ✓.','Escenarios: si tienes cargados los iconos de conjuntos, cada escenario muestra su icono, con una ✓ verde si lo has superado, una ✗ roja si lo has jugado sin ganar, o atenuado si aún no lo has jugado.']],
 ['1.98','18/12/2026',['Escenarios favoritos: marca la ☆ en la ficha del escenario. Salen arriba en un grupo «★ Favoritos» al elegir escenario, y en Partidas puedes filtrar «Solo favoritos».','Dificultad personal: al registrar una partida puedes valorar de 1 (muy fácil) a 5 (brutal) qué tal te resultó. La ficha del escenario compara tu valoración con la oficial y la de la comunidad, y en Resumen puedes ver tus escenarios más duros según tu valoración.']],
 ['1.97','18/12/2026',['Mazos: marca tus favoritos con la ☆ y ordénalos por favoritos, nombre, más jugados, más victorias o los añadidos más recientes. Al elegir mazo en una partida, los favoritos salen primero.']],
@@ -1096,7 +1096,11 @@ async function gameCard(g){
   const CZ="'Cinzel',Georgia,serif",AS="'Alegreya Sans',system-ui,sans-serif";
   const win=g.result==='win',loss=g.result==='loss';
   const GOLD='#e9b85c',CREAM='#f4ead3',MUT='#b9c7b4',RED='#d2512a';
-  // cielo
+  // ilustración según resultado (si carga); si no, el cielo dibujado
+  const art=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='tarjetas/'+(win?'victoria':loss?'derrota':'abandono')+'.jpg'});
+  if(art){const sc=W/art.width,ah=art.height*sc;const oy=Math.max(0,Math.min(ah-H,ah*0.3-H*0.2));x.drawImage(art,0,-oy,W,ah);
+    const ov=x.createLinearGradient(0,0,0,H);ov.addColorStop(0,'rgba(5,12,10,.62)');ov.addColorStop(.22,'rgba(5,12,10,.35)');ov.addColorStop(.42,'rgba(5,12,10,.5)');ov.addColorStop(.7,'rgba(5,12,10,.72)');ov.addColorStop(1,'rgba(5,12,10,.88)');x.fillStyle=ov;x.fillRect(0,0,W,H)}
+  else{
   const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b1a20');bg.addColorStop(.55,'#14302a');bg.addColorStop(1,'#0c1c16');x.fillStyle=bg;x.fillRect(0,0,W,H);
   let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
   for(let i=0;i<110;i++){x.globalAlpha=.25+rnd()*.6;x.fillStyle='#fff';x.beginPath();x.arc(rnd()*W,rnd()*H*.55,rnd()*1.8+.4,0,7);x.fill()}x.globalAlpha=1;
@@ -1109,6 +1113,7 @@ async function gameCard(g){
   x.save();x.translate(0,DY);mt([[0,1130],[140,1040],[260,1090],[420,960],[560,1060],[700,990],[860,1070],[1080,1000]],'#16352b');
   if(loss){x.fillStyle='rgba(210,81,42,.55)';x.beginPath();x.arc(420,962,14,0,7);x.fill()}
   mt([[0,1210],[180,1150],[330,1190],[520,1120],[700,1180],[880,1130],[1080,1170]],'#0f261e');x.restore();x.fillStyle='#0f261e';x.fillRect(0,1209+DY,W,H);
+  }
   // marco
   x.strokeStyle='rgba(233,184,92,.75)';x.lineWidth=3;x.strokeRect(36,36,W-72,H-72);x.strokeStyle='rgba(233,184,92,.35)';x.lineWidth=1.5;x.strokeRect(50,50,W-100,H-100);
   const dia=(cx,cy,r)=>{x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r,cy);x.lineTo(cx,cy+r);x.lineTo(cx-r,cy);x.closePath();x.fill()};
