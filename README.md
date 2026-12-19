@@ -6,12 +6,12 @@ Diario de campañas y partidas de *El Señor de los Anillos: El Juego de Cartas*
 
 - **Campañas:** ciclo, dificultad, jugadores y mazos, ruta de escenarios con «Jugar el siguiente», reserva de campaña (ayudas y cargas), héroes caídos (se marcan tocando su retrato al guardar la partida), sustitución de héroes con penalización de amenaza automática y puntuación acumulada.
 - **Partidas:** historial con resultado, héroes usados en cada partida, rondas, duración, puntos de victoria, notas y foto opcional; puntuación oficial calculada automáticamente.
-- **Mazos:** importación desde RingsDB, retratos de héroes, carta completa al tocarlos y buscador de héroes tolerante a errores para sustituirlos.
-- **Jugar:** preparación del escenario, fases con los pasos y ventanas de acción de la Guía de referencia oficial, amenaza por jugador, cronómetro, música por fase, glosario y pantalla siempre encendida.
-- **Escenarios:** fichas con nombre en español, resumen, dificultad, conjuntos de encuentro y consejos.
-- **Resumen:** victorias, derrotas y abandonos, rachas, mejores puntuaciones, progreso por ciclo, escenarios más duros y pendientes, mazos y héroes más usados y actividad.
+- **Mazos:** importación desde RingsDB, retratos de héroes, iconos de esferas, galería de cartas a pantalla completa, favoritos y orden, y buscador de héroes tolerante a errores para sustituirlos.
+- **Jugar:** preparación del escenario, fases con los pasos y ventanas de acción de la Guía de referencia oficial, amenaza por jugador con salto rápido, recuento de la misión (Voluntad frente a Amenaza), cronómetro, música por fase, glosario, FAQ en español y pantalla siempre encendida.
+- **Escenarios:** catálogo completo (Resumen → Escenarios) con buscador, filtros, favoritos y tu dificultad personal; fichas con nombre en español, resumen, dificultad, conjuntos de encuentro y consejos.
+- **Resumen:** victorias, derrotas y abandonos, rachas, mejores puntuaciones, progreso por ciclo, escenarios más duros y pendientes, victorias por esfera, mazos y héroes más usados y actividad.
 - **Compartir:** tarjeta de cada partida y diario de cada campaña (jugadores, héroes, escenarios, puntuación, caídos, reserva y notas) en imagen, listos para enviar.
-- **Glosario:** términos y palabras clave oficiales en español, con buscador.
+- **Glosario y FAQ:** términos y palabras clave oficiales en español, y las aclaraciones de reglas y preguntas frecuentes de la Errata y FAQ semioficial de A Long-extended Party traducidas con su permiso, con buscador.
 
 ## Datos y créditos
 
@@ -19,6 +19,8 @@ Diario de campañas y partidas de *El Señor de los Anillos: El Juego de Cartas*
 - Datos y consejos de escenarios: *A Field Guide to LOTR LCG* (Vision of the Palantír, con permiso del autor) y LOTR LCG Quest Companion.
 - Nombres de escenarios y terminología en español: Guía de referencia oficial de la caja básica revisada, *Tomo de Atanatar* y FAQ oficial traducido.
 - Mazos e imágenes de cartas: RingsDB.
+- FAQ: traducción de la *Errata y FAQ semioficial 1.10* de [A Long-extended Party](https://alongextendedparty.com), con su permiso.
+- Ilustraciones, icono de la app e iconos de esferas: Hernán (The HAVEN).
 
 La app registra partidas y campañas y guía los pasos del turno, pero **no valida** la correcta aplicación de las reglas ni la secuencia de juego: la referencia es siempre la Guía de referencia oficial.
 
@@ -26,7 +28,7 @@ Proyecto personal sin ánimo de lucro, no afiliado a Fantasy Flight Games ni a M
 
 ## Iconos de conjuntos de encuentro
 
-Los iconos **no** están en este repositorio. Cada usuario los carga en su teléfono desde el PDF «Fajas para los conjuntos de encuentro» de José Manuel Sanz, que se descarga en [El refugio del dúnadan](https://geografiaesdlalcg.wordpress.com/descargas/) (Ajustes → Iconos de conjuntos); se guardan solo en el navegador.
+Los iconos **no** están en este repositorio. Cada usuario los carga en su teléfono desde el PDF «Fajas para los conjuntos de encuentro» de José Manuel Sanz, que se descarga en [El refugio del dúnadan](https://geografiaesdlalcg.wordpress.com/descargas/) (Ajustes → Partida → Iconos de conjuntos de encuentro); se guardan solo en el navegador.
 
 Incluye [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0, ver `lib/PDFJS-LICENSE`) para leer ese PDF.
 
