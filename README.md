@@ -51,3 +51,5 @@ Desarrollado por **The HAVEN** · [haven.of.outcast@gmail.com](mailto:haven.of.o
 ## Novedades 2.11
 
 - **Colección** (Resumen): marca los productos que tienes; filtra escenarios por tu colección, atenúa en lista y mapa lo que no tienes y prioriza tus ciclos al elegir escenario. Se incluye en la copia de seguridad.
+
+Página en itch.io: https://the-haven-rpg.itch.io/el-libro-rojo
