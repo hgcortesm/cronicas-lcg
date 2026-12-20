@@ -43,3 +43,7 @@ Incluye [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0, ver `lib/PDFJS-
 ## Contacto
 
 Desarrollado por **The HAVEN** · [haven.of.outcast@gmail.com](mailto:haven.of.outcast@gmail.com)
+
+## Novedades 2.10
+
+- **Mapa de la Tierra Media**: cada escenario tiene su lugar en el mapa (ficha del escenario, Jugar, ruta de campaña y «Mapa de tus aventuras» en Resumen → Escenarios), con zoom y acceso directo a la ficha.
