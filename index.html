@@ -897,7 +897,9 @@ const RHELP={
     p:['Los jugadores pueden usar <b>Respuestas</b> durante la preparación, pero no <b>Acciones</b>.','Un efecto de la preparación que dura «hasta el final de la ronda» se mantiene hasta el final de la ronda 1. Uno que dura «hasta el final de la fase» solo llega hasta el final de la primera fase de recursos.'],
     c:['¿Es una Respuesta o una Acción?']},
   'Recursos':[{t:'Comienza la ronda',
-    p:['El inicio de la ronda, antes de cualquier fase.']}]
+    p:['El inicio de la ronda, antes de cualquier fase.']},
+    {t:'Comienza la fase de recursos',
+    p:['Aquí se resuelven las cartas que dicen «al comienzo de la fase de recursos», salvo las que obtienen recursos o roban cartas.']}]
 };
 const rhelp=k=>[].concat(RHELP[k]||[]).map((h,i)=>{const id='rh'+k+i;return `<details class="rhelp"${TOPEN.has(id)?' open':''} data-k="${esc(id)}"><summary>💡 ${h.t}</summary><div><h5>En pocas palabras</h5><ul>${h.p.map(x=>`<li>${x}</li>`).join('')}</ul>${h.c&&h.c.length?`<h5>Qué comprobar</h5><ul class="rhc">${h.c.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div></details>`}).join('')
 function setupView(){
@@ -1119,7 +1121,7 @@ function editCustom(type,name,to){
 }
 const APP_VERSION='2.20';
 const CHANGELOG=[
-['2.20','23/12/2026',['Jugar: ayudas de reglas desplegables bajo el título de cada momento de la ronda. La primera, en la preparación: qué puedes y qué no puedes hacer durante la preparación. En Recursos: comienza la ronda.']],
+['2.20','23/12/2026',['Jugar: ayudas de reglas desplegables bajo el título de cada momento de la ronda. La primera, en la preparación: qué puedes y qué no puedes hacer durante la preparación. En Recursos: comienza la ronda y comienza la fase de recursos.']],
 ['2.19','23/12/2026',['Las ayudas y cargas de la saga (La Comunidad del Anillo, Las Dos Torres y El Retorno del Rey) aparecen ya con su nombre en español: Sr. Sotomonte, Dardo, Vial de Galadriel, Una Pesada Carga, Espectro sobre Alas…','«Arnor Ravaged» (Ángmar Despertado) se muestra como «Desolación de Arnor».','El Bosque Viejo y Niebla en las Quebradas de los Túmulos: sus cartas de campaña ya se ven en español por las dos caras. Con esto, todas las cartas de campaña están en español. Al terminarlos, la app sugiere sus ayudas: Viejas Historias de Miedo y ¡Oh, Tom Bombadil!, con su carta en español.']],
 ['2.18','23/12/2026',['Jugar: nuevo botón «📝 Notas» para apuntar cosas durante la partida. Al terminar se copian al registro de la partida.','Campañas: notas por escenario. Se escriben desde la campaña o desde Jugar, y aparecen arriba en Jugar cada vez que vuelves a jugar ese escenario en la campaña.','Estadísticas: nueva tabla «Duración y rondas por escenario» con la media de duración, la media de rondas y tu victoria con menos rondas.','La ficha de cada escenario muestra también la media de rondas.']],
 ['2.17','23/12/2026',['Resumen → Estadísticas: toca un ciclo en «Progreso por ciclo» para ver sus escenarios.','Campañas: al ordenar por «Última partida jugada», las campañas sin empezar van al final.','El aviso de copia de seguridad aparece a partir de 10 cambios sin copia (antes 3), o a las dos semanas.']],
