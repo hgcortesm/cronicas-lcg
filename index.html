@@ -921,7 +921,7 @@ const RHELPE={
   'Misión':[{t:'Termina la fase de misión',p:['La fase de misión ha terminado.'],x:[RXE]}],
   'Viaje':[{t:'Termina la fase de viaje',p:['La fase de viaje ha terminado.'],x:[RXE]}],
   'Encuentros':[{t:'Termina la fase de encuentros',p:['La fase de encuentros ha terminado.'],x:[RXE]}],
-  'Combate':[{t:'Termina la fase de combate',p:['La fase de combate ha terminado. Las cartas de Sombra que queden ya se han descartado.'],x:[RXE]}],
+  'Combate':[{t:'Termina la fase de combate',p:['La fase de combate ha terminado.'],x:[RXE]}],
   'Recuperación':[{t:'Termina la fase de recuperación',p:['La fase de recuperación ha terminado.'],x:[RXE]},
     {t:'Termina la ronda',p:['Terminan los efectos que duran «hasta el final de la ronda» y se resuelven las cartas que dicen «al final de la ronda».','Después empieza una ronda nueva, otra vez con la fase de recursos.'],
     x:['No se puede iniciar aquí un efecto «hasta el final de la ronda»: terminaría en el acto.']}],
@@ -930,43 +930,26 @@ const RHELPE={
     x:['Los efectos que duran «hasta el final de la fase» terminan aquí, justo antes de que se resuelva cualquier carta «al final de la fase». No se puede iniciar uno nuevo aquí.']}]
 };
 const SHELP={
-  'Obtener recursos':{p:['Cada héroe obtiene 1 recurso.']},
-  'Robar cartas':{p:['Cada jugador roba 1 carta.']},
-  'Ventana de acción especial':{p:['Es el momento de jugar aliados y vinculadas, salvo que una carta diga otra cosa.'],
-    m:['Empieza el jugador inicial. Cuando termina, pasa al siguiente en el sentido de las agujas del reloj.','Solo el jugador activo juega aliados y vinculadas. Cualquiera puede usar acciones en todo momento.'],
-    c:['¿Pagas con recursos de héroes de la esfera de la carta?','Las cartas neutrales se pagan con recursos de cualquier esfera.']},
-  'Asignar personajes':{p:['Cada jugador, en orden, agota los personajes que quiere asignar a la misión.'],
-    c:['Solo se asignan personajes preparados.','Asignarlos los agota, salvo que una carta diga lo contrario.']},
-  'Preparación':{p:['Se revela 1 carta de encuentro por jugador. Cada una se resuelve por completo, con su «Al ser revelada», antes de revelar la siguiente.'],
-    c:['¿Tiene Oleada? Revela una carta más.','¿Tiene Fatalidad X? Cada jugador sube su amenaza en X.','Si el mazo de encuentros se acaba, baraja su pila de descartes para formar uno nuevo.']},
-  'Resolución de la misión':{p:['Voluntad de los personajes asignados contra Amenaza del área de preparación. Si gana la Voluntad, pon progreso. Si gana la Amenaza, cada jugador sube su amenaza en la diferencia. Si empatan, no pasa nada.'],
-    c:['Solo cuenta la Amenaza de las cartas del área de preparación, no la de los enemigos enfrentados.','El progreso va primero al Lugar activo hasta completarlo; lo que sobra, a la misión.']},
-  'Oportunidad de Viaje':{p:['Solo se puede viajar si no hay Lugar activo, y a un único Lugar.'],
-    c:['¿Tiene el Lugar un coste «Viaje:» que haya que pagar?','Decide el jugador inicial.']},
-  'Enfrentamiento opcional':{p:['Cada jugador puede enfrentarse, como mucho, a un enemigo del área de preparación, sin mirar su coste de enfrentamiento.']},
-  'Comprobaciones de enfrentamiento':{p:['Por turnos, a cada jugador se le enfrenta el enemigo con el coste de enfrentamiento más alto que sea igual o menor que su amenaza. Se repite hasta que ningún enemigo pueda enfrentarse.'],
-    c:['Compara con tu amenaza actual, no con la inicial.']},
-  'Adjudicar cartas de Sombra':{p:['Cada enemigo enfrentado recibe 1 carta boca abajo. Se empieza por el jugador inicial y, en cada jugador, por el enemigo de mayor coste de enfrentamiento.'],
-    c:['Si el mazo de encuentros se acaba, los enemigos que quedan no reciben Sombra. Aquí no se baraja la pila de descartes.']},
-  'Inicio de un ataque enemigo':{p:['Empezando por el jugador inicial, cada jugador resuelve uno a uno los ataques de sus enemigos enfrentados, en el orden que elija.']},
-  'Declarar defensor':{p:['Puede defender un único personaje preparado, que se agota al hacerlo.','También puedes no defender: el ataque queda sin defensa.'],
-    c:['Si nadie defiende, todo el daño va a un único héroe que tú eliges.']},
-  'Revelar y resolver el efecto de Sombra':{p:['Se gira la Sombra y se resuelve su efecto «Sombra:». Si no tiene, no pasa nada.'],
-    c:['Algunos efectos de Sombra son peores si el ataque no tiene defensa.']},
-  25:{p:['Ataque del enemigo menos Defensa del defensor. Si el resultado es positivo, ese daño va al defensor.','Sin defensa, todo el Ataque va a un único héroe y no se resta Defensa.'],
-    c:['El daño de un ataque sin defensa no se puede repartir entre varios héroes.']},
-  'Inicio de un ataque de jugador':{p:['Empezando por el jugador inicial, cada jugador puede atacar a sus enemigos enfrentados, de uno en uno. Atacar agota a los personajes.'],
-    c:['Cada enemigo solo puede ser atacado una vez por fase.']},
-  32:{p:['Ataque total menos Defensa del enemigo. Si el daño iguala o supera sus puntos de impacto, el enemigo queda destruido.']},
-  'Preparar todas las cartas':{p:['Se preparan todas las cartas agotadas: personajes, vinculadas y cualquier otra.']},
-  'Aumentar la Amenaza':{p:['Cada jugador sube su amenaza en 1.'],
-    c:['Si alguien llega a su límite de amenaza, queda eliminado.']},
+  'Ventana de acción especial':{c:['¿Pagas con recursos de héroes de la esfera de la carta?','Las cartas neutrales se pagan con recursos de cualquier esfera.']},
+  'Asignar personajes':{c:['Solo se asignan personajes preparados.','Asignarlos los agota, salvo que una carta diga lo contrario.']},
+  'Preparación':{c:['¿Tiene Oleada? Revela una carta más.','¿Tiene Fatalidad X? Cada jugador sube su amenaza en X.','Si el mazo de encuentros se acaba, baraja su pila de descartes para formar uno nuevo.']},
+  'Resolución de la misión':{c:['Solo cuenta la Amenaza de las cartas del área de preparación, no la de los enemigos enfrentados.','El progreso va primero al Lugar activo hasta completarlo; lo que sobra, a la misión.']},
+  'Oportunidad de Viaje':{c:['¿Tiene el Lugar un coste «Viaje:» que haya que pagar?']},
+  'Enfrentamiento opcional':{c:['Como mucho, un enemigo por jugador.']},
+  'Comprobaciones de enfrentamiento':{c:['Compara con tu amenaza actual, no con la inicial.']},
+  'Adjudicar cartas de Sombra':{c:['Si el mazo de encuentros se acaba, los enemigos que quedan no reciben Sombra. Aquí no se baraja la pila de descartes.']},
+  'Declarar defensor':{c:['Solo puede defender un personaje.','Si nadie defiende, todo el daño va a un único héroe que tú eliges.']},
+  'Revelar y resolver el efecto de Sombra':{c:['Algunos efectos de Sombra son peores si el ataque no tiene defensa.']},
+  25:{c:['El daño de un ataque sin defensa no se puede repartir entre varios héroes.']},
+  'Inicio de un ataque de jugador':{c:['Cada enemigo solo puede ser atacado una vez por fase.']},
+  32:{c:['Si el daño iguala o supera los puntos de impacto del enemigo, queda destruido.']},
+  'Aumentar la Amenaza':{c:['Si alguien llega a su límite de amenaza, queda eliminado.']},
   'Pasar la ficha de jugador inicial':{c:['Si un jugador está eliminado, la ficha se salta su sitio.']}
 };
 const WM=['Cualquier jugador puede jugar un evento o usar una capacidad «Acción:» de una carta que controle.','Cada acción se resuelve por completo antes de empezar la siguiente.'];
 const WHELP={
   2:{w:'Justo después de «Robar cartas».',m:WM},
-  4:{w:'Al empezar la fase de misión, antes de asignar personajes. Es el último momento para preparar personajes antes de asignarlos.',m:WM},
+  4:{p:['Es el último momento para preparar personajes antes de asignarlos.'],m:WM},
   6:{w:'Tras asignar personajes y antes de revelar cartas de encuentro. Es buen momento para efectos que suben la Voluntad.',m:WM},
   8:{w:'Tras revelar las cartas de encuentro y antes de resolver la misión. Es el último momento para cambiar la Voluntad o la Amenaza.',m:WM},
   10:{w:'Tras resolver la misión, antes de la fase de viaje.',m:WM},
@@ -977,14 +960,14 @@ const WHELP={
   20:{w:'Tras elegir el enemigo que ataca y antes de declarar defensor.',m:WM},
   22:{w:'Tras declarar defensor y antes de revelar la Sombra.',m:WM},
   24:{w:'Tras resolver la Sombra y antes de calcular el daño. Es el último momento para subir la Defensa del defensor.',m:WM},
-  26:{w:'Al terminar el ataque de este enemigo. Después ataca el siguiente enemigo, o pasa al siguiente jugador.',m:WM},
+  26:{p:['Después ataca el siguiente enemigo, o pasa al siguiente jugador.'],m:WM},
   29:{w:'Tras declarar los atacantes y antes de sumar su Ataque.',m:WM},
   31:{w:'Tras sumar el Ataque y antes de aplicar el daño.',m:WM},
-  33:{w:'Al terminar el ataque de este jugador. Después puede atacar a otro enemigo o pasa al siguiente jugador.',m:WM},
-  38:{w:'Al final de la ronda, tras pasar la ficha de jugador inicial.',m:WM}
+  33:{p:['Después puede atacar a otro enemigo, o pasa al siguiente jugador.'],m:WM},
+  38:{m:WM}
 };
 const whelp=h=>`<div class="shelp">${h.w?`<h5>Cuándo</h5><p class="shw">${h.w}</p>`:''}${h.p&&h.p.length?`<h5>💡 En pocas palabras</h5><ul>${h.p.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${h.m&&h.m.length?`<h5>Cómo se juega en la mesa</h5><ul>${h.m.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${h.c&&h.c.length?`<h5>Qué comprobar</h5><ul class="rhc">${h.c.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>`;
-const shelp=(k,i)=>{const h=SHELP[i]||SHELP[k];if(!h)return'';return `<div class="shelp">${hbody(h).replace('<h5>En pocas palabras','<h5>💡 En pocas palabras')}</div>`};
+const shelp=(k,i)=>{const h=SHELP[i]||SHELP[k];if(!h)return'';return `<div class="shelp">${hbody(h)}</div>`};
 const hbody=h=>`${h.n?`<p class="hn">${h.n}</p>`:''}${h.w?`<h5>Cuándo</h5><p class="shw">${h.w}</p>`:''}${h.p&&h.p.length?`<h5>En pocas palabras</h5><ul>${h.p.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${h.m&&h.m.length?`<h5>Cómo se juega en la mesa</h5><ul>${h.m.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${h.x&&h.x.length?`<div class="hx"><h5>⚠ No se permite aquí</h5><ul>${h.x.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}${h.c&&h.c.length?`<h5>Qué comprobar</h5><ul class="rhc">${h.c.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}`;
 const rhelp=(k,end)=>[].concat((end?RHELPE:RHELP)[k]||[]).map((h,i)=>{const id=(end?'re':'rh')+k+i;return `<details class="rhelp"${TOPEN.has(id)?' open':''} data-k="${esc(id)}"><summary>💡 ${h.t}</summary><div>${hbody(h)}</div></details>`}).join('')
 function setupView(){
@@ -1206,7 +1189,7 @@ function editCustom(type,name,to){
 }
 const APP_VERSION='2.20';
 const CHANGELOG=[
-['2.20','23/12/2026',['Jugar: ayudas de reglas desplegables bajo el título de cada momento de la ronda. La primera, en la preparación: qué puedes y qué no puedes hacer durante la preparación. En Recursos: comienza la ronda y comienza la fase de recursos. Las ayudas de cada paso se ven al desplegar el paso Todas las fases tienen su comienzo y su final, cada paso tiene su explicación en pocas palabras y qué comprobar, y cada ventana de acción explica cuándo ocurre y cómo se juega en la mesa.']],
+['2.20','23/12/2026',['Jugar: ayudas de reglas desplegables bajo el título de cada momento de la ronda. La primera, en la preparación: qué puedes y qué no puedes hacer durante la preparación. En Recursos: comienza la ronda y comienza la fase de recursos. Las ayudas de cada paso se ven al desplegar el paso Todas las fases tienen su comienzo y su final, los pasos indican qué comprobar, y cada ventana de acción explica cuándo ocurre y cómo se juega en la mesa.']],
 ['2.19','23/12/2026',['Las ayudas y cargas de la saga (La Comunidad del Anillo, Las Dos Torres y El Retorno del Rey) aparecen ya con su nombre en español: Sr. Sotomonte, Dardo, Vial de Galadriel, Una Pesada Carga, Espectro sobre Alas…','«Arnor Ravaged» (Ángmar Despertado) se muestra como «Desolación de Arnor».','El Bosque Viejo y Niebla en las Quebradas de los Túmulos: sus cartas de campaña ya se ven en español por las dos caras. Con esto, todas las cartas de campaña están en español. Al terminarlos, la app sugiere sus ayudas: Viejas Historias de Miedo y ¡Oh, Tom Bombadil!, con su carta en español.']],
 ['2.18','23/12/2026',['Jugar: nuevo botón «📝 Notas» para apuntar cosas durante la partida. Al terminar se copian al registro de la partida.','Campañas: notas por escenario. Se escriben desde la campaña o desde Jugar, y aparecen arriba en Jugar cada vez que vuelves a jugar ese escenario en la campaña.','Estadísticas: nueva tabla «Duración y rondas por escenario» con la media de duración, la media de rondas y tu victoria con menos rondas.','La ficha de cada escenario muestra también la media de rondas.']],
 ['2.17','23/12/2026',['Resumen → Estadísticas: toca un ciclo en «Progreso por ciclo» para ver sus escenarios.','Campañas: al ordenar por «Última partida jugada», las campañas sin empezar van al final.','El aviso de copia de seguridad aparece a partir de 10 cambios sin copia (antes 3), o a las dos semanas.']],
