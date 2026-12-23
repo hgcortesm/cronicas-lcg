@@ -75,6 +75,7 @@ Llevaría la app a la comunidad internacional (BoardGameGeek, Discord, Reddit). 
 
 ## Ya hechas (de esta lista de ideas)
 
+- Notas durante la partida y por escenario, duración y rondas por escenario, ayudas de reglas en Jugar, símbolos de producto en la colección (2.18–2.25).
 - Cartas de campaña en español, resolución con ayudas y cargas sugeridas, carta durante la partida (2.14–2.16).
 - Jugadores eliminados, límite Dire, muerte de héroes en Jugar, estadísticas de héroes caídos (2.12–2.13).
 - Colección de productos, enviar comentario, página en itch.io (2.11).

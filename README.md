@@ -63,3 +63,13 @@ Página en itch.io: https://the-haven-rpg.itch.io/el-libro-rojo
 - **Cartas de campaña** de cada escenario (preparación y resolución), en español: las de las reediciones a partir de los archivos liberados por FFG (vía Susurros del Bosque Viejo) y las de la saga desde DragnCards. Al registrar una victoria se sugieren las ayudas y cargas de la resolución, con su nombre en español.
 - **Imágenes de cartas en español** (DragnCards) cuando existen.
 - **Enviar comentario** desde Ajustes (Mail, Gmail, Outlook o copiar) y página en [itch.io](https://the-haven-rpg.itch.io/el-libro-rojo).
+
+## Novedades 2.17 – 2.25
+
+- **Resumen:** tocar un ciclo en «Progreso por ciclo» abre sus escenarios; nueva tabla «Duración y rondas por escenario».
+- **Campañas:** las que no tienen partidas van al final; notas por escenario dentro de cada campaña.
+- **Jugar:** botón «Notas» durante la partida (se copian al registro); ayudas de reglas desplegables para cada fase, paso y ventana de acción.
+- **Cartas de campaña en español** de toda la saga, El Bosque Viejo y Niebla en las Quebradas de los Túmulos, con sus ayudas y cargas.
+- **Colección:** cada producto lleva su símbolo (115 de 115), en dorado si lo tienes. The First Age y The Legacy of Fëanor, en su propio grupo de proyectos de aficionados.
+- **Aspecto:** iconos propios en lugar de emojis y sin símbolos decorativos en títulos.
+- **Ajustes:** apartado «Cuánto ocupa».
