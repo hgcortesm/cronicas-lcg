@@ -100,7 +100,7 @@ Llevaría la app a la comunidad internacional (BoardGameGeek, Discord, Reddit). 
 - Revisión de la traducción del FAQ por ALeP (Dieter).
 - Aviso de cortesía a DragnCards por usar sus imágenes.
 - Prueba en un Android real.
-- Nombres en español de las ayudas y cargas de la saga: hecho en 2.19. «Desolación de Arnor» también. Faltan las cartas de campaña en español de escenarios sueltos (The Old Forest, Fog on the Barrow-downs).
+- Nombres en español de las ayudas y cargas de la saga: hecho en 2.19. «Desolación de Arnor» también. Cartas de campaña de El Bosque Viejo y Niebla en las Quebradas: hechas.
 
 ### Ideas nuevas
 - «¿Qué jugamos hoy?» usando la colección, los favoritos y lo no superado.
