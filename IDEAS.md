@@ -75,6 +75,10 @@ Llevaría la app a la comunidad internacional (BoardGameGeek, Discord, Reddit). 
 
 ## Ya hechas (de esta lista de ideas)
 
+- Cartas de campaña en español, resolución con ayudas y cargas sugeridas, carta durante la partida (2.14–2.16).
+- Jugadores eliminados, límite Dire, muerte de héroes en Jugar, estadísticas de héroes caídos (2.12–2.13).
+- Colección de productos, enviar comentario, página en itch.io (2.11).
+- Mapa de la Tierra Media (2.10).
 - Resumen → Escenarios: catálogo con buscador, filtros, fichas y favoritos (1.99).
 - Escenarios favoritos y dificultad personal (1.98).
 - Mazos favoritos y orden (1.97).
@@ -84,3 +88,27 @@ Llevaría la app a la comunidad internacional (BoardGameGeek, Discord, Reddit). 
 - Recuento de la misión, idea de Jesús Mora (1.83).
 - Orden de campañas y filtros de partidas (1.81–1.82).
 - Recursos de la comunidad (1.78–1.94).
+
+---
+
+## Repaso del 23/12/2026
+
+### Pendientes rápidos
+- Tocar un ciclo en «Progreso por ciclo» abre Escenarios filtrado por ese ciclo.
+- Campañas sin partidas al final al ordenar por «Última partida jugada».
+- Aviso de copia de seguridad: subir el umbral de 3 a 10 cambios.
+
+### Pendientes externos
+- Revisión de la traducción del FAQ por ALeP (Dieter).
+- Aviso de cortesía a DragnCards por usar sus imágenes.
+- Prueba en un Android real.
+- Nombres en español de las ayudas y cargas de la saga (falta fuente) y cartas de campaña en español de escenarios sueltos (The Old Forest, Fog on the Barrow-downs).
+
+### Ideas nuevas
+- «¿Qué jugamos hoy?» usando la colección, los favoritos y lo no superado.
+- Logros.
+- Recursos y daño por héroe en Jugar.
+- Compartir una campaña con otro jugador (archivo para continuarla en su teléfono).
+- Notas por escenario dentro de la campaña.
+- Duración media y rondas medias por escenario en Estadísticas.
+- Versión en inglés.

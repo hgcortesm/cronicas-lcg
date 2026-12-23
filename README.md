@@ -53,3 +53,13 @@ Desarrollado por **The HAVEN** · [haven.of.outcast@gmail.com](mailto:haven.of.o
 - **Colección** (Resumen): marca los productos que tienes; filtra escenarios por tu colección, atenúa en lista y mapa lo que no tienes y prioriza tus ciclos al elegir escenario. Se incluye en la copia de seguridad.
 
 Página en itch.io: https://the-haven-rpg.itch.io/el-libro-rojo
+
+## Novedades 2.12 – 2.16
+
+- **Jugadores eliminados**: aviso al llegar al límite de amenaza (50, o 99 en escenarios Dire, ajustable) o si caen todos sus héroes; la ficha de jugador inicial salta a los eliminados. Se guarda en la partida, se ve en tarjetas, diario y estadísticas.
+- **Muerte de héroes en Jugar** tocando su retrato, que pasa al registro de la partida.
+- **Ficha ilustrada de jugador inicial**, que aparece en grande al empezar cada ronda.
+- **Estadísticas de héroes caídos** y escenarios más letales.
+- **Cartas de campaña** de cada escenario (preparación y resolución), en español: las de las reediciones a partir de los archivos liberados por FFG (vía Susurros del Bosque Viejo) y las de la saga desde DragnCards. Al registrar una victoria se sugieren las ayudas y cargas de la resolución, con su nombre en español.
+- **Imágenes de cartas en español** (DragnCards) cuando existen.
+- **Enviar comentario** desde Ajustes (Mail, Gmail, Outlook o copiar) y página en [itch.io](https://the-haven-rpg.itch.io/el-libro-rojo).
