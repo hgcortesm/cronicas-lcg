@@ -295,7 +295,7 @@ const SCN=[
 ["Gen Con / Fellowship / Kits",["The Massing at Osgiliath","The Battle of Lake-town","The Stone of Erech","The Old Forest","The Ruins of Belegost","Fog on the Barrow-downs","Murder at the Prancing Pony","The Siege of Annúminas","Attack on Dol Guldur","The Wizard's Quest","The Woodland Realm","The Mines of Moria","Escape from Khazad-dûm","The Hunt for the Dreadnaught"]],
 ["Aficionados: The First Age / Doom Mastered",["Hunting of the Wolf","The Isle of Werewolves","The Seat of Morgoth","Trial Upon the Marches","Among the Outlaws","The Betrayal of Mîm","The Fall of Nargothrond"]],
 ["ALeP (fan): Children of Eorl / Oaths of the Rohirrim",["Ambush at Erelas","The Battle for the Beacon","The Horse Lord's Ire","The Aldburg Plot","Fire on the Eastemnet","The Gap of Rohan","The Glittering Caves","Mustering of the Rohirrim","Blood in the Isen"]],
-["ALeP (fan): otros",["Pies for the Party","Sundown on the Shire","Secrets of the Old Forest","Strange News in Bree","Fangs in the Dark","The Scouring of the Shire","The Nine are Abroad","The Siege of Erebor","The Hobbit","Skirmish in the Shire","Down the Baranduin","Dwarf Lord Battle"]]
+["ALeP (fan): otros",["Pies for the Party","Sundown on the Shire","Secrets of the Old Forest","Strange News in Bree","Fangs in the Dark","The Scouring of the Shire","The Nine are Abroad","The Siege of Erebor","The Hobbit","Skirmish in the Shire","Down the Baranduin"]], ["Aficionados: otros",["Dwarf Lord Battle"]]
 ];
 const CARDS={boon:{
 "Revised Core Set":["Mendor's Support","Valor","Appointed by Fate","Mendor"],
@@ -446,7 +446,8 @@ const COLP=[
   {t:'Rohan',cy:'Rohirrim',p:[['alep-eorl','Children of Eorl',SL('ALeP (fan): Children of Eorl / Oaths of the Rohirrim').slice(0,3)],['alep-oaths','Oaths of the Rohirrim',SL('ALeP (fan): Children of Eorl / Oaths of the Rohirrim').slice(3)]]},
   {t:'Otros escenarios',cy:'Hobbit',p:SL('ALeP (fan): otros').map(n=>[pid('alep',n),n,[n]])}]],
  ['Otros proyectos de aficionados',[
-  {t:'Primera Edad',cy:'',p:[['alep-first-age','The First Age (Doom Mastered)',SL('Aficionados: The First Age / Doom Mastered')]]}]]];
+  {t:'Primera Edad',cy:'',p:[['alep-first-age','The First Age (Doom Mastered)',SL('Aficionados: The First Age / Doom Mastered')]]},
+  {t:'Otros escenarios',cy:'',p:[['alep-dwarf-lord-battle','Dwarf Lord Battle (Marc Lommert)',['Dwarf Lord Battle']]]}]]];
 const COLALL=COLP.flatMap(([,its])=>its.flatMap(it=>it.p));
 const COLSCN=new Set(COLALL.flatMap(p=>p[2]));
 function owned(){const o=new Set();COLALL.forEach(p=>{if(COL.has(p[0]))p[2].forEach(n=>o.add(n))});return o}
@@ -1194,7 +1195,7 @@ function editCustom(type,name,to){
 }
 const APP_VERSION='2.25';
 const CHANGELOG=[
-['2.25','23/12/2026',['The First Age y el ciclo Doom Mastered se separan de A Long-extended Party: son un proyecto de aficionados distinto. En la colección aparecen en su propio grupo, «Otros proyectos de aficionados».']],
+['2.25','23/12/2026',['The First Age y el ciclo Doom Mastered se separan de A Long-extended Party: son un proyecto de aficionados distinto. En la colección aparecen en su propio grupo, «Otros proyectos de aficionados», junto con Dwarf Lord Battle, de Marc Lommert.']],
 ['2.24','23/12/2026',['Colección: las casillas se sustituyen por el símbolo de cada producto (el del ciclo o la caja, o el del escenario en los packs), sacados de la guía de conjuntos de encuentro. En dorado y con ✓ si lo tienes; en gris si no. Los 115 productos tienen su símbolo, incluidos los mazos de inicio, las expansiones de héroes y los escenarios de A Long-extended Party.']],
 ['2.23','23/12/2026',['Aspecto más limpio: quitados los símbolos decorativos de títulos, etiquetas y avisos (cronómetro, calavera en las estadísticas, flechas de «Jugar», lápices, sol y luna). Los iconos quedan solo en los botones de herramientas.']],
 ['2.22','23/12/2026',['Iconos propios en lugar de emojis: notas, mapa, correo, glosario, FAQ, ayudas, victoria, carta de campaña, foto, copiar, música, instalar y otros. Se ven igual en iPhone y Android y siguen el color del modo claro u oscuro.']],
