@@ -102,11 +102,9 @@ Llevaría la app a la comunidad internacional (BoardGameGeek, Discord, Reddit). 
 - Prueba en un Android real.
 - Nombres en español de las ayudas y cargas de la saga: hecho en 2.19. «Desolación de Arnor» también. Cartas de campaña de El Bosque Viejo y Niebla en las Quebradas: hechas.
 
-### Ideas nuevas
-- «¿Qué jugamos hoy?» usando la colección, los favoritos y lo no superado.
-- Logros.
-- Recursos y daño por héroe en Jugar.
-- Compartir una campaña con otro jugador (archivo para continuarla en su teléfono).
-- Notas por escenario dentro de la campaña.
-- Duración media y rondas medias por escenario en Estadísticas.
-- Versión en inglés.
+### Ideas valoradas y aparcadas (23/12/2026)
+- «¿Qué jugamos hoy?»: descartada. Quien abre la app ya sabe qué va a jugar.
+- Compartir una campaña: esperar a que la app tenga más usuarios.
+- Recursos y daño por héroe en Jugar: descartada. Duplica los tokens físicos.
+- Logros: descartada. No aporta al registro ni a la partida.
+- Versión en inglés: más adelante.
