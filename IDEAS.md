@@ -94,9 +94,7 @@ Llevaría la app a la comunidad internacional (BoardGameGeek, Discord, Reddit). 
 ## Repaso del 23/12/2026
 
 ### Pendientes rápidos
-- Tocar un ciclo en «Progreso por ciclo» abre Escenarios filtrado por ese ciclo.
-- Campañas sin partidas al final al ordenar por «Última partida jugada».
-- Aviso de copia de seguridad: subir el umbral de 3 a 10 cambios.
+- Hechos en 2.17: ciclo en «Progreso por ciclo» abre sus escenarios; campañas sin empezar al final; aviso de copia a los 10 cambios.
 
 ### Pendientes externos
 - Revisión de la traducción del FAQ por ALeP (Dieter).
