@@ -1194,8 +1194,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='2.25';
+const APP_VERSION='2.26';
 const CHANGELOG=[
+['2.26','23/12/2026',['Ajustes → Cuánto ocupa: aclara que el tamaño crece al abrir imágenes de cartas y añade el botón «Borrar imágenes guardadas» para liberar espacio sin tocar tus datos ni tus fotos.','Las imágenes de cartas se guardan aparte y ya no se pierden con cada actualización de la app.']],
 ['2.25','23/12/2026',['The First Age y el ciclo Doom Mastered se separan de A Long-extended Party: son un proyecto de aficionados distinto. En la colección aparecen en su propio grupo, «Otros proyectos de aficionados», junto con The Legacy of Fëanor, de Marc Lommert (Skirmish in the Shire, Down the Baranduin y Dwarf Lord Battle).']],
 ['2.24','23/12/2026',['Colección: las casillas se sustituyen por el símbolo de cada producto (el del ciclo o la caja, o el del escenario en los packs), sacados de la guía de conjuntos de encuentro. En dorado y con ✓ si lo tienes; en gris si no. Los 115 productos tienen su símbolo, incluidos los mazos de inicio, las expansiones de héroes y los escenarios de A Long-extended Party.']],
 ['2.23','23/12/2026',['Aspecto más limpio: quitados los símbolos decorativos de títulos, etiquetas y avisos (cronómetro, calavera en las estadísticas, flechas de «Jugar», lápices, sol y luna). Los iconos quedan solo en los botones de herramientas.']],
@@ -1544,8 +1545,12 @@ function musicStatus(){const on=PHASES.map((_,i)=>!!M.names[i]),n=on.filter(Bool
   const chips=`<div class="mchips">${PHASES.map((x,i)=>`<span class="${on[i]?'on':''}">${on[i]?'✓':'·'} ${x}</span>`).join('')}</div>`;
   return (n?`<p class="okline">✓ Música cargada en ${n===7?'las 7 fases':n+' de 7 fases'}.</p>${chips}`:'<p class="mut" style="margin:0 0 8px">Sin música cargada en este teléfono.</p>')
    +(lost?`<p class="qres ko" style="margin:0 0 8px">El teléfono olvidó ${lost===1?'1 archivo':lost+' archivos'}: pulsa ${n?'«Cambiar música»':'«Configurar música»'} y vuelve a ${lost===1?'elegirlo':'elegirlos'}.</p>`:'')}
+async function imgClear(b){if(!window.caches)return toast('Este navegador no permite borrar las imágenes desde la app');b.disabled=true;b.textContent='Borrando…';
+  const est=async()=>{try{return (await navigator.storage.estimate()).usage||0}catch(e){return 0}};const before=await est();
+  try{await caches.delete('lcg-img');for(const k of await caches.keys()){if(!k.startsWith('cronicas-'))continue;const c=await caches.open(k);for(const r of await c.keys()){const u=new URL(r.url);if(u.origin!==location.origin||/\/(campana|ciclos)\/|mapa\.jpg$/.test(u.pathname))await c.delete(r)}}}catch(e){}
+  const freed=Math.max(0,before-await est())/1048576;render();toast(freed>=1?`Imágenes borradas: unos ${freed.toFixed(freed<10?1:0).replace('.',',')} MB liberados`:'Imágenes borradas')}
 function sizeHtml(){setTimeout(()=>{const el=document.getElementById('szdev');if(!el||!navigator.storage?.estimate)return;navigator.storage.estimate().then(e=>{const mb=(e.usage||0)/1048576;el.innerHTML=`En este dispositivo ocupa ahora <b>${mb<1?'menos de 1':'unos '+mb.toFixed(mb<10?1:0).replace('.',',')} MB</b>, incluidas tus partidas y las imágenes que ya has visto.`}).catch(()=>{})},0);
-  return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Cuánto ocupa</h3></summary><ul><li><b>Al instalarla:</b> unos 5 MB.</li><li><b>Solo si las abres:</b> las cartas de campaña en español (unos 9 MB), las imágenes de los ciclos (unos 2 MB) y el mapa de la Tierra Media (menos de 1 MB). Con todo descargado, unos 16 MB.</li><li><b>Imágenes de cartas de jugador y de héroes:</b> vienen de RingsDB y DragnCards y se guardan a medida que las ves.</li><li><b>Tus datos</b> (partidas, campañas, mazos) ocupan muy poco: unos cientos de KB aunque tengas cientos de partidas.</li></ul><p class="sub" id="szdev" style="margin:6px 0 0"></p></details>`}
+  return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Cuánto ocupa</h3></summary><ul><li><b>Al instalarla:</b> unos 5 MB.</li><li><b>Solo si las abres:</b> las cartas de campaña en español (unos 9 MB), las imágenes de los ciclos (unos 2 MB) y el mapa de la Tierra Media (menos de 1 MB). Con todo descargado, unos 16 MB.</li><li><b>Imágenes de cartas:</b> vienen de RingsDB y DragnCards y se guardan a medida que las abres, para que luego carguen rápido y sin conexión. Por eso el tamaño <b>va creciendo</b> con el uso. En iPhone y iPad el sistema cuenta estas imágenes con un tamaño mayor del real.</li><li><b>Tus datos</b> (partidas, campañas, mazos) ocupan muy poco: unos cientos de KB aunque tengas cientos de partidas.</li></ul><p class="sub" id="szdev" style="margin:6px 0 0"></p><button type="button" data-act="img-clear" style="margin-top:10px">Borrar imágenes guardadas</button><p class="sub" style="margin:6px 0 0">Libera espacio sin tocar tus partidas, campañas, mazos ni fotos. Las imágenes se vuelven a descargar cuando las abras otra vez (hace falta conexión).</p></details>`}
 function appView(){setTimeout(loadVisits,0);
   const b=bk(),nMu=Object.keys(M.names).length;
   return `<div class="bar"><h2>Ajustes</h2></div>`+guideHtml()+
@@ -2090,6 +2095,7 @@ document.addEventListener('click',e=>{
   else if(a==='sh-go'){if(SHARE)navigator.share({files:[SHARE.file],title:'El Libro Rojo · partida'}).catch(()=>{})}
   else if(a==='gloss')glossForm();
   else if(a==='faq')faqForm();
+  else if(a==='img-clear')imgClear(b);
   else if(a==='nt-open')ntForm(b.dataset.scn,b.dataset.id,!!b.dataset.play);
   else if(a==='nt-save')ntSave(b);
   else if(a==='cyc-open'){S.view='stats';S.sv='scn';S.scy=b.dataset.c;S.sf='all';render();scrollTo(0,0)}
