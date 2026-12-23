@@ -293,7 +293,7 @@ const SCN=[
 ["Saga: The Two Towers",["The Uruk-hai","Helm's Deep","The Road to Isengard","The Passage of the Marshes","Journey to the Cross-roads","Shelob's Lair"]],
 ["Saga: The Return of the King",["The Passing of the Grey Company","The Siege of Gondor","The Battle of the Pelennor Fields","The Tower of Cirith Ungol","The Black Gate Opens","Mount Doom"]],
 ["Gen Con / Fellowship / Kits",["The Massing at Osgiliath","The Battle of Lake-town","The Stone of Erech","The Old Forest","The Ruins of Belegost","Fog on the Barrow-downs","Murder at the Prancing Pony","The Siege of Annúminas","Attack on Dol Guldur","The Wizard's Quest","The Woodland Realm","The Mines of Moria","Escape from Khazad-dûm","The Hunt for the Dreadnaught"]],
-["ALeP (fan): First Age / Doom Mastered",["Hunting of the Wolf","The Isle of Werewolves","The Seat of Morgoth","Trial Upon the Marches","Among the Outlaws","The Betrayal of Mîm","The Fall of Nargothrond"]],
+["Aficionados: The First Age / Doom Mastered",["Hunting of the Wolf","The Isle of Werewolves","The Seat of Morgoth","Trial Upon the Marches","Among the Outlaws","The Betrayal of Mîm","The Fall of Nargothrond"]],
 ["ALeP (fan): Children of Eorl / Oaths of the Rohirrim",["Ambush at Erelas","The Battle for the Beacon","The Horse Lord's Ire","The Aldburg Plot","Fire on the Eastemnet","The Gap of Rohan","The Glittering Caves","Mustering of the Rohirrim","Blood in the Isen"]],
 ["ALeP (fan): otros",["Pies for the Party","Sundown on the Shire","Secrets of the Old Forest","Strange News in Bree","Fangs in the Dark","The Scouring of the Shire","The Nine are Abroad","The Siege of Erebor","The Hobbit","Skirmish in the Shire","Down the Baranduin","Dwarf Lord Battle"]]
 ];
@@ -444,8 +444,9 @@ const COLP=[
   {t:'Gen Con, impresión bajo demanda y kits',cy:'',p:[['o-dark-mirkwood','The Dark of Mirkwood',SL('The Dark of Mirkwood')],...SL('Gen Con / Fellowship / Kits').map(n=>[pid('pod',n),n,[n]])]}]],
  ['A Long-extended Party (fan, gratuitos)',[
   {t:'Rohan',cy:'Rohirrim',p:[['alep-eorl','Children of Eorl',SL('ALeP (fan): Children of Eorl / Oaths of the Rohirrim').slice(0,3)],['alep-oaths','Oaths of the Rohirrim',SL('ALeP (fan): Children of Eorl / Oaths of the Rohirrim').slice(3)]]},
-  {t:'Primera Edad',cy:'',p:[['alep-first-age','The First Age (Doom Mastered)',SL('ALeP (fan): First Age / Doom Mastered')]]},
-  {t:'Otros escenarios',cy:'Hobbit',p:SL('ALeP (fan): otros').map(n=>[pid('alep',n),n,[n]])}]]];
+  {t:'Otros escenarios',cy:'Hobbit',p:SL('ALeP (fan): otros').map(n=>[pid('alep',n),n,[n]])}]],
+ ['Otros proyectos de aficionados',[
+  {t:'Primera Edad',cy:'',p:[['alep-first-age','The First Age (Doom Mastered)',SL('Aficionados: The First Age / Doom Mastered')]]}]]];
 const COLALL=COLP.flatMap(([,its])=>its.flatMap(it=>it.p));
 const COLSCN=new Set(COLALL.flatMap(p=>p[2]));
 function owned(){const o=new Set();COLALL.forEach(p=>{if(COL.has(p[0]))p[2].forEach(n=>o.add(n))});return o}
@@ -1191,8 +1192,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='2.24';
+const APP_VERSION='2.25';
 const CHANGELOG=[
+['2.25','23/12/2026',['The First Age y el ciclo Doom Mastered se separan de A Long-extended Party: son un proyecto de aficionados distinto. En la colección aparecen en su propio grupo, «Otros proyectos de aficionados».']],
 ['2.24','23/12/2026',['Colección: las casillas se sustituyen por el símbolo de cada producto (el del ciclo o la caja, o el del escenario en los packs), sacados de la guía de conjuntos de encuentro. En dorado y con ✓ si lo tienes; en gris si no. Los 115 productos tienen su símbolo, incluidos los mazos de inicio, las expansiones de héroes y los escenarios de A Long-extended Party.']],
 ['2.23','23/12/2026',['Aspecto más limpio: quitados los símbolos decorativos de títulos, etiquetas y avisos (cronómetro, calavera en las estadísticas, flechas de «Jugar», lápices, sol y luna). Los iconos quedan solo en los botones de herramientas.']],
 ['2.22','23/12/2026',['Iconos propios en lugar de emojis: notas, mapa, correo, glosario, FAQ, ayudas, victoria, carta de campaña, foto, copiar, música, instalar y otros. Se ven igual en iPhone y Android y siguen el color del modo claro u oscuro.']],
