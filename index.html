@@ -506,21 +506,6 @@ async function delQIcons(){QIC={};const db=await idbI();await new Promise(res=>{
 const QDEF={};
 [['w','voluntad'],['t','amenaza']].forEach(([k,n])=>{const tr=ex=>{if(!ex.length)return;const f='iconos/'+n+ex[0],im=new Image();im.onload=()=>{QDEF[k]=f;render()};im.onerror=()=>tr(ex.slice(1));im.src=f};tr(['.png','.PNG'])});
 const qIco=k=>{const u=QIC[k]||QDEF[k];return u?`<img class="qi" src="${u}" alt="">`:QI[k]};
-async function loadIconsPdf(file,msg){
-  msg('Leyendo el PDF…');
-  const pdfjs=await import('./lib/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=new URL('./lib/pdf.worker.min.mjs',location.href).href;
-  const doc=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;
-  if(doc.numPages!==28)throw new Error('Este no parece el PDF de conjuntos de encuentro (debería tener 28 páginas).');
-  const out={},SC=3,cv=document.createElement('canvas'),cx=cv.getContext('2d'),sm=document.createElement('canvas');sm.width=sm.height=96;const sx=sm.getContext('2d');
-  for(let pg=1;pg<=28;pg++){
-    msg(`Recortando iconos… página ${pg} de 28`);
-    const page=await doc.getPage(pg),vp=page.getViewport({scale:SC});cv.width=vp.width;cv.height=vp.height;
-    await page.render({canvasContext:cx,viewport:vp}).promise;
-    ESETS.forEach((e,i)=>{if(e[1]!==pg)return;sx.clearRect(0,0,96,96);sx.save();sx.beginPath();sx.arc(48,48,47,0,Math.PI*2);sx.clip();sx.drawImage(cv,e[2]*SC,e[3]*SC,e[4]*SC,e[4]*SC,0,0,96,96);sx.restore();out[i]=sm.toDataURL('image/png')});
-  }
-  const db=await idbI();await new Promise((res,rej)=>{const t=db.transaction('i','readwrite');t.objectStore('i').put(out,'all');t.oncomplete=res;t.onerror=()=>rej(t.error)});
-  ICON=out;return Object.keys(out).length;
-}
 const normE=x=>(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 function setsFor(n){
   if(ECOMP[n])return{ok:true,list:ECOMP[n]};
@@ -1213,8 +1198,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='2.31';
+const APP_VERSION='2.32';
 const CHANGELOG=[
+['2.32','24/12/2026',['La app ocupa menos: se retira el lector de PDF, que ya no se usa.','Guía: quitado el paso de cargar los iconos al cambiar de teléfono.']],
 ['2.31','24/12/2026',['Los iconos de los conjuntos de encuentro vienen incluidos en la app: ya no hace falta cargar el PDF en cada dispositivo.','Estadísticas: corregidas las etiquetas de «Resultados», que se montaban.']],
 ['2.30','24/12/2026',['Sincronización con Dropbox (opcional): conecta tu Dropbox en Ajustes y tus campañas, partidas, mazos, colección y favoritos se mantienen iguales en todos tus dispositivos. Se guardan solo en tu Dropbox, en la carpeta Aplicaciones › El Libro Rojo. Las fotos no se sincronizan.','Ajustes: copia de seguridad y sincronización juntas en una sección plegable. Con Dropbox conectado, el aviso de copia solo aparece si lleva más de 3 días sin sincronizar.','Sincronización: los mazos favoritos se mantienen en todos los dispositivos, y cargar una copia antigua ya no pisa cambios más recientes hechos en otro dispositivo.']],
 ['2.29','24/12/2026',['Jugar: al pasar de fase, la pantalla se queda con el menú arriba y la fase a la vista, sin volver a la imagen de cabecera.','Ajustes: «Apariencia» es plegable y muestra el tema y el modo elegidos.']],
@@ -1639,11 +1625,11 @@ function creditsHtml(){const L=(u,t)=>`<a href="${u}" target="_blank" rel="noope
   <li><b>Dificultad de la comunidad:</b> ${L('https://lotr-lcg-quest-companion.gamersdungeon.net','LOTR LCG Quest Companion')}.</li>
   <li><b>Nombres de los escenarios en español:</b> <i>Tomo de Atanatar</i>, de José Manuel Sanz, en <a href="https://geografiaesdlalcg.wordpress.com/descargas/" target="_blank" rel="noopener">El refugio del dúnadan</a>.</li>
   <li><b>Glosario y pasos del turno:</b> explicaciones propias. Los términos en español siguen la Guía de referencia oficial de la caja básica revisada, el FAQ oficial traducido y el <i>Tomo de Atanatar</i>.</li>
-  <li><b>Iconos de los conjuntos de encuentro:</b> los carga cada usuario desde el PDF «Fajas para los conjuntos de encuentro», de José Manuel Sanz, en El refugio del dúnadan, con su visto bueno. ¡Gracias, José Manuel!</li>
+  <li><b>Iconos de los conjuntos de encuentro:</b> proceden del PDF «Fajas para los conjuntos de encuentro», de José Manuel Sanz, en El refugio del dúnadan, con su visto bueno. ¡Gracias, José Manuel!</li>
   <li><b>Escenarios de A Long-extended Party (ALeP):</b> contenido de la comunidad, no oficial.</li>
   <li><b>FAQ:</b> traducción al español de la <i>Errata y FAQ semioficial 1.10</i> de ${L('https://alongextendedparty.com/semi-official-errata-faq-1-10/','A Long-extended Party')}, con su permiso (Oleksandr y Dieter van Hertz). ¡Gracias!</li>
   <li><b>Ilustraciones de la cabecera, el fondo, las tarjetas y los ciclos, mapa de la Tierra Media, ficha de jugador inicial, icono de la app e iconos de las esferas, de ataque y de defensa:</b> creados por Hernán (The HAVEN) para El Libro Rojo.</li>
-  <li><b>Lectura del PDF de iconos:</b> ${L('https://github.com/mozilla/pdf.js','pdf.js')} (licencia Apache 2.0).</li></ul>
+</ul>
   <p style="font-size:15px;margin:8px 0 0">Los resúmenes de cada escenario y los textos de la app son propios. Los consejos de Vision of the Palantír se usan con permiso de su autor.</p>
   <h4>Aviso</h4><ul>
   <li>Proyecto personal sin ánimo de lucro, <b>no oficial</b> y sin relación con Fantasy Flight Games, Asmodee ni Middle-earth Enterprises.</li>
@@ -1678,7 +1664,6 @@ function guideHtml(){
   <h4>Si cambias de teléfono o borras los datos</h4><ol>
   <li><b>Instala la app:</b> abre <span class="mut">librorojo.quest</span>. En <b>iPhone</b>, con Safari → Compartir → Añadir a pantalla de inicio. En <b>Android</b>, con Chrome → menú ⋮ → Instalar app (o Añadir a pantalla de inicio).</li>
   <li><b>Recupera tus datos:</b> Ajustes → Copia de seguridad → «Cargar copia» y elige el último archivo <span class="mut">cronicas-lcg-FECHA.json</span> (en Archivos/iCloud en iPhone; en Descargas o Google Drive en Android).</li>
-  <li><b>Iconos:</b> descarga el PDF «Fajas para los conjuntos de encuentro» de <a href="https://geografiaesdlalcg.wordpress.com/descargas/" target="_blank" rel="noopener">El refugio del dúnadan</a> y guárdalo en el teléfono (Archivos/iCloud en iPhone, Descargas en Android). Luego, Ajustes → Partida → Iconos de conjuntos de encuentro → elige ese PDF.</li>
   <li><b>Música (opcional):</b> sirve para ambientar la partida. Ajustes → Partida → Configurar música → «Elegir varias pistas» y selecciona canciones descargadas en el móvil (MP3, M4A…).</li>
   <li><b>Fotos de partidas:</b> solo vienen en la copia si marcaste «Incluir las fotos» al descargarla.</li>
   <li><b>Mazos:</b> ya vienen en la copia; si cambian en RingsDB, pulsa «Actualizar» en cada mazo.</li></ol>
@@ -2248,7 +2233,6 @@ document.addEventListener('click',e=>{
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset&&t.dataset.qic&&t.files&&t.files[0]){saveQIcon(t.dataset.qic,t.files[0]).then(()=>{render();toast('Icono guardado ✓')}).catch(err=>toast(err.message||'No se pudo guardar.'));return}
-  if(t.dataset&&t.dataset.icpdf&&t.files&&t.files[0]){const m=x=>{const el=$('#icm');if(el)el.textContent=x};loadIconsPdf(t.files[0],m).then(n=>{render();setTimeout(()=>m(n+' iconos cargados ✓'),0)}).catch(err=>m(err.message||'No se pudo leer el PDF.'));return}
   if(t.id==='ts'){T.scn=t.value;saveT();render()}
   else if(t.id==='tc'){setCampT(t.value);saveT();render()}
   else if(t.id==='gscn'){S.gs=t.value;render()}
