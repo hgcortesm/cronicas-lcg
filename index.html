@@ -19,13 +19,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e7ece3,#0b1610);--ink:light-dark(#13201a,#e8eee4);--card:light-dark(#fbfcf9,#132219);--deep:#10281c;--moss:light-dark(#3f6b3a,#9cc48a);--ember:#b8322a;--gold:light-dark(#9a6a12,#f0b35a);--line:light-dark(#cbd5c4,#26402f);--mut:light-dark(#4f6256,#a3b6a8);--soft:light-dark(#dde6d6,#1c3326)}
-:root{--deep2:#24503a;--goldL:var(--goldL);--hdr:#06120c}
+:root{--deep2:#24503a;--goldL:#f0b35a;--hdr:#06120c}
 :root[data-th=rivendel]{--bg:light-dark(#e6ecf2,#0a121c);--ink:light-dark(#132030,#e6eef6);--card:light-dark(#fbfdff,#122030);--deep:#14283e;--deep2:#24456a;--moss:light-dark(#3a5f86,#8fb6dc);--gold:light-dark(#41648f,#c9d8ea);--goldL:#c9d8ea;--line:light-dark(#c8d3df,#243a52);--mut:light-dark(#4f6070,#a3b4c6);--soft:light-dark(#dbe4ee,#1c2e42);--hdr:#08111c}
 :root[data-th=bolson]{--bg:light-dark(#efe5cf,#19150d);--ink:light-dark(#2e2414,#efe5cf);--card:light-dark(#fbf5e6,#231d12);--deep:#2e2514;--deep2:#4a3c22;--moss:light-dark(#6b5a2e,#cdb57a);--gold:light-dark(#8a6414,#e8c060);--goldL:#e8c060;--line:light-dark(#d9caa6,#3d3420);--mut:light-dark(#6b5d42,#bfae88);--soft:light-dark(#e9dcbf,#2c2516);--hdr:#140f07}
 :root[data-th=moria]{--bg:light-dark(#e5e7ea,#0e1013);--ink:light-dark(#171b20,#e7e9ec);--card:light-dark(#fafbfc,#191c21);--deep:#1f242b;--deep2:#353d49;--moss:light-dark(#5f7489,#b9c7d6);--gold:light-dark(#9a6b10,#f2b84b);--goldL:#f2b84b;--line:light-dark(#cdd2d8,#2f353e);--mut:light-dark(#545d68,#a6adb6);--soft:light-dark(#dde1e6,#23282f);--hdr:#0a0c0f}
-:root[data-th=rivendel] header .scene,:root[data-th=rivendel] body::before{filter:hue-rotate(95deg) saturate(.6)}
-:root[data-th=bolson] header .scene,:root[data-th=bolson] body::before{filter:sepia(.85) saturate(.9)}
-:root[data-th=moria] header .scene,:root[data-th=moria] body::before{filter:grayscale(.85) brightness(.85)}
+:root[data-th=rivendel] header .scene{background:linear-gradient(180deg,rgba(4,10,8,.55) 0%,rgba(4,10,8,.15) 38%,rgba(4,10,8,.25) 70%,rgba(8,18,13,.92) 100%),linear-gradient(90deg,rgba(4,10,8,.55),rgba(4,10,8,0) 60%),url(temas/cabecera-rivendel.jpg) center 55%/cover no-repeat}:root[data-th=rivendel] body::before{background:url(temas/fondo-rivendel.jpg) center 60%/cover no-repeat}
+:root[data-th=bolson] header .scene{background:linear-gradient(180deg,rgba(4,10,8,.55) 0%,rgba(4,10,8,.15) 38%,rgba(4,10,8,.25) 70%,rgba(8,18,13,.92) 100%),linear-gradient(90deg,rgba(4,10,8,.55),rgba(4,10,8,0) 60%),url(temas/cabecera-bolson.jpg) center 55%/cover no-repeat}:root[data-th=bolson] body::before{background:url(temas/fondo-bolson.jpg) center 60%/cover no-repeat}
+:root[data-th=moria] header .scene{background:linear-gradient(180deg,rgba(4,10,8,.55) 0%,rgba(4,10,8,.15) 38%,rgba(4,10,8,.25) 70%,rgba(8,18,13,.92) 100%),linear-gradient(90deg,rgba(4,10,8,.55),rgba(4,10,8,0) 60%),url(temas/cabecera-moria.jpg) center 55%/cover no-repeat}:root[data-th=moria] body::before{background:url(temas/fondo-moria.jpg) center 60%/cover no-repeat}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:transparent;position:relative;isolation:isolate;color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
@@ -50,7 +50,7 @@ header{background:var(--hdr);color:#eef3ea;position:relative;overflow:hidden}
 header .scene{position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(180deg,rgba(4,10,8,.55) 0%,rgba(4,10,8,.15) 38%,rgba(4,10,8,.25) 70%,rgba(8,18,13,.92) 100%),linear-gradient(90deg,rgba(4,10,8,.55),rgba(4,10,8,0) 60%),url(cabecera.jpg) center 62%/cover no-repeat}
 html{background:var(--bg)}
 body::before{content:'';position:fixed;inset:0;z-index:-2;background:url(fondo.jpg) center 70%/cover no-repeat}
-body::after{content:'';position:fixed;inset:0;z-index:-1;background:light-dark(rgba(231,236,227,.93),rgba(8,16,12,.84))}
+body::after{content:'';position:fixed;inset:0;z-index:-1;background:light-dark(rgba(231,236,227,.93),rgba(8,16,12,.84))}:root[data-th] body::after{background:light-dark(color-mix(in srgb,var(--bg) 92%,transparent),color-mix(in srgb,var(--bg) 84%,transparent))}
 header .wrap{position:relative;padding-top:calc(30px + env(safe-area-inset-top,0px))}
 header h1{font-size:clamp(32px,7vw,52px);letter-spacing:.01em;text-shadow:0 2px 12px rgba(0,0,0,.6);display:flex;align-items:center;gap:12px}
 header h1 .rojo{color:#e24a3b}
@@ -1214,7 +1214,7 @@ function editCustom(type,name,to){
 }
 const APP_VERSION='2.28';
 const CHANGELOG=[
-['2.28','24/12/2026',['Ajustes → Apariencia: cuatro temas de color (Bosque Verde, el de siempre; Rivendel; Bolsón Cerrado y Moria) y el modo claro, oscuro o automático.']],
+['2.28','24/12/2026',['Ajustes → Apariencia: cuatro temas de color (Bosque Verde, el de siempre; Rivendel; Bolsón Cerrado y Moria) y el modo claro, oscuro o automático. Cada tema tiene su propia cabecera y fondo.']],
 ['2.27','23/12/2026',['Estadísticas: nuevo mapa de calor «Dónde has jugado», con la región de la Tierra Media donde más partidas has jugado, una breve descripción y las que le siguen. Al tocarlo se abre el mapa con el número de partidas de cada escenario, de verde (pocas) a rojo (muchas).']],
 ['2.26','23/12/2026',['Ajustes → Cuánto ocupa: aclara que el tamaño crece al abrir imágenes de cartas y añade el botón «Borrar imágenes guardadas» para liberar espacio sin tocar tus datos ni tus fotos.','Las imágenes de cartas se guardan aparte y ya no se pierden con cada actualización de la app.']],
 ['2.25','23/12/2026',['The First Age y el ciclo Doom Mastered se separan de A Long-extended Party: son un proyecto de aficionados distinto. En la colección aparecen en su propio grupo, «Otros proyectos de aficionados», junto con The Legacy of Fëanor, de Marc Lommert (Skirmish in the Shire, Down the Baranduin y Dwarf Lord Battle).']],
