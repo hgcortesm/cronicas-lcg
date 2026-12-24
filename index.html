@@ -1198,8 +1198,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='2.33';
+const APP_VERSION='2.34';
 const CHANGELOG=[
+['2.34','24/12/2026',['Mazos: si importas un mazo que ya tenías y le habías hecho cambios a mano, la app te pide confirmación antes de reemplazarlo.']],
 ['2.33','24/12/2026',['Guía: explica que con Dropbox tus datos no se pierden al borrar la app y cómo recuperarlos en un teléfono nuevo.']],
 ['2.32','24/12/2026',['La app ocupa menos: se retira el lector de PDF, que ya no se usa.','Guía: quitado el paso de cargar los iconos al cambiar de teléfono.']],
 ['2.31','24/12/2026',['Los iconos de los conjuntos de encuentro vienen incluidos en la app: ya no hace falta cargar el PDF en cada dispositivo.','Estadísticas: corregidas las etiquetas de «Resultados», que se montaban.']],
@@ -2222,7 +2223,9 @@ document.addEventListener('click',e=>{
     const data={app:'cronicas-lcg',fecha:new Date().toISOString(),camps:S.camps,games:S.games,decks:S.decks,scnFav:[...SFAV],col:[...COL]};if(withPh)data.fotos=await photoBackup();
     const blob=new Blob([JSON.stringify(data,null,withPh?0:1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;const fname='cronicas-lcg-'+today()+'.json';l.download=fname;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);setBk({at:Date.now(),snooze:0,dlName:fname,dlAt:Date.now()});const m=$('#bkm');if(m)m.textContent=withPh?`Copia con fotos descargada (${blob.size<1048576?Math.round(blob.size/1024)+' KB':(blob.size/1048576).toFixed(1).replace('.',',')+' MB'}).`:'Copia descargada.';else render()})()}
   else if(a==='bk-later'){setBk({snooze:Date.now()+864e5});render()}
-  else if(a==='d-import'){const u=F.url.value.trim(),m=$('#dimp');m.textContent='Importando…';importRDB(u).then(x=>{const id=F.dataset.id||('rdb'+x.rid);const o={...(S.decks[id]||{created:Date.now()}),...x,id,listText:''};put('decks',o);deckForm(o);$('#dimp').textContent='Importado ✓'}).catch(err=>{m.textContent=err instanceof TypeError?'No se pudo conectar con RingsDB. Comprueba la conexión o pega la lista a mano.':(err.message||'No se pudo importar.')})}
+  else if(a==='d-import'){const u=F.url.value.trim(),m=$('#dimp');const um=u.match(/ringsdb\.com\/(?:decklist|deck)\/view\/(\d+)/),pid=F.dataset.id||(um&&'rdb'+um[1]),prev=pid&&S.decks[pid];
+    if(prev&&prev.edited&&b.dataset.sure!==u){b.dataset.sure=u;b.textContent='Ya tienes este mazo con cambios hechos a mano. Toca otra vez para reemplazarlo';b.classList.add('pri');m.textContent='';return}
+    m.textContent='Importando…';importRDB(u).then(x=>{const id=F.dataset.id||('rdb'+x.rid);const o={...(S.decks[id]||{created:Date.now()}),...x,id,listText:''};delete o.edited;put('decks',o);deckForm(o);$('#dimp').textContent='Importado ✓'}).catch(err=>{m.textContent=err instanceof TypeError?'No se pudo conectar con RingsDB. Comprueba la conexión o pega la lista a mano.':(err.message||'No se pudo importar.')})}
   else if(a==='d-refresh'){const d=S.decks[id];if(d.edited&&!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se pierden los cambios: toca otra vez';b.classList.add('pri');return}
     b.textContent='Actualizando…';importRDB(d.url).then(x=>{const n={...d,...x};delete n.edited;put('decks',n);toast('Mazo actualizado desde RingsDB')}).catch(err=>{b.textContent=err.message||'Error'})}
   else if(a==='cc-ren'){openSheet(`<h2>Renombrar carta</h2><label for="ccn">Nuevo nombre</label><input id="ccn" name="ccn" value="${esc(b.dataset.n)}"><input type="hidden" name="cct" value="${esc(b.dataset.t)}"><input type="hidden" name="cco" value="${esc(b.dataset.n)}">${foot}`,'ccren')}
