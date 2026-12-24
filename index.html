@@ -1575,10 +1575,11 @@ const THEMES=[['bosque','Bosque Verde','Verde y oro',['#10281c','#9cc48a','#f0b3
 const thGet=()=>{try{return localStorage.getItem('lcg-th')||'bosque'}catch(e){return'bosque'}},modeGet=()=>{try{return localStorage.getItem('lcg-mode')||'auto'}catch(e){return'auto'}};
 function thApply(){const t=thGet(),m=modeGet(),r=document.documentElement;if(t==='bosque')delete r.dataset.th;else r.dataset.th=t;if(m==='auto')delete r.dataset.theme;else r.dataset.theme=m}
 function appearHtml(){const t=thGet(),m=modeGet();
-  return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Apariencia</h3><p class="mut" style="margin:0 0 10px">Elige los colores de la app.</p>
+  const tn=(THEMES.find(x=>x[0]===t)||THEMES[0])[1],mn={auto:'automático',light:'claro',dark:'oscuro'}[m];
+  return `<details class="card guide"${TOPEN.has('set-look')?' open':''} data-k="set-look"><summary><h3 style="font-size:18px;margin:0">Apariencia <span class="mut" style="font-family:inherit;font-weight:400;font-size:14px">· ${tn}, ${mn}</span></h3></summary><p class="mut" style="margin:8px 0 10px">Elige los colores de la app.</p>
   <div class="thg">${THEMES.map(([k,n,d,c])=>`<button type="button" class="thb${k===t?' on':''}" data-act="th-set" data-k="${k}" aria-pressed="${k===t}"><span class="thsw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
   <h4 class="seth" style="margin-top:12px">Modo</h4><div class="seg">${[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(([k,n])=>`<button type="button" class="${k===m?'on':''}" data-act="mode-set" data-k="${k}">${n}</button>`).join('')}</div>
-  <p class="sub" style="margin:6px 0 0">«Automático» sigue el modo claro u oscuro de tu dispositivo.</p></div>`}
+  <p class="sub" style="margin:6px 0 0">«Automático» sigue el modo claro u oscuro de tu dispositivo.</p></details>`}
 function appView(){setTimeout(loadVisits,0);
   const b=bk(),nMu=Object.keys(M.names).length;
   return `<div class="bar"><h2>Ajustes</h2></div>`+guideHtml()+
