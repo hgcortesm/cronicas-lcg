@@ -841,8 +841,9 @@ function tMove(d){
   }else{
     if(T.phase===0){if(T.round>1){T.round--;T.first=nextFirst(T.first,-1);T.phase=6;for(let i=0;i<T.n;i++)T.pl[i].threat=num(T.pl[i].threat)-1}}else T.phase--;
   }
-  T.chk=[];TOPEN.clear();saveT();render();music();window.scrollTo({top:0})
+  T.chk=[];TOPEN.clear();saveT();render();music();toNav()
 }
+function toNav(){const n=document.querySelector('nav[role=tablist]');window.scrollTo({top:n?Math.max(0,n.getBoundingClientRect().top+window.scrollY-2):0})}
 const tName=i=>{const p=T.pl[i];const d=p.deckId&&S.decks[p.deckId];if(T.th&&T.n===2)return (d&&d.name)||('Mazo '+(i+1));return p.name||(d&&d.name)||('Jugador '+(i+1))};
 const MSUG=['Concerning Hobbits','The Council of Elrond','The Ring Goes South','The Breaking of the Fellowship','The Black Rider','The Bridge of Khazad-dûm','Many Meetings'];
 const M={on:false,vol:.6,names:{},urls:{},db:null,ok:true,cur:-1,a:[new Audio(),new Audio()],ai:0,fade:null};
@@ -1212,8 +1213,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='2.28';
+const APP_VERSION='2.29';
 const CHANGELOG=[
+['2.29','24/12/2026',['Jugar: al pasar de fase, la pantalla se queda con el menú arriba y la fase a la vista, sin volver a la imagen de cabecera.','Ajustes: «Apariencia» es plegable y muestra el tema y el modo elegidos.']],
 ['2.28','24/12/2026',['Ajustes → Apariencia: cuatro temas de color (Bosque Verde, el de siempre; Rivendel; Bolsón Cerrado y Moria) y el modo claro, oscuro o automático. Cada tema tiene su propia cabecera y fondo.']],
 ['2.27','23/12/2026',['Estadísticas: nuevo mapa de calor «Dónde has jugado», con la región de la Tierra Media donde más partidas has jugado, una breve descripción y las que le siguen. Al tocarlo se abre el mapa con el número de partidas de cada escenario, de verde (pocas) a rojo (muchas).']],
 ['2.26','23/12/2026',['Ajustes → Cuánto ocupa: aclara que el tamaño crece al abrir imágenes de cartas y añade el botón «Borrar imágenes guardadas» para liberar espacio sin tocar tus datos ni tus fotos.','Las imágenes de cartas se guardan aparte y ya no se pierden con cada actualización de la app.']],
