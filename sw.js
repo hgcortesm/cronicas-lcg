@@ -1,4 +1,4 @@
-const C='cronicas-v217';
+const C='cronicas-v218';
 const IMG='lcg-img';
 const SHELL=['./','./index.html','./lib/pdf.min.mjs','./lib/pdf.worker.min.mjs','./manifest.webmanifest','./icon-192.png','./haven.png','./titulo.png','./iconos/primer-jugador.png','./cabecera.jpg','./fondo.jpg','./tarjetas/victoria.jpg','./tarjetas/derrota.jpg','./tarjetas/abandono.jpg','./tarjetas/diario.jpg','./faq-es.json','./esferas/liderazgo.png','./esferas/saber.png','./esferas/espiritu.png','./esferas/tactica.png','./esferas/comunidad.png','./esferas/bolson.png','./esferas/neutral.png','./esferas/ataque.png','./esferas/defensa.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
