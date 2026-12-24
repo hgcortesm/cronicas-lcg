@@ -591,8 +591,8 @@ function useLocal(msg){
 }
 function saveLocal(fromSync){try{localStorage.setItem(KEY,JSON.stringify({camps:S.camps,games:S.games,decks:S.decks}))}catch(e){}if(!fromSync&&typeof syncSoon==='function')syncSoon()}
 const pathOf=(k,id)=>k==='decks'?'decks/'+id:BASE+k+'/'+id;
-function put(kind,o,quiet){
-  o.updated=Date.now();S[kind][o.id]=o;
+function put(kind,o,quiet,keepTs){
+  if(!(keepTs&&o.updated))o.updated=Date.now();S[kind][o.id]=o;
   if(S.mode==='db')DB.doc(pathOf(kind,o.id)).set(o).catch(()=>status('Error al guardar'));else saveLocal();
   if(!quiet)render();
 }
@@ -1215,7 +1215,7 @@ function editCustom(type,name,to){
 }
 const APP_VERSION='2.30';
 const CHANGELOG=[
-['2.30','24/12/2026',['Sincronización con Dropbox (opcional): conecta tu Dropbox en Ajustes y tus campañas, partidas, mazos, colección y favoritos se mantienen iguales en todos tus dispositivos. Se guardan solo en tu Dropbox, en la carpeta Aplicaciones › El Libro Rojo. Las fotos no se sincronizan.','Ajustes: copia de seguridad y sincronización juntas en una sección plegable. Con Dropbox conectado, el aviso de copia solo aparece si lleva más de 3 días sin sincronizar.']],
+['2.30','24/12/2026',['Sincronización con Dropbox (opcional): conecta tu Dropbox en Ajustes y tus campañas, partidas, mazos, colección y favoritos se mantienen iguales en todos tus dispositivos. Se guardan solo en tu Dropbox, en la carpeta Aplicaciones › El Libro Rojo. Las fotos no se sincronizan.','Ajustes: copia de seguridad y sincronización juntas en una sección plegable. Con Dropbox conectado, el aviso de copia solo aparece si lleva más de 3 días sin sincronizar.','Sincronización: los mazos favoritos se mantienen en todos los dispositivos, y cargar una copia antigua ya no pisa cambios más recientes hechos en otro dispositivo.']],
 ['2.29','24/12/2026',['Jugar: al pasar de fase, la pantalla se queda con el menú arriba y la fase a la vista, sin volver a la imagen de cabecera.','Ajustes: «Apariencia» es plegable y muestra el tema y el modo elegidos.']],
 ['2.28','24/12/2026',['Ajustes → Apariencia: cuatro temas de color (Bosque Verde, el de siempre; Rivendel; Bolsón Cerrado y Moria) y el modo claro, oscuro o automático. Cada tema tiene su propia cabecera y fondo.']],
 ['2.27','23/12/2026',['Estadísticas: nuevo mapa de calor «Dónde has jugado», con la región de la Tierra Media donde más partidas has jugado, una breve descripción y las que le siguen. Al tocarlo se abre el mapa con el número de partidas de cada escenario, de verde (pocas) a rojo (muchas).']],
@@ -2099,7 +2099,7 @@ async function doImport(mode){if(!IMP)return;const {o,name}=IMP;IMP=null;
   if(mode==='replace'){for(const id of Object.keys(PH.urls))await phDel(id);for(const k of['camps','games','decks'])Object.keys(S[k]).forEach(id=>{if(!(o[k]||{})[id])tomb(k,id)});S.camps={};S.games={};S.decks={};saveLocal(true)}
   if(Array.isArray(o.col)){if(mode==='replace')COL=new Set(o.col);else o.col.forEach(x=>COL.add(x));saveCol()}
   if(Array.isArray(o.scnFav)){if(mode==='replace')SFAV=new Set(o.scnFav);else o.scnFav.forEach(x=>SFAV.add(x));saveSFav()}
-  let n=0;for(const k of['camps','games','decks'])for(const v of Object.values(o[k]||{}))if(v&&v.id){put(k,v,true);n++}
+  let n=0;for(const k of['camps','games','decks'])for(const v of Object.values(o[k]||{}))if(v&&v.id){put(k,v,true,true);n++}
   const fs=Object.entries(o.fotos||{});for(const [id,d] of fs){try{await phPut(id,await (await fetch(d)).blob())}catch(e){}}
   setBk({at:Date.now(),snooze:0,ldName:name,ldAt:Date.now()});closeSheet();render();
   const c=Object.keys(o.camps||{}).length,g=Object.keys(o.games||{}).length,d=Object.keys(o.decks||{}).length;
@@ -2161,7 +2161,7 @@ document.addEventListener('click',e=>{
   else if(a==='d-gal')deckGal(b.dataset.id);
   else if(a==='s-fav'){const n=b.dataset.scn;if(SFAV.has(n))SFAV.delete(n);else SFAV.add(n);saveSFav();const on=SFAV.has(n);document.querySelectorAll('.sstar').forEach(x=>{if(x.dataset.scn===n){x.textContent=on?'★':'☆';x.setAttribute('aria-pressed',on)}});if(!$('#sheet')||$('#sheet').hidden||(S.view==='stats'&&S.sv==='scn'))render();toast(on?'Escenario añadido a favoritos':'Quitado de favoritos')}
   else if(a==='g-rate'){const F=b.closest('form'),h=F&&F.querySelector('[name=rate]');if(h){const v=b.dataset.v;h.value=h.value===v?'':v;F.querySelectorAll('[data-act=g-rate]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===h.value))}}
-  else if(a==='d-fav'){const d=S.decks[b.dataset.id];if(d){const n={...d,fav:!d.fav};put('decks',n,true);render();toast(n.fav?'Mazo añadido a favoritos':'Quitado de favoritos')}}
+  else if(a==='d-fav'){const d=S.decks[b.dataset.id];if(d){const n={...d,fav:!d.fav,favAt:Date.now()};put('decks',n,true);render();toast(n.fav?'Mazo añadido a favoritos':'Quitado de favoritos')}}
   else if(a==='dg-close')dgClose();
   else if(a==='cv-open')cvShow(+b.dataset.i);
   else if(a==='cv-prev')cvShow(CVI-1);
@@ -2285,9 +2285,9 @@ async function dbxApi(url,o={},retry){const t=await dbxTok(retry);const r=await 
 function syncSnap(){return{app:'cronicas-lcg',v:1,at:Date.now(),camps:S.camps,games:S.games,decks:S.decks,col:[...COL],colAt:stampGet('lcg-colAt'),scnFav:[...SFAV],sfavAt:stampGet('lcg-sfavAt'),del:TOMB}}
 function syncMerge(L,R){if(!R)return L;const ts=x=>x?(x.updated||x.created||0):-1,M={app:'cronicas-lcg',v:1,at:Date.now(),del:{}};const old=Date.now()-180*864e5;
   for(const k of['camps','games','decks']){const lt=(L.del||{})[k]||{},rt=(R.del||{})[k]||{},td={};for(const id of new Set([...Object.keys(lt),...Object.keys(rt)])){const v=Math.max(lt[id]||0,rt[id]||0);if(v>old)td[id]=v}M.del[k]=td;
-    const out={},a=L[k]||{},b=R[k]||{};for(const id of new Set([...Object.keys(a),...Object.keys(b)])){const x=ts(a[id])>=ts(b[id])?a[id]:b[id];if(x&&!(td[id]&&td[id]>=ts(x)))out[id]=x}M[k]=out}
+    const out={},a=L[k]||{},b=R[k]||{};for(const id of new Set([...Object.keys(a),...Object.keys(b)])){let x=ts(a[id])>=ts(b[id])?a[id]:b[id];const y=x===a[id]?b[id]:a[id];if(x&&y&&(y.favAt||0)>(x.favAt||0))x={...x,fav:y.fav,favAt:y.favAt};if(x&&!(td[id]&&td[id]>=ts(x)))out[id]=x}M[k]=out}
   const pick=(f,t)=>(R[t]||0)>(L[t]||0)?[R[f]||[],R[t]]:[L[f]||[],L[t]||0];[M.col,M.colAt]=pick('col','colAt');[M.scnFav,M.sfavAt]=pick('scnFav','sfavAt');return M}
-const syncSig=o=>o?JSON.stringify(['camps','games','decks'].map(k=>Object.entries(o[k]||{}).map(([i,x])=>i+':'+(x.updated||x.created||0)).sort().join(','))+'|'+[...(o.col||[])].sort().join(',')+'|'+[...(o.scnFav||[])].sort().join(',')+'|'+JSON.stringify(Object.fromEntries(['camps','games','decks'].map(k=>[k,Object.keys((o.del||{})[k]||{}).sort()])))):'';
+const syncSig=o=>o?JSON.stringify(['camps','games','decks'].map(k=>Object.entries(o[k]||{}).map(([i,x])=>i+':'+(x.updated||x.created||0)+':'+(x.favAt||0)).sort().join(','))+'|'+[...(o.col||[])].sort().join(',')+'|'+[...(o.scnFav||[])].sort().join(',')+'|'+JSON.stringify(Object.fromEntries(['camps','games','decks'].map(k=>[k,Object.keys((o.del||{})[k]||{}).sort()])))):'';
 let SYB=false,SYAG=false,SYT=null;
 function syncSoon(){if(!dbxOn())return;clearTimeout(SYT);SYT=setTimeout(()=>syncNow('cambio'),3000)}
 async function syncNow(why){if(!dbxOn()||!navigator.onLine)return;if(SYB){SYAG=true;return}SYB=true;dbxUI('Sincronizando…');
@@ -2310,7 +2310,7 @@ async function dbxStart(paste){try{if(paste||navigator.standalone===true){dbxCod
 async function dbxBack(){const q=new URLSearchParams(location.search);const code=q.get('code');if(!code)return;let v={};try{v=JSON.parse(localStorage.getItem('lcg-dbx-v')||'{}')}catch(e){}
   history.replaceState(null,'',location.pathname);if(q.get('state')!==v.st)return;try{await dbxExchange(code);S.view='app';render();toast('Dropbox conectado');syncNow('conexión')}catch(e){toast('No se pudo conectar con Dropbox')}}
 async function dbxOff(){try{await dbxApi('https://api.dropboxapi.com/2/auth/token/revoke',{method:'POST'})}catch(e){}DBXS={};dbxSave();render();toast('Dropbox desconectado. Tus datos siguen en este dispositivo.')}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&dbxOn()&&Date.now()-(DBXS.last||0)>20000)syncNow('volver')});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&dbxOn()&&Date.now()-(DBXS.last||0)>5000)syncNow('volver')});
 window.addEventListener('online',()=>{if(dbxOn())syncNow('red')});
 
 render();
