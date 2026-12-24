@@ -436,7 +436,7 @@ function fbSend(via){const m=($('#fbm')||{}).value?.trim();if(!m){toast('Escribe
   setTimeout(()=>{if(document.visibilityState==='visible')toast(via==='mail'?'¿No se abrió? Prueba con otra app o copia el mensaje.':'Si no tienes esa app instalada, prueba con otra o copia el mensaje.')},1500)}
 let COL=new Set();try{COL=new Set(JSON.parse(localStorage.getItem('lcg-col')||'[]'))}catch(e){}
 {const old=['alep-skirmish-in-the-shire','alep-down-the-baranduin','alep-dwarf-lord-battle'];if(old.some(k=>COL.has(k))){old.forEach(k=>COL.delete(k));COL.add('fan-lof');try{localStorage.setItem('lcg-col',JSON.stringify([...COL]))}catch(e){}}}
-const saveCol=()=>{try{localStorage.setItem('lcg-col',JSON.stringify([...COL]))}catch(e){}};
+const saveCol=()=>{try{localStorage.setItem('lcg-col',JSON.stringify([...COL]));localStorage.setItem('lcg-colAt',String(Date.now()))}catch(e){}if(typeof syncSoon==='function')syncSoon()};
 const SL=c=>(SCN.find(x=>x[0]===c)||['',[]])[1];
 const pid=(p,n)=>p+'-'+n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const cyc=(t,dlx,cy)=>({t,cy,p:[[pid('o',dlx),dlx,SL(dlx)],...SL(cy).map(n=>[pid('ap',n),n,[n]])]});
@@ -534,7 +534,7 @@ function setsHtml(n){const r=setsFor(n);if(!r)return'';
   const chip=i=>typeof i==='string'?`<span class="eset"><span>${esc(i.slice(2))}</span></span>`:`<span class="eset">${ICON[i]?`<img src="${ICON[i]}" alt="">`:''}<span>${esc(ESETS[i][0])}</span></span>`;
   return `<div class="esets"><b>${r.ok?'Conjuntos de encuentro':'Conjuntos de la caja'}</b>${r.ok?'':' <span class="mut">· sin comprobar, el del escenario primero</span>'}${r.ok||r.list.length<=4?`<div class="esl">${r.list.map(chip).join('')}</div>`:`<div class="esl">${(r.own&&r.own.length?r.own:r.list.slice(0,1)).map(chip).join('')}</div><details class="emore"><summary>Ver los ${r.list.length-((r.own&&r.own.length)||1)} conjuntos restantes de la caja</summary><div class="esl">${r.list.slice((r.own&&r.own.length)||1).map(chip).join('')}</div></details>`}${Object.keys(ICON).length?'':'<p class="mut" style="margin:6px 0 0;font-size:13px">Carga los iconos en Ajustes → Iconos de conjuntos.</p>'}</div>`}
 let SFAV=new Set();try{SFAV=new Set(JSON.parse(localStorage.getItem('lcg-scnfav')||'[]'))}catch(e){}
-const saveSFav=()=>{try{localStorage.setItem('lcg-scnfav',JSON.stringify([...SFAV]))}catch(e){}};
+const saveSFav=()=>{try{localStorage.setItem('lcg-scnfav',JSON.stringify([...SFAV]));localStorage.setItem('lcg-sfavAt',String(Date.now()))}catch(e){}if(typeof syncSoon==='function')syncSoon()};
 const RATE=['','Muy fácil','Fácil','Equilibrado','Difícil','Brutal'];
 const dec1=v=>(Math.round(v*10)/10).toString().replace('.',',');
 function myRate(n){const r=Object.values(S.games).filter(g=>g.scenario===n&&+g.rate>=1).map(g=>+g.rate);return r.length?{avg:r.reduce((a,b)=>a+b,0)/r.length,n:r.length}:null}
@@ -589,7 +589,7 @@ function useLocal(msg){
   try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');S.camps=o.camps||{};S.games=o.games||{};S.decks=o.decks||{}}catch(e){}
   if(msg)status(msg);render();
 }
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify({camps:S.camps,games:S.games,decks:S.decks}))}catch(e){}}
+function saveLocal(fromSync){try{localStorage.setItem(KEY,JSON.stringify({camps:S.camps,games:S.games,decks:S.decks}))}catch(e){}if(!fromSync&&typeof syncSoon==='function')syncSoon()}
 const pathOf=(k,id)=>k==='decks'?'decks/'+id:BASE+k+'/'+id;
 function put(kind,o,quiet){
   o.updated=Date.now();S[kind][o.id]=o;
@@ -597,7 +597,7 @@ function put(kind,o,quiet){
   if(!quiet)render();
 }
 function del(kind,id){
-  delete S[kind][id];
+  delete S[kind][id];tomb(kind,id);
   if(S.mode==='db')DB.doc(pathOf(kind,id)).delete().catch(()=>status('Error al borrar'));else saveLocal();
   render();
 }
@@ -1213,8 +1213,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='2.29';
+const APP_VERSION='2.30';
 const CHANGELOG=[
+['2.30','24/12/2026',['Sincronización con Dropbox (opcional): conecta tu Dropbox en Ajustes y tus campañas, partidas, mazos, colección y favoritos se mantienen iguales en todos tus dispositivos. Se guardan solo en tu Dropbox, en la carpeta Aplicaciones › El Libro Rojo. Las fotos no se sincronizan.']],
 ['2.29','24/12/2026',['Jugar: al pasar de fase, la pantalla se queda con el menú arriba y la fase a la vista, sin volver a la imagen de cabecera.','Ajustes: «Apariencia» es plegable y muestra el tema y el modo elegidos.']],
 ['2.28','24/12/2026',['Ajustes → Apariencia: cuatro temas de color (Bosque Verde, el de siempre; Rivendel; Bolsón Cerrado y Moria) y el modo claro, oscuro o automático. Cada tema tiene su propia cabecera y fondo.']],
 ['2.27','23/12/2026',['Estadísticas: nuevo mapa de calor «Dónde has jugado», con la región de la Tierra Media donde más partidas has jugado, una breve descripción y las que le siguen. Al tocarlo se abre el mapa con el número de partidas de cada escenario, de verde (pocas) a rojo (muchas).']],
@@ -1582,10 +1583,10 @@ function appearHtml(){const t=thGet(),m=modeGet();
   <div class="thg">${THEMES.map(([k,n,d,c])=>`<button type="button" class="thb${k===t?' on':''}" data-act="th-set" data-k="${k}" aria-pressed="${k===t}"><span class="thsw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
   <h4 class="seth" style="margin-top:12px">Modo</h4><div class="seg">${[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(([k,n])=>`<button type="button" class="${k===m?'on':''}" data-act="mode-set" data-k="${k}">${n}</button>`).join('')}</div>
   <p class="sub" style="margin:6px 0 0">«Automático» sigue el modo claro u oscuro de tu dispositivo.</p></details>`}
-function appView(){setTimeout(loadVisits,0);
+function appView(){setTimeout(loadVisits,0);setTimeout(()=>dbxUI(),0);
   const b=bk(),nMu=Object.keys(M.names).length;
   return `<div class="bar"><h2>Ajustes</h2></div>`+guideHtml()+
-  `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Copia de seguridad</h3><p class="mut" style="margin:0 0 8px">${b.at?`Última copia: ${new Date(b.at).toLocaleDateString('es')}.`:'Aún no has hecho ninguna.'} Guarda el archivo en iCloud o Google Drive para no perder tus campañas.</p><div class="bar" style="margin:0"><button class="pri" data-act="dl-backup">Descargar copia</button><button data-act="export">Cargar o copiar como texto</button></div></div>`+
+  `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Copia de seguridad</h3><p class="mut" style="margin:0 0 8px">${b.at?`Última copia: ${new Date(b.at).toLocaleDateString('es')}.`:'Aún no has hecho ninguna.'} Guarda el archivo en iCloud o Google Drive para no perder tus campañas.</p><div class="bar" style="margin:0"><button class="pri" data-act="dl-backup">Descargar copia</button><button data-act="export">Cargar o copiar como texto</button></div></div>`+dbxHtml()+
   appearHtml()+
   `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Reglas</h3><p class="mut" style="margin:0 0 8px">Consulta términos y dudas sin salir de la partida.</p><div class="btn2"><button data-act="gloss">${I('guia')} Glosario</button><button data-act="faq">${I('faq')} FAQ</button></div></div>`+
   `<details class="card guide"${TOPEN.has('set-play')?' open':''} data-k="set-play"><summary><h3 style="font-size:18px;margin:0">Partida: música, iconos y contadores</h3></summary>
@@ -1614,7 +1615,8 @@ function privacyHtml(){return `<details class="card guide"><summary><h3 style="f
   <h4>Tus datos son tuyos</h4><ul>
   <li><b>No recogemos tus datos.</b> El Libro Rojo no tiene cuentas, registro, publicidad ni seguimiento. Los desarrolladores no ven ni reciben tus campañas, partidas, mazos, fotos, música ni ningún otro dato de juego.</li>
   <li><b>Solo contamos visitas, de forma anónima.</b> Usamos GoatCounter para saber cuánta gente abre la app: sin cookies, sin guardar nada en tu teléfono y sin datos personales. Solo registra que se abrió la app (o la app instalada), el país aproximado, el tipo de dispositivo y desde qué web se llegó.</li>
-  <li><b>Todo se guarda solo en este teléfono</b>, dentro de la app. Nada se sube a ningún servidor.</li>
+  <li><b>Todo se guarda en este teléfono</b>, dentro de la app. Nada se sube a ningún servidor nuestro.</li>
+  <li><b>Sincronización con Dropbox (opcional).</b> Si la activas, la app guarda una copia de tus datos (sin fotos) en <b>tu propia cuenta de Dropbox</b>, en la carpeta Aplicaciones › El Libro Rojo, y la lee desde tus otros dispositivos. La conexión va directamente de tu dispositivo a Dropbox: los desarrolladores no la ven ni la reciben. La app solo puede acceder a esa carpeta. Puedes desconectarla cuando quieras desde Ajustes.</li>
   <li><b>Solo sale lo que tú decides:</b> una copia de seguridad que descargas o una imagen que compartes con el botón Compartir.</li>
   <li><b>Servicios externos:</b> para funcionar, la app pide a otras webs las tipografías (Google Fonts), los mazos e imágenes de cartas (RingsDB) y, al crear una tarjeta, las imágenes de los héroes (RingsDB o wsrv.nl), además del contador anónimo (GoatCounter). Como cualquier web, esos servicios reciben la petición técnica (por ejemplo, tu dirección IP), pero no tus datos de juego. Los enlaces a blogs se abren solo si los tocas.</li></ul>
   <h4>Qué puede perderse</h4><ul>
@@ -2090,7 +2092,7 @@ function importData(t,name){
   :`<p class="sub" style="margin:12px 0 8px">La app está vacía: se cargará todo el contenido de la copia.</p><button type="button" class="pri" data-act="imp-go" data-m="replace" style="width:100%">Cargar la copia</button>`}
   <div class="foot"><button type="button" data-act="close">Cancelar</button></div>`,'impconf')}
 async function doImport(mode){if(!IMP)return;const {o,name}=IMP;IMP=null;
-  if(mode==='replace'){for(const id of Object.keys(PH.urls))await phDel(id);S.camps={};S.games={};S.decks={};saveLocal()}
+  if(mode==='replace'){for(const id of Object.keys(PH.urls))await phDel(id);for(const k of['camps','games','decks'])Object.keys(S[k]).forEach(id=>{if(!(o[k]||{})[id])tomb(k,id)});S.camps={};S.games={};S.decks={};saveLocal(true)}
   if(Array.isArray(o.col)){if(mode==='replace')COL=new Set(o.col);else o.col.forEach(x=>COL.add(x));saveCol()}
   if(Array.isArray(o.scnFav)){if(mode==='replace')SFAV=new Set(o.scnFav);else o.scnFav.forEach(x=>SFAV.add(x));saveSFav()}
   let n=0;for(const k of['camps','games','decks'])for(const v of Object.values(o[k]||{}))if(v&&v.id){put(k,v,true);n++}
@@ -2129,6 +2131,11 @@ document.addEventListener('click',e=>{
   else if(a==='gloss')glossForm();
   else if(a==='faq')faqForm();
   else if(a==='img-clear')imgClear(b);
+  else if(a==='dbx-con')dbxStart(false);
+  else if(a==='dbx-code')dbxStart(true);
+  else if(a==='dbx-paste'){const c=$('#dbxc')?.value||'';if(!c.trim())return;closeSheet();dbxExchange(c).then(()=>{render();toast('Dropbox conectado');syncNow('conexión')}).catch(()=>toast('El código no es válido o ha caducado. Vuelve a intentarlo.'))}
+  else if(a==='dbx-now')syncNow('manual');
+  else if(a==='dbx-off')dbxOff();
   else if(a==='th-set'){try{localStorage.setItem('lcg-th',b.dataset.k)}catch(e){}thApply();render()}
   else if(a==='mode-set'){try{localStorage.setItem('lcg-mode',b.dataset.k)}catch(e){}thApply();render()}
   else if(a==='heat-open'){const cnt={};Object.values(S.games).forEach(g=>{if(MPOS[g.scenario])cnt[g.scenario]=(cnt[g.scenario]||0)+1});mapOpen({title:'Dónde has jugado',pins:(()=>{const e=Object.entries(cnt),mx=Math.max(1,...e.map(x=>x[1]));return e.sort((a,b)=>a[1]-b[1]).map(([n,c])=>{const k=mx>1?Math.sqrt((c-1)/(mx-1)):0;return{n,p:MPOS[n],c:'won',num:c,bg:`hsl(${Math.round(120*(1-k))},70%,${Math.round(36+4*k)}%)`}})})(),legend:`<span class="hlg"><i class="hleg"></i></span><p class="hlt">El número es cuántas partidas has jugado en cada escenario: <b style="color:#5cbf5c">verde</b>, pocas; <b style="color:#f0704f">rojo</b>, muchas.</p>`})}
@@ -2181,8 +2188,8 @@ document.addEventListener('click',e=>{
     <label for="wpc" style="margin-top:16px">Para confirmar, escribe BORRAR</label><input id="wpc" autocomplete="off" autocapitalize="characters" placeholder="BORRAR">
     <div class="foot"><button type="button" data-act="close">Cancelar</button><button type="button" class="dng" data-act="wipe-go" disabled>Borrar</button></div>`,'wipe');wipeUpd()}
   else if(a==='wipe-go'){if(($('#wpc')?.value||'').trim().toUpperCase()!=='BORRAR')return;const wg=$('#wpg')?.checked,wd=$('#wpd')?.checked;if(!wg&&!wd)return;
-    if(wg){Object.keys(S.games).forEach(id=>phDel(id));if(S.mode==='db'){Object.keys(S.games).forEach(id=>del('games',id));Object.keys(S.camps).forEach(id=>del('camps',id))}S.camps={};S.games={};if(T.camp){T.camp=''}}
-    if(wd){if(S.mode==='db')Object.keys(S.decks).forEach(id=>del('decks',id));S.decks={};if(!T.started)T.pl.forEach(p=>{p.deckId=''})}
+    if(wg){Object.keys(S.games).forEach(id=>phDel(id));if(S.mode==='db'){Object.keys(S.games).forEach(id=>del('games',id));Object.keys(S.camps).forEach(id=>del('camps',id))}Object.keys(S.games).forEach(id=>tomb('games',id));Object.keys(S.camps).forEach(id=>tomb('camps',id));S.camps={};S.games={};if(T.camp){T.camp=''}}
+    if(wd){if(S.mode==='db')Object.keys(S.decks).forEach(id=>del('decks',id));Object.keys(S.decks).forEach(id=>tomb('decks',id));S.decks={};if(!T.started)T.pl.forEach(p=>{p.deckId=''})}
     saveLocal();saveT();S.open=null;closeSheet();render();toast(wg&&wd?'Registro y mazos borrados.':wg?'Campañas y partidas borradas.':'Mazos borrados.')}
   else if(a==='dh-sel'){const i=+b.dataset.i;DH.sel=DH.sel===i?null:i;dhRender();if(DH.sel!=null)$('#hq')?.focus()}
   else if(a==='dh-pick'){const c=CARDDB&&CARDDB.get(b.dataset.code);if(!c)return;const h={name:c.name,code:c.code,sphere:c.sphere_code,threat:c.threat};
@@ -2249,8 +2256,63 @@ document.addEventListener('change',e=>{const t=e.target;
 document.addEventListener('input',e=>{if(e.target.id==='fq'){faqFilter();return}if(e.target.id==='sfq'){const q=normN(e.target.value);let any=0;document.querySelectorAll('.scgrp').forEach(g=>{let k=0;g.querySelectorAll('.scrow').forEach(r=>{const v=!q||r.dataset.q.includes(q);r.hidden=!v;if(v)k++});g.hidden=!k;any+=k});const no=$('#sfnone');if(no)no.hidden=!!any;return}if(e.target.id==='wpc'||e.target.id==='wpg'||e.target.id==='wpd'){wipeUpd();return}if(e.target.id==='hq'){dhResults();return}if(e.target.id==='gq'){const q=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll('.gitem').forEach(x=>{const ok=!q||x.dataset.q.includes(q);x.hidden=!ok;if(ok)n++});document.querySelectorAll('.gsec').forEach(sec=>sec.hidden=![...sec.querySelectorAll('.gitem')].some(x=>!x.hidden));$('#gnone').hidden=n>0;return}if(e.target.id==='mvol'){M.vol=+e.target.value;saveM();if(!M.a[M.ai].paused)vol(M.ai,M.vol,80)}});
 document.addEventListener('keydown',e=>{const mv=$('#mapv');if(mv&&!mv.hidden){if(e.key==='Escape')mapClose();return}if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();else if($('#sheet').hidden&&S.view==='turn'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();tMove(1)}else if(e.key==='ArrowLeft')tMove(-1)}});
 
+/* ===== Sincronización con Dropbox (carpeta de la app del propio usuario) ===== */
+const DBX_KEY='dbb6dwiwfpdhjk0',DBX_FILE='/libro-rojo.json',DBX_REDIR=location.origin+'/';
+let DBXS={};try{DBXS=JSON.parse(localStorage.getItem('lcg-dbx')||'{}')}catch(e){}
+const dbxSave=()=>{try{localStorage.setItem('lcg-dbx',JSON.stringify(DBXS))}catch(e){}};
+const dbxOn=()=>!!DBXS.rt;
+let TOMB={camps:{},games:{},decks:{}};try{TOMB={...TOMB,...JSON.parse(localStorage.getItem('lcg-tomb')||'{}')}}catch(e){}
+const tombSave=()=>{try{localStorage.setItem('lcg-tomb',JSON.stringify(TOMB))}catch(e){}};
+const tomb=(k,id)=>{(TOMB[k]=TOMB[k]||{})[id]=Date.now();tombSave()};
+const stamp=k=>{try{localStorage.setItem(k,String(Date.now()))}catch(e){}},stampGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function dbxAuthUrl(withRedirect){const a=new Uint8Array(48);crypto.getRandomValues(a);const ver=b64u(a);const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));const st=b64u(crypto.getRandomValues(new Uint8Array(12)));
+  try{localStorage.setItem('lcg-dbx-v',JSON.stringify({ver,st,r:withRedirect}))}catch(e){}
+  return 'https://www.dropbox.com/oauth2/authorize?'+new URLSearchParams({client_id:DBX_KEY,response_type:'code',code_challenge:ch,code_challenge_method:'S256',token_access_type:'offline',...(withRedirect?{redirect_uri:DBX_REDIR,state:st}:{})})}
+async function dbxExchange(code){let v={};try{v=JSON.parse(localStorage.getItem('lcg-dbx-v')||'{}')}catch(e){}if(!v.ver)throw new Error('sin verificador');
+  const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({code:code.trim(),grant_type:'authorization_code',client_id:DBX_KEY,code_verifier:v.ver,...(v.r?{redirect_uri:DBX_REDIR}:{})})});
+  if(!r.ok)throw new Error('token '+r.status);const j=await r.json();DBXS={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||14400)*1000,last:0};dbxSave();try{localStorage.removeItem('lcg-dbx-v')}catch(e){}
+  try{const a=await dbxApi('https://api.dropboxapi.com/2/users/get_current_account',{method:'POST'});if(a.ok){const u=await a.json();DBXS.who=u.name?.display_name||u.email||'';DBXS.mail=u.email||'';dbxSave()}}catch(e){}}
+async function dbxTok(force){if(!DBXS.rt)throw new Error('desconectado');if(!force&&DBXS.at&&DBXS.exp>Date.now()+60000)return DBXS.at;
+  const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:DBXS.rt,client_id:DBX_KEY})});
+  if(r.status===400||r.status===401){DBXS.err='La conexión con Dropbox ha caducado. Vuelve a conectar.';DBXS.rt='';dbxSave();throw new Error('revocado')}
+  if(!r.ok)throw new Error('refresh '+r.status);const j=await r.json();DBXS.at=j.access_token;DBXS.exp=Date.now()+(j.expires_in||14400)*1000;dbxSave();return DBXS.at}
+async function dbxApi(url,o={},retry){const t=await dbxTok(retry);const r=await fetch(url,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+t}});if(r.status===401&&!retry)return dbxApi(url,o,true);return r}
+function syncSnap(){return{app:'cronicas-lcg',v:1,at:Date.now(),camps:S.camps,games:S.games,decks:S.decks,col:[...COL],colAt:stampGet('lcg-colAt'),scnFav:[...SFAV],sfavAt:stampGet('lcg-sfavAt'),del:TOMB}}
+function syncMerge(L,R){if(!R)return L;const ts=x=>x?(x.updated||x.created||0):-1,M={app:'cronicas-lcg',v:1,at:Date.now(),del:{}};const old=Date.now()-180*864e5;
+  for(const k of['camps','games','decks']){const lt=(L.del||{})[k]||{},rt=(R.del||{})[k]||{},td={};for(const id of new Set([...Object.keys(lt),...Object.keys(rt)])){const v=Math.max(lt[id]||0,rt[id]||0);if(v>old)td[id]=v}M.del[k]=td;
+    const out={},a=L[k]||{},b=R[k]||{};for(const id of new Set([...Object.keys(a),...Object.keys(b)])){const x=ts(a[id])>=ts(b[id])?a[id]:b[id];if(x&&!(td[id]&&td[id]>=ts(x)))out[id]=x}M[k]=out}
+  const pick=(f,t)=>(R[t]||0)>(L[t]||0)?[R[f]||[],R[t]]:[L[f]||[],L[t]||0];[M.col,M.colAt]=pick('col','colAt');[M.scnFav,M.sfavAt]=pick('scnFav','sfavAt');return M}
+const syncSig=o=>o?JSON.stringify(['camps','games','decks'].map(k=>Object.entries(o[k]||{}).map(([i,x])=>i+':'+(x.updated||x.created||0)).sort().join(','))+'|'+[...(o.col||[])].sort().join(',')+'|'+[...(o.scnFav||[])].sort().join(',')+'|'+JSON.stringify(Object.fromEntries(['camps','games','decks'].map(k=>[k,Object.keys((o.del||{})[k]||{}).sort()])))):'';
+let SYB=false,SYAG=false,SYT=null;
+function syncSoon(){if(!dbxOn())return;clearTimeout(SYT);SYT=setTimeout(()=>syncNow('cambio'),3000)}
+async function syncNow(why){if(!dbxOn()||!navigator.onLine)return;if(SYB){SYAG=true;return}SYB=true;dbxUI('Sincronizando…');
+  try{let R=null;const d=await dbxApi('https://content.dropboxapi.com/2/files/download',{method:'POST',headers:{'Dropbox-API-Arg':JSON.stringify({path:DBX_FILE})}});
+    if(d.ok)R=await d.json();else if(d.status!==409)throw new Error('descarga '+d.status);
+    const L=syncSnap(),M=syncMerge(L,R),sm=syncSig(M);
+    if(sm!==syncSig(L)){S.camps=M.camps;S.games=M.games;S.decks=M.decks;COL=new Set(M.col);SFAV=new Set(M.scnFav);TOMB=M.del;tombSave();
+      try{localStorage.setItem('lcg-col',JSON.stringify(M.col));localStorage.setItem('lcg-scnfav',JSON.stringify(M.scnFav));localStorage.setItem('lcg-colAt',String(M.colAt||0));localStorage.setItem('lcg-sfavAt',String(M.sfavAt||0))}catch(e){}
+      saveLocal(true);if(!$('#sheet')||$('#sheet').hidden)render();if(R&&why!=='conexión')toast('Datos actualizados desde Dropbox')}
+    if(!R||sm!==syncSig(R)){const u=await dbxApi('https://content.dropboxapi.com/2/files/upload',{method:'POST',headers:{'Dropbox-API-Arg':JSON.stringify({path:DBX_FILE,mode:'overwrite',mute:true}),'Content-Type':'application/octet-stream'},body:JSON.stringify(M)});if(!u.ok)throw new Error('subida '+u.status)}
+    DBXS.last=Date.now();DBXS.err='';dbxSave();dbxUI()}
+  catch(e){if(dbxOn()){DBXS.err='No se pudo sincronizar. Se reintentará al volver a la app.';dbxSave()}dbxUI()}
+  finally{SYB=false;if(SYAG){SYAG=false;syncSoon()}}}
+const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<60?'hace un momento':s<3600?`hace ${Math.round(s/60)} min`:s<86400?`hace ${Math.round(s/3600)} h`:new Date(t).toLocaleDateString('es')};
+function dbxUI(msg){const el=$('#dbxst');if(!el)return;el.textContent=msg||(DBXS.err?DBXS.err:DBXS.last?`Última sincronización: ${ago(DBXS.last)}.`:'Pendiente de la primera sincronización.')}
+function dbxHtml(){if(!dbxOn())return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Sincronizar con Dropbox</h3><p class="mut" style="margin:0 0 8px">Usa la app en varios dispositivos con los mismos datos. Se guardan en <b>tu propio Dropbox</b>, en la carpeta Aplicaciones › El Libro Rojo; nadie más puede verlos. Las fotos no se sincronizan.</p>${DBXS.err?`<p class="sub" style="color:var(--ember);margin:0 0 8px">${esc(DBXS.err)}</p>`:''}<div class="bar" style="margin:0"><button class="pri" data-act="dbx-con">Conectar Dropbox</button><button data-act="dbx-code">Tengo un código</button></div></div>`;
+  return `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Sincronizar con Dropbox</h3><p class="mut" style="margin:0 0 4px">Conectado${DBXS.who?` como <b>${esc(DBXS.who)}</b>`:''}. Tus datos se guardan y se actualizan solos al abrir la app y después de cada cambio.</p><p class="sub" id="dbxst" style="margin:0 0 8px"></p><div class="bar" style="margin:0"><button data-act="dbx-now">Sincronizar ahora</button><button data-act="dbx-off">Desconectar</button></div></div>`}
+function dbxCodeForm(url){openSheet(`<h2>Conectar Dropbox con un código</h2><ol class="sub" style="padding-left:18px;margin:0 0 10px"><li>Pulsa «Abrir Dropbox», inicia sesión y acepta.</li><li>Dropbox te mostrará un código: cópialo.</li><li>Vuelve aquí y pégalo abajo.</li></ol><a class="btnl" href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-block;margin-bottom:10px">Abrir Dropbox ↗</a><label for="dbxc">Código</label><input id="dbxc" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="foot"><button type="button" data-act="close">Cancelar</button><button type="button" class="pri" data-act="dbx-paste">Conectar</button></div>`,'dbx')}
+async function dbxStart(paste){try{if(paste||navigator.standalone===true){dbxCodeForm(await dbxAuthUrl(false))}else location.href=await dbxAuthUrl(true)}catch(e){toast('No se pudo abrir Dropbox')}}
+async function dbxBack(){const q=new URLSearchParams(location.search);const code=q.get('code');if(!code)return;let v={};try{v=JSON.parse(localStorage.getItem('lcg-dbx-v')||'{}')}catch(e){}
+  history.replaceState(null,'',location.pathname);if(q.get('state')!==v.st)return;try{await dbxExchange(code);S.view='app';render();toast('Dropbox conectado');syncNow('conexión')}catch(e){toast('No se pudo conectar con Dropbox')}}
+async function dbxOff(){try{await dbxApi('https://api.dropboxapi.com/2/auth/token/revoke',{method:'POST'})}catch(e){}DBXS={};dbxSave();render();toast('Dropbox desconectado. Tus datos siguen en este dispositivo.')}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&dbxOn()&&Date.now()-(DBXS.last||0)>20000)syncNow('volver')});
+window.addEventListener('online',()=>{if(dbxOn())syncNow('red')});
+
 render();
 useLocal();
+dbxBack();
+if(dbxOn())setTimeout(()=>syncNow('abrir'),800);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
