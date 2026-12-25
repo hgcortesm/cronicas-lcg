@@ -1078,7 +1078,7 @@ function questBox(){const Q=qStep();if(T.qr!==T.round){if((T.qp||[]).some(v=>v))
   const row=(k,lab,sub,v)=>`<div class="qrow">${qIco(k)}<div class="ql"><b>${lab}</b><span class="mut">${sub}</span></div><div class="qb"><button data-act="t-q" data-k="${k}" data-d="-${Q}" aria-label="${lab}: restar ${Q}">−${Q}</button><button data-act="t-q" data-k="${k}" data-d="-1" aria-label="${lab}: restar 1">−</button><b class="qv">${v}</b><button data-act="t-q" data-k="${k}" data-d="1" aria-label="${lab}: sumar 1">+</button><button data-act="t-q" data-k="${k}" data-d="${Q}" aria-label="${lab}: sumar ${Q}">+${Q}</button></div></div>`;
   const act=T.pl.slice(0,T.n).filter(p=>num(p.threat)<50).length;
   const res=!w&&!t?'<p class="mut qres">Suma la Voluntad de los personajes comprometidos y la Amenaza de las cartas del área de preparación.</p>'
-   :d>0?`<p class="qres ok">✓ Éxito: coloca <b>${d}</b> ${d===1?'ficha':'fichas'} de progreso (primero en la localización activa, si hay).</p>`
+   :d>0?`<p class="qres ok">✓ Éxito: coloca <b>${d}</b> ${d===1?'ficha':'fichas'} de progreso primero en el lugar activo, si hay, hasta explorarlo; las que sobren van a la carta de misión actual.</p>`
    :d<0?`<p class="qres ko">✗ Fracaso: cada jugador aumenta su Amenaza en <b>${-d}</b>.</p>${T.qa?'<p class="mut qres">Ya aplicado a los contadores de Amenaza.</p>':`<button class="pri" data-act="t-qapply" style="width:100%">Subir +${-d} la Amenaza ${act>1?'de todos los jugadores':'del jugador'}</button>`}`
    :'<p class="qres">= Empate: no pasa nada (ni progreso ni Amenaza).</p>';
   const prow=i=>{const p=T.pl[i],dk=p.deckId&&S.decks[p.deckId],v=(T.qp||[])[i]||0,nm=tName(i);const sp=[...new Set(((dk&&dk.heroes)||[]).map(h=>h.sphere).filter(Boolean))].map(x=>sphIco(x,'qsp')).join('');
@@ -1225,8 +1225,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='2.37';
+const APP_VERSION='2.38';
 const CHANGELOG=[
+['2.38','25/12/2026',['Recuento de la misión: al tener éxito, explica que el progreso que sobra tras explorar el lugar activo va a la carta de misión.']],
 ['2.37','25/12/2026',['Recuento de la misión por jugador: con dos o más jugadores (también a dos manos), cada uno suma su Voluntad y arriba se ve el total. Se saltan los eliminados.','Botón «Igual que la ronda anterior» para repetir la Voluntad de cada jugador. Gracias a Edgar por la idea.']],
 ['2.36','24/12/2026',['Glosario: nueva sección «Reglas generales» con 21 términos de la Guía de referencia (reglas de oro, regla nefasta, comunicación en la partida, coste, modificadores, buscar, revelar, «a continuación»…).']],
 ['2.35','24/12/2026',['Jugar: eliges el modo de dificultad al preparar la partida; en modo Fácil aparecen sus pasos (+1 recurso por héroe y sin las cartas de borde dorado).','Jugar: aviso si dos jugadores llevan el mismo héroe, o un aliado único con el nombre de un héroe de otro jugador.','Partidas de campaña: la preparación incluye la lista oficial de comprobaciones (héroes, penalización, Permanentes, cartas de Preparación, ayudas y cargas en cada mazo, modo experto), con las cartas de vuestra reserva.','Glosario: nueva entrada «Modo Fácil», y más detalle en «Construcción de mazos» y «Eliminación de jugadores».']],
