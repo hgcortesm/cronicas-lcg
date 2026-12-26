@@ -1236,8 +1236,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='2.43';
+const APP_VERSION='2.44';
 const CHANGELOG=[
+['2.44','26/12/2026',['Sin conexión: el mapa, los fondos y cabeceras de todos los temas, los iconos, las imágenes de los ciclos y las cartas de campaña en español se descargan solos la primera vez que abres la app con conexión, y se conservan entre versiones (unos 14 MB, una sola vez).']],
 ['2.43','26/12/2026',['Traducidos los textos de las 1.315 cartas de jugador de RingsDB: todas las cajas oficiales, los mazos de inicio y los proyectos de ALeP. Si la imagen de una carta no está disponible, ves su ficha en español, con el original en inglés a un toque.','Créditos: añadida la traducción de los textos de cartas.']],
 ['2.42','26/12/2026',['Fichas de texto de las cartas en español: traducción no oficial hecha por The HAVEN, con el original en inglés a un toque y un enlace para reportar errores. Empezamos por la caja básica; el resto de cajas irá llegando.']],
 ['2.41','26/12/2026',['Cartas sin conexión: si no hay imagen disponible, se muestra la ficha de texto de la carta (coste, atributos, rasgos y texto, en inglés, de RingsDB).','La lista de cartas de RingsDB se descarga sola una vez por semana y se guarda en el dispositivo, aunque no importes mazos.']],
@@ -2357,7 +2358,7 @@ render();
 useLocal();
 dbxBack();
 if(dbxOn())setTimeout(()=>syncNow('abrir'),800);
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});setTimeout(()=>{if(navigator.onLine)navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage('precache')).catch(()=>{})},4000)});
 }
 </script>
 </body>

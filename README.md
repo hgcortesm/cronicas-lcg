@@ -71,3 +71,6 @@ Página en itch.io: https://the-haven-rpg.itch.io/el-libro-rojo
 - **Colección:** cada producto lleva su símbolo (115 de 115), en dorado si lo tienes. The First Age y The Legacy of Fëanor, en su propio grupo de proyectos de aficionados.
 - **Aspecto:** iconos propios en lugar de emojis y sin símbolos decorativos en títulos.
 - **Ajustes:** apartado «Cuánto ocupa».
+
+### Imágenes sin conexión
+`sw.js` lleva la lista `ASSETS` con todas las imágenes propias (mapa, temas, ciclos, iconos, cartas de campaña…). Se descargan una vez en la caché `lcg-assets`, que se conserva entre versiones. Al añadir o quitar imágenes, regenera esa lista.
