@@ -1225,8 +1225,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='2.39';
+const APP_VERSION='2.40';
 const CHANGELOG=[
+['2.40','26/12/2026',['Dropbox sincroniza también el tema elegido (Bosque Verde, Rivendel, Bolsón Cerrado o Moria). El modo claro u oscuro sigue siendo de cada dispositivo.']],
 ['2.39','25/12/2026',['Recuento de la misión: texto propio cuando el éxito es de 1 ficha de progreso.']],
 ['2.38','25/12/2026',['Recuento de la misión: al tener éxito, explica que el progreso que sobra tras explorar el lugar activo va a la carta de misión.']],
 ['2.37','25/12/2026',['Recuento de la misión por jugador: con dos o más jugadores (también a dos manos), cada uno suma su Voluntad y arriba se ve el total. Se saltan los eliminados.','Botón «Igual que la ronda anterior» para repetir la Voluntad de cada jugador. Gracias a Edgar por la idea.']],
@@ -2160,7 +2161,7 @@ document.addEventListener('click',e=>{
   else if(a==='dbx-paste'){const c=$('#dbxc')?.value||'';if(!c.trim())return;closeSheet();dbxExchange(c).then(()=>{render();toast('Dropbox conectado');syncNow('conexión')}).catch(()=>toast('El código no es válido o ha caducado. Vuelve a intentarlo.'))}
   else if(a==='dbx-now')syncNow('manual');
   else if(a==='dbx-off')dbxOff();
-  else if(a==='th-set'){try{localStorage.setItem('lcg-th',b.dataset.k)}catch(e){}thApply();render()}
+  else if(a==='th-set'){try{localStorage.setItem('lcg-th',b.dataset.k);localStorage.setItem('lcg-thAt',String(Date.now()))}catch(e){}thApply();render();syncSoon()}
   else if(a==='mode-set'){try{localStorage.setItem('lcg-mode',b.dataset.k)}catch(e){}thApply();render()}
   else if(a==='heat-open'){const cnt={};Object.values(S.games).forEach(g=>{if(MPOS[g.scenario])cnt[g.scenario]=(cnt[g.scenario]||0)+1});mapOpen({title:'Dónde has jugado',pins:(()=>{const e=Object.entries(cnt),mx=Math.max(1,...e.map(x=>x[1]));return e.sort((a,b)=>a[1]-b[1]).map(([n,c])=>{const k=mx>1?Math.sqrt((c-1)/(mx-1)):0;return{n,p:MPOS[n],c:'won',num:c,bg:`hsl(${Math.round(120*(1-k))},70%,${Math.round(36+4*k)}%)`}})})(),legend:`<span class="hlg"><i class="hleg"></i></span><p class="hlt">El número es cuántas partidas has jugado en cada escenario: <b style="color:#5cbf5c">verde</b>, pocas; <b style="color:#f0704f">rojo</b>, muchas.</p>`})}
   else if(a==='nt-open')ntForm(b.dataset.scn,b.dataset.id,!!b.dataset.play);
@@ -2306,12 +2307,12 @@ async function dbxTok(force){if(!DBXS.rt)throw new Error('desconectado');if(!for
   if(r.status===400||r.status===401){DBXS.err='La conexión con Dropbox ha caducado. Vuelve a conectar.';DBXS.rt='';dbxSave();throw new Error('revocado')}
   if(!r.ok)throw new Error('refresh '+r.status);const j=await r.json();DBXS.at=j.access_token;DBXS.exp=Date.now()+(j.expires_in||14400)*1000;dbxSave();return DBXS.at}
 async function dbxApi(url,o={},retry){const t=await dbxTok(retry);const r=await fetch(url,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+t}});if(r.status===401&&!retry)return dbxApi(url,o,true);return r}
-function syncSnap(){return{app:'cronicas-lcg',v:1,at:Date.now(),camps:S.camps,games:S.games,decks:S.decks,col:[...COL],colAt:stampGet('lcg-colAt'),scnFav:[...SFAV],sfavAt:stampGet('lcg-sfavAt'),del:TOMB}}
+function syncSnap(){return{app:'cronicas-lcg',v:1,at:Date.now(),camps:S.camps,games:S.games,decks:S.decks,col:[...COL],colAt:stampGet('lcg-colAt'),scnFav:[...SFAV],sfavAt:stampGet('lcg-sfavAt'),th:thGet(),thAt:stampGet('lcg-thAt'),del:TOMB}}
 function syncMerge(L,R){if(!R)return L;const ts=x=>x?(x.updated||x.created||0):-1,M={app:'cronicas-lcg',v:1,at:Date.now(),del:{}};const old=Date.now()-180*864e5;
   for(const k of['camps','games','decks']){const lt=(L.del||{})[k]||{},rt=(R.del||{})[k]||{},td={};for(const id of new Set([...Object.keys(lt),...Object.keys(rt)])){const v=Math.max(lt[id]||0,rt[id]||0);if(v>old)td[id]=v}M.del[k]=td;
     const out={},a=L[k]||{},b=R[k]||{};for(const id of new Set([...Object.keys(a),...Object.keys(b)])){let x=ts(a[id])>=ts(b[id])?a[id]:b[id];const y=x===a[id]?b[id]:a[id];if(x&&y&&(y.favAt||0)>(x.favAt||0))x={...x,fav:y.fav,favAt:y.favAt};if(x&&!(td[id]&&td[id]>=ts(x)))out[id]=x}M[k]=out}
-  const pick=(f,t)=>(R[t]||0)>(L[t]||0)?[R[f]||[],R[t]]:[L[f]||[],L[t]||0];[M.col,M.colAt]=pick('col','colAt');[M.scnFav,M.sfavAt]=pick('scnFav','sfavAt');return M}
-const syncSig=o=>o?JSON.stringify(['camps','games','decks'].map(k=>Object.entries(o[k]||{}).map(([i,x])=>i+':'+(x.updated||x.created||0)+':'+(x.favAt||0)).sort().join(','))+'|'+[...(o.col||[])].sort().join(',')+'|'+[...(o.scnFav||[])].sort().join(',')+'|'+JSON.stringify(Object.fromEntries(['camps','games','decks'].map(k=>[k,Object.keys((o.del||{})[k]||{}).sort()])))):'';
+  const pick=(f,t)=>(R[t]||0)>(L[t]||0)?[R[f]||[],R[t]]:[L[f]||[],L[t]||0];[M.col,M.colAt]=pick('col','colAt');[M.scnFav,M.sfavAt]=pick('scnFav','sfavAt');[M.th,M.thAt]=(R.th&&(R.thAt||0)>(L.thAt||0))?[R.th,R.thAt]:[L.th,L.thAt||0];return M}
+const syncSig=o=>o?JSON.stringify(['camps','games','decks'].map(k=>Object.entries(o[k]||{}).map(([i,x])=>i+':'+(x.updated||x.created||0)+':'+(x.favAt||0)).sort().join(','))+'|'+[...(o.col||[])].sort().join(',')+'|'+[...(o.scnFav||[])].sort().join(',')+'|'+(o.th||'')+'|'+JSON.stringify(Object.fromEntries(['camps','games','decks'].map(k=>[k,Object.keys((o.del||{})[k]||{}).sort()])))):'';
 let SYB=false,SYAG=false,SYT=null;
 function syncSoon(){if(!dbxOn())return;clearTimeout(SYT);SYT=setTimeout(()=>syncNow('cambio'),3000)}
 async function syncNow(why){if(!dbxOn()||!navigator.onLine)return;if(SYB){SYAG=true;return}SYB=true;dbxUI('Sincronizando…');
@@ -2319,7 +2320,7 @@ async function syncNow(why){if(!dbxOn()||!navigator.onLine)return;if(SYB){SYAG=t
     if(d.ok)R=await d.json();else if(d.status!==409)throw new Error('descarga '+d.status);
     const L=syncSnap(),M=syncMerge(L,R),sm=syncSig(M);
     if(sm!==syncSig(L)){S.camps=M.camps;S.games=M.games;S.decks=M.decks;COL=new Set(M.col);SFAV=new Set(M.scnFav);TOMB=M.del;tombSave();
-      try{localStorage.setItem('lcg-col',JSON.stringify(M.col));localStorage.setItem('lcg-scnfav',JSON.stringify(M.scnFav));localStorage.setItem('lcg-colAt',String(M.colAt||0));localStorage.setItem('lcg-sfavAt',String(M.sfavAt||0))}catch(e){}
+      try{localStorage.setItem('lcg-col',JSON.stringify(M.col));localStorage.setItem('lcg-scnfav',JSON.stringify(M.scnFav));localStorage.setItem('lcg-colAt',String(M.colAt||0));localStorage.setItem('lcg-sfavAt',String(M.sfavAt||0));if(M.th&&M.th!==thGet()){localStorage.setItem('lcg-th',M.th);localStorage.setItem('lcg-thAt',String(M.thAt||0));thApply()}}catch(e){}
       saveLocal(true);if(!$('#sheet')||$('#sheet').hidden)render();if(R&&why!=='conexión')toast('Datos actualizados desde Dropbox')}
     if(!R||sm!==syncSig(R)){const u=await dbxApi('https://content.dropboxapi.com/2/files/upload',{method:'POST',headers:{'Dropbox-API-Arg':JSON.stringify({path:DBX_FILE,mode:'overwrite',mute:true}),'Content-Type':'application/octet-stream'},body:JSON.stringify(M)});if(!u.ok)throw new Error('subida '+u.status)}
     DBXS.last=Date.now();DBXS.err='';dbxSave();dbxUI();if($('.bkb')&&(!$('#sheet')||$('#sheet').hidden))render()}
@@ -2327,7 +2328,7 @@ async function syncNow(why){if(!dbxOn()||!navigator.onLine)return;if(SYB){SYAG=t
   finally{SYB=false;if(SYAG){SYAG=false;syncSoon()}}}
 const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<60?'hace un momento':s<3600?`hace ${Math.round(s/60)} min`:s<86400?`hace ${Math.round(s/3600)} h`:new Date(t).toLocaleDateString('es')};
 function dbxUI(msg){const el=$('#dbxst');if(!el)return;el.textContent=msg||(DBXS.err?DBXS.err:DBXS.last?`Última sincronización: ${ago(DBXS.last)}.`:'Pendiente de la primera sincronización.')}
-function dbxHtml(){if(!dbxOn())return `<p class="mut" style="margin:0 0 8px">Usa la app en varios dispositivos con los mismos datos. Se guardan en <b>tu propio Dropbox</b>, en la carpeta Aplicaciones › El Libro Rojo; nadie más puede verlos. Las fotos no se sincronizan.</p>${DBXS.err?`<p class="sub" style="color:var(--ember);margin:0 0 8px">${esc(DBXS.err)}</p>`:''}<div class="bar" style="margin:0"><button class="pri" data-act="dbx-con">Conectar Dropbox</button><button data-act="dbx-code">Tengo un código</button></div>`;
+function dbxHtml(){if(!dbxOn())return `<p class="mut" style="margin:0 0 8px">Usa la app en varios dispositivos con los mismos datos. Se guardan en <b>tu propio Dropbox</b>, en la carpeta Aplicaciones › El Libro Rojo; nadie más puede verlos. Se sincronizan partidas, campañas, mazos, colección, escenarios favoritos y el tema; las fotos y la música, no.</p>${DBXS.err?`<p class="sub" style="color:var(--ember);margin:0 0 8px">${esc(DBXS.err)}</p>`:''}<div class="bar" style="margin:0"><button class="pri" data-act="dbx-con">Conectar Dropbox</button><button data-act="dbx-code">Tengo un código</button></div>`;
   return `<p class="mut" style="margin:0 0 4px">Conectado${DBXS.who?` como <b>${esc(DBXS.who)}</b>`:''}. Tus datos se guardan y se actualizan solos al abrir la app y después de cada cambio.</p><p class="sub" id="dbxst" style="margin:0 0 8px"></p><div class="bar" style="margin:0"><button data-act="dbx-now">Sincronizar ahora</button><button data-act="dbx-off">Desconectar</button></div>`}
 function dbxCodeForm(url){openSheet(`<h2>Conectar Dropbox con un código</h2><ol class="sub" style="padding-left:18px;margin:0 0 10px"><li>Pulsa «Abrir Dropbox», inicia sesión y acepta.</li><li>Dropbox te mostrará un código: cópialo.</li><li>Vuelve aquí y pégalo abajo.</li></ol><a class="btnl" href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-block;margin-bottom:10px">Abrir Dropbox ↗</a><label for="dbxc">Código</label><input id="dbxc" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="foot"><button type="button" data-act="close">Cancelar</button><button type="button" class="pri" data-act="dbx-paste">Conectar</button></div>`,'dbx')}
 async function dbxStart(paste){try{if(paste||navigator.standalone===true){dbxCodeForm(await dbxAuthUrl(false))}else location.href=await dbxAuthUrl(true)}catch(e){toast('No se pudo abrir Dropbox')}}
