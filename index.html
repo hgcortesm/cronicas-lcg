@@ -1102,7 +1102,7 @@ function turnForm(){
 }
 const RDB='https://ringsdb.com';let CARDDB=null;
 async function cardsDB(fresh){if(CARDDB&&!fresh)return CARDDB;const r=await fetch(RDB+'/api/public/cards/',fresh?{cache:'reload'}:{});if(!r.ok)throw new Error('cards');const a=await r.json();CARDDB=new Map(a.map(c=>[c.code,c]));try{localStorage.setItem('lcg-cardsAt',String(Date.now()))}catch(e){}return CARDDB}
-setTimeout(()=>{try{if(navigator.onLine&&Date.now()-(+localStorage.getItem('lcg-cardsAt')||0)>7*864e5)cardsDB(true).catch(()=>{})}catch(e){}},6000);
+setTimeout(async()=>{try{if(!navigator.onLine)return;let have=false;try{have=!!(window.caches&&await caches.match(RDB+'/api/public/cards/'))}catch(e){}if(!have||Date.now()-(+localStorage.getItem('lcg-cardsAt')||0)>7*864e5)cardsDB(true).catch(()=>{})}catch(e){}},6000);
 const CTYP={hero:'Héroe',ally:'Aliado',attachment:'Vinculada',event:'Evento','player-side-quest':'Misión secundaria',contract:'Contrato',treasure:'Tesoro'};
 const CTOK={willpower:'Willpower',attack:'Attack',defense:'Defense',threat:'Threat',health:'Hit points',unique:'Unique'};
 let CTES=null;async function cardsEs(){if(CTES)return CTES;try{const r=await fetch('cartas-es.json');CTES=r.ok?await r.json():{}}catch(e){CTES={}}return CTES}
@@ -1145,7 +1145,7 @@ async function deckGal(id){const d=S.decks[id];if(!d)return;CVD=id;try{await car
     <p class="mut" style="text-align:center;margin:14px 0 4px">Toca una carta para verla en grande y desliza para pasar a la siguiente.</p></div>`;
   el.hidden=false;el.scrollTop=0;document.body.style.overflow='hidden'}
 function cvText(img){const it=CV[CVI],c=CARDDB&&it&&CARDDB.get(it.code);
-  if(!c||!(c.type_code||c.text)){img.replaceWith(Object.assign(document.createElement('p'),{className:'lbw',textContent:'Esta carta no tiene imagen.'}));return}
+  if(!c||!(c.type_code||c.text)){img.replaceWith(Object.assign(document.createElement('p'),{className:'lbw',textContent:!CARDDB&&!navigator.onLine?'Sin conexión: el texto de esta carta aún no está guardado en este dispositivo. Abre la app una vez con conexión y espera unos segundos.':'Esta carta no tiene imagen.'}));return}
   const box=document.createElement('div');box.className='cvt';img.replaceWith(box);
   const go=es=>{box.innerHTML=cardTextHtml(c,es)};go(CTES);if(!CTES)cardsEs().then(go)}
 window.cvText=cvText;
@@ -1245,8 +1245,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='2.48';
+const APP_VERSION='2.49';
 const CHANGELOG=[
+['2.49','26/12/2026',['Textos de cartas sin conexión: la app comprueba que la lista de cartas de RingsDB está de verdad guardada en el dispositivo y, si falta, la descarga en cuanto hay conexión. Si aún no está, la galería lo explica en lugar de decir que la carta no tiene imagen.']],
 ['2.48','26/12/2026',['Galería de cartas del mazo: al ver una carta en grande sin imagen disponible (por ejemplo, sin conexión), se muestra su ficha de texto en español.']],
 ['2.47','26/12/2026',['«Borrar imágenes de cartas guardadas» va en un recuadro rojo, como «Borrar el registro», y pide confirmación antes de borrar.','Las imágenes de cartas de DragnCards (en español) se guardan ahora en el almacén de la app, así que el botón también las borra y quedan disponibles sin conexión igual que las de RingsDB.']],
 ['2.46','26/12/2026',['«Cuánto ocupa» explica la descarga para usar la app sin conexión (unos 13 MB, una sola vez) y qué borra exactamente el botón de imágenes.']],
