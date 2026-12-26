@@ -1236,8 +1236,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='2.42';
+const APP_VERSION='2.43';
 const CHANGELOG=[
+['2.43','26/12/2026',['Traducidos los textos de las 1.315 cartas de jugador de RingsDB: todas las cajas oficiales, los mazos de inicio y los proyectos de ALeP. Si la imagen de una carta no está disponible, ves su ficha en español, con el original en inglés a un toque.','Créditos: añadida la traducción de los textos de cartas.']],
 ['2.42','26/12/2026',['Fichas de texto de las cartas en español: traducción no oficial hecha por The HAVEN, con el original en inglés a un toque y un enlace para reportar errores. Empezamos por la caja básica; el resto de cajas irá llegando.']],
 ['2.41','26/12/2026',['Cartas sin conexión: si no hay imagen disponible, se muestra la ficha de texto de la carta (coste, atributos, rasgos y texto, en inglés, de RingsDB).','La lista de cartas de RingsDB se descarga sola una vez por semana y se guarda en el dispositivo, aunque no importes mazos.']],
 ['2.40','26/12/2026',['Dropbox sincroniza también el tema elegido (Bosque Verde, Rivendel, Bolsón Cerrado o Moria). El modo claro u oscuro sigue siendo de cada dispositivo.']],
@@ -1666,7 +1667,8 @@ function privacyHtml(){return `<details class="card guide"><summary><h3 style="f
 function creditsHtml(){const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
   return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Créditos y aviso</h3></summary>
   <h4>Fuentes de la información</h4><ul>
-  <li><b>Cartas de campaña:</b> las de las reediciones (Caja básica revisada, Angmar Despertado, Cazador de Sueños y Ered Mithrin) y Penumbras del Bosque Negro, con sus ayudas y cargas, proceden de los archivos en español liberados por Fantasy Flight Games, vía ${L('https://www.susurrosdelbosqueviejo.com/index.php/descargas','Susurros del Bosque Viejo')}. Las de la saga, de ${L('https://dragncards.com','DragnCards')}.</li>
+  <li><b>Textos de las cartas en español:</b> traducción no oficial hecha por The HAVEN a partir de los textos de RingsDB. Se muestran cuando la imagen de una carta no está disponible, con el original en inglés a un toque. Si ves un error, escribe a haven.of.outcast@gmail.com.</li>
+<li><b>Cartas de campaña:</b> las de las reediciones (Caja básica revisada, Angmar Despertado, Cazador de Sueños y Ered Mithrin) y Penumbras del Bosque Negro, con sus ayudas y cargas, proceden de los archivos en español liberados por Fantasy Flight Games, vía ${L('https://www.susurrosdelbosqueviejo.com/index.php/descargas','Susurros del Bosque Viejo')}. Las de la saga, de ${L('https://dragncards.com','DragnCards')}.</li>
   <li><b>Mazos e imágenes de cartas:</b> ${L('https://ringsdb.com','RingsDB')}. Las imágenes se cargan desde su web al verlas y son las de la edición en <b>inglés</b>. Las cartas que no están en RingsDB, como las cargas de campaña, se enlazan a ${L('https://hallofbeorn.com','Hall of Beorn')}, también en inglés.</li>
   <li><b>Conjuntos de encuentro de cada escenario:</b> ${L('https://hallofbeorn.com','Hall of Beorn')} y la hoja «LOTR Quest List».</li>
   <li><b>Cartas, sombras, amenaza media y consejos:</b> <i>A Field Guide to LOTR LCG</i>, de ${L('https://visionofthepalantir.com','Vision of the Palantír')} (Daan Prins). Los consejos están resumidos en español con su permiso; el análisis completo está en su blog.</li>
