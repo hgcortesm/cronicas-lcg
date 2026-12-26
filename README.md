@@ -74,3 +74,6 @@ Página en itch.io: https://the-haven-rpg.itch.io/el-libro-rojo
 
 ### Imágenes sin conexión
 `sw.js` lleva la lista `ASSETS` con todas las imágenes propias (mapa, temas, ciclos, iconos, cartas de campaña…). Se descargan una vez en la caché `lcg-assets`, que se conserva entre versiones. Al añadir o quitar imágenes, regenera esa lista.
+
+### Números de versión
+Desde la 3.0: el segundo número sube con cada novedad (3.1, 3.2…) y el tercero con los arreglos pequeños (3.0.1, 3.0.2…), que van en la misma entrada del historial. El historial anterior (141 versiones del 13 al 26 de diciembre de 2026) se agrupó en 13 versiones, una por día o tema.
