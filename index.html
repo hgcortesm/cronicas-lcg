@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e7ece3,#0b1610);--ink:light-dark(#13201a,#e8eee4);--card:light-dark(#fbfcf9,#132219);--deep:#10281c;--moss:light-dark(#3f6b3a,#9cc48a);--ember:#b8322a;--gold:light-dark(#9a6a12,#f0b35a);--line:light-dark(#cbd5c4,#26402f);--mut:light-dark(#4f6256,#a3b6a8);--soft:light-dark(#dde6d6,#1c3326)}
-:root{--deep2:#24503a;--goldL:#f0b35a;--hdr:#06120c}
+:root{--deep2:#24503a;--goldL:#f0b35a;--hdr:#06120c;--red:light-dark(#b8321f,#f08572)}
 :root[data-th=rivendel]{--bg:light-dark(#e6ecf2,#0a121c);--ink:light-dark(#132030,#e6eef6);--card:light-dark(#fbfdff,#122030);--deep:#14283e;--deep2:#24456a;--moss:light-dark(#3a5f86,#8fb6dc);--gold:light-dark(#41648f,#c9d8ea);--goldL:#c9d8ea;--line:light-dark(#c8d3df,#243a52);--mut:light-dark(#4f6070,#a3b4c6);--soft:light-dark(#dbe4ee,#1c2e42);--hdr:#08111c}
 :root[data-th=bolson]{--bg:light-dark(#efe5cf,#19150d);--ink:light-dark(#2e2414,#efe5cf);--card:light-dark(#fbf5e6,#231d12);--deep:#2e2514;--deep2:#4a3c22;--moss:light-dark(#6b5a2e,#cdb57a);--gold:light-dark(#8a6414,#e8c060);--goldL:#e8c060;--line:light-dark(#d9caa6,#3d3420);--mut:light-dark(#6b5d42,#bfae88);--soft:light-dark(#e9dcbf,#2c2516);--hdr:#140f07}
 :root[data-th=moria]{--bg:light-dark(#e5e7ea,#0e1013);--ink:light-dark(#171b20,#e7e9ec);--card:light-dark(#fafbfc,#191c21);--deep:#1f242b;--deep2:#353d49;--moss:light-dark(#5f7489,#b9c7d6);--gold:light-dark(#9a6b10,#f2b84b);--goldL:#f2b84b;--line:light-dark(#cdd2d8,#2f353e);--mut:light-dark(#545d68,#a6adb6);--soft:light-dark(#dde1e6,#23282f);--hdr:#0a0c0f}
@@ -159,7 +159,7 @@ main{padding:20px 0 60px}
 .sfold{margin:6px 0 0}.sfold>summary{cursor:pointer;color:var(--moss,#4d7a52);font-weight:700;font-size:15px;padding:4px 0}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:92vw;background:#1f2a24;color:#f4ead3;border:1px solid #c9a227;border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.25s;z-index:99}#toast.on{opacity:1;transform:translate(-50%,0)}
 .res3{display:flex;gap:8px;justify-content:space-between;margin-top:4px}.res3 div{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0}.res3 b{font-family:Cinzel,Georgia,serif;font-size:28px;line-height:1.1}.res3 b.rw{color:var(--moss,#4d7a52)}.res3 b.rl{color:#c0392b}.res3 b.rq{color:#8a8f86}.res3 span{font-size:10px;color:var(--mut,#777);white-space:nowrap;letter-spacing:-.1px}
-.danger{border:1px solid #c0392b}.danger h3{color:#c0392b}button.dng{background:#c0392b;color:#fff;border-color:#c0392b}button.dngo{border:1.5px solid #c0392b;color:#c0392b}button.dng:disabled{opacity:.4}
+.danger{border:1px solid #c0392b}.danger h3{color:#c0392b}button.dng{background:#c0392b;color:#fff;border-color:#c0392b}button.dngo{border:1.5px solid var(--red);color:var(--red)}button.dng:disabled{opacity:.4}
 #hpick .hp.sel .ph2{outline:3px solid var(--gold,#c9a227);outline-offset:3px}#hpick .hport{margin:4px 0 0}
 .hres{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:6px 8px;margin:6px 0 0;min-height:56px;font-weight:400}.hres .ph2{--d:44px;flex:none;border-width:2px}
 .phprev{width:100%;max-height:260px;object-fit:cover;border-radius:12px;display:block}.phth{display:block;padding:0;border:0;background:none;min-height:0;margin:8px 0 2px}.phth img{width:120px;height:90px;object-fit:cover;border-radius:10px;display:block;box-shadow:0 2px 8px rgba(0,0,0,.25)}.hp.dead .ph2{filter:grayscale(1);opacity:.55}.hp.dead .hn{text-decoration:line-through;opacity:.7}.pprev .ph2{--d:60px}.pprev .ht{right:calc(50% - 36px);top:36px}
@@ -1247,7 +1247,7 @@ function editCustom(type,name,to){
 }
 const APP_VERSION='2.50';
 const CHANGELOG=[
-['2.50','26/12/2026',['«Borrar imágenes de cartas guardadas»: botón con contorno rojo y, al tocarlo, «Sí, borrar imágenes» o «Cancelar».']],
+['2.50','26/12/2026',['«Borrar imágenes de cartas guardadas»: botón con contorno rojo (más claro en modo oscuro, para que se lea bien en todos los temas) y, al tocarlo, «Sí, borrar imágenes» o «Cancelar».']],
 ['2.49','26/12/2026',['Textos de cartas sin conexión: la app comprueba que la lista de cartas de RingsDB está de verdad guardada en el dispositivo y, si falta, la descarga en cuanto hay conexión. Si aún no está, la galería lo explica en lugar de decir que la carta no tiene imagen.']],
 ['2.48','26/12/2026',['Galería de cartas del mazo: al ver una carta en grande sin imagen disponible (por ejemplo, sin conexión), se muestra su ficha de texto en español.']],
 ['2.47','26/12/2026',['«Borrar imágenes de cartas guardadas» pide confirmación antes de borrar.','Las imágenes de cartas de DragnCards (en español) se guardan ahora en el almacén de la app, así que el botón también las borra y quedan disponibles sin conexión igual que las de RingsDB.']],
