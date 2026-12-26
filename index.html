@@ -992,6 +992,10 @@ const whelp=h=>`<div class="shelp">${h.w?`<h5>Cuándo</h5><p class="shw">${h.w}<
 const shelp=(k,i)=>{const h=SHELP[i]||SHELP[k];if(!h)return'';return `<div class="shelp">${hbody(h)}</div>`};
 const hbody=h=>`${h.n?`<p class="hn">${h.n}</p>`:''}${h.w?`<h5>Cuándo</h5><p class="shw">${h.w}</p>`:''}${h.p&&h.p.length?`<ul>${h.p.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${h.m&&h.m.length?`<h5>Cómo se juega en la mesa</h5><ul>${h.m.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${h.x&&h.x.length?`<div class="hx"><h5>⚠ No se permite aquí</h5><ul>${h.x.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}${h.c&&h.c.length?`<h5>Qué comprobar</h5><ul class="rhc">${h.c.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}`;
 const rhelp=(k,end)=>[].concat((end?RHELPE:RHELP)[k]||[]).map((h,i)=>{const id=(end?'re':'rh')+k+i;return `<details class="rhelp"${TOPEN.has(id)?' open':''} data-k="${esc(id)}"><summary>${h.t}</summary><div>${hbody(h)}</div></details>`}).join('')
+let OFF=null;
+function offLine(){const ok=OFF?OFF.done>=OFF.total:!!localStorage.getItem('lcg-offOK');
+  const txt=OFF&&!ok?`Descargando imágenes para usar sin conexión: ${OFF.done} de ${OFF.total}`:ok?'Imágenes descargadas: la app funciona sin conexión':'Imágenes sin conexión: pendientes (abre la app con conexión)';
+  return `<li id="offst" class="${ok?'ok':'no'}"><span>${ok?'✓':'!'}</span>${txt}</li>`}
 function heroClash(){if(T.n<2)return'';const hs=[],al=[];
   T.pl.slice(0,T.n).forEach((p,i)=>{const d=p.deckId&&S.decks[p.deckId];if(!d)return;(d.heroes||[]).forEach(h=>hs.push({k:normN(h.name),n:h.name,i}));(d.list||[]).filter(x=>x.type==='ally').forEach(x=>al.push({k:normN(x.name),n:x.name,i}))});
   const rep=[],seen=new Set();hs.forEach((a,x)=>hs.slice(x+1).forEach(b=>{if(a.k===b.k&&a.i!==b.i&&!seen.has(a.k)){seen.add(a.k);rep.push(`<b>${esc(a.n)}</b> está en los mazos de ${esc(tName(a.i))} y ${esc(tName(b.i))}`)}}));
@@ -1236,8 +1240,9 @@ function editCustom(type,name,to){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='2.44';
+const APP_VERSION='2.45';
 const CHANGELOG=[
+['2.45','26/12/2026',['Aviso al preparar la app para usarla sin conexión, y otro cuando termina. En la guía, «Estado de este teléfono» muestra si las imágenes ya están descargadas o cuántas faltan.']],
 ['2.44','26/12/2026',['Sin conexión: el mapa, los fondos y cabeceras de todos los temas, los iconos, las imágenes de los ciclos y las cartas de campaña en español se descargan solos la primera vez que abres la app con conexión, y se conservan entre versiones (unos 14 MB, una sola vez).']],
 ['2.43','26/12/2026',['Traducidos los textos de las 1.315 cartas de jugador de RingsDB: todas las cajas oficiales, los mazos de inicio y los proyectos de ALeP. Si la imagen de una carta no está disponible, ves su ficha en español, con el original en inglés a un toque.','Créditos: añadida la traducción de los textos de cartas.']],
 ['2.42','26/12/2026',['Fichas de texto de las cartas en español: traducción no oficial hecha por The HAVEN, con el original en inglés a un toque y un enlace para reportar errores. Empezamos por la caja básica; el resto de cajas irá llegando.']],
@@ -1709,6 +1714,7 @@ function guideHtml(){
   <li><b>Resumen:</b> tres vistas. <b>Colección</b>: marca los productos que tienes para filtrar los escenarios y destacar lo que puedes jugar. <b>Escenarios</b> reúne todos los escenarios del juego con buscador y filtros, y el «Mapa de tus aventuras» con dónde transcurre cada uno (también aparece en la ficha de cada escenario, en la ruta de las campañas y en Jugar con el botón Mapa); toca uno para ver su ficha, consejos y tus partidas, marcarlo como favorito o jugarlo. <b>Estadísticas</b>: victorias, derrotas y abandonos, rachas, mejores puntuaciones, progreso por ciclo, escenarios más duros y pendientes, mazos y héroes más usados, y actividad del último año.</li>
   <li><b>Ajustes:</b> copia de seguridad; <b>Reglas</b> (Glosario y FAQ); <b>Partida</b> (música por fase, salto rápido de los contadores e iconos); tus cartas personalizadas; recursos de la comunidad; <b>Acerca de</b> (novedades, privacidad, créditos, «Enviar comentario» para mandar ideas o fallos y el enlace a la página de itch.io) y «Borrar el registro» (elimina campañas y partidas, mazos o todo, con confirmación). En las listas largas, el botón ↑ te sube al principio.</li></ol>
   <h4>Estado de este teléfono</h4><ul class="st">
+  ${offLine()}
   ${st(dbxOn(),dbxOn()?(DBXS.last?`Dropbox conectado · última sincronización: ${new Date(DBXS.last).toLocaleDateString('es')}`:'Dropbox conectado'):'Dropbox sin conectar (opcional)')}
   ${st(b.at||dbxOn(),b.at?`Última copia de seguridad: ${new Date(b.at).toLocaleDateString('es')}`:'Aún no has hecho ninguna copia de seguridad')}
   ${st(nMu,nMu?`${nMu} de 7 fases con música`:'Música sin asignar')}</ul>
@@ -2358,7 +2364,11 @@ render();
 useLocal();
 dbxBack();
 if(dbxOn())setTimeout(()=>syncNow('abrir'),800);
-if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});setTimeout(()=>{if(navigator.onLine)navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage('precache')).catch(()=>{})},4000)});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.t!=='pc')return;OFF=m;
+    if(m.start&&!localStorage.getItem('lcg-offOK'))toast('Preparando la app para usarla sin conexión…');
+    if(m.end){if(m.done>=m.total){if(!localStorage.getItem('lcg-offOK')){try{localStorage.setItem('lcg-offOK','1')}catch(x){}toast('✓ Lista para usar sin conexión')}}}
+    const g=document.getElementById('offst');if(g)g.outerHTML=offLine()});
+  setTimeout(()=>{if(navigator.onLine)navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage('precache')).catch(()=>{})},4000)});
 }
 </script>
 </body>
