@@ -1243,13 +1243,14 @@ function customCards(){const kn=new Set(Object.values(CARDS).flatMap(o=>Object.v
   const add=x=>{if(!x||!x.name||kn.has(x.name))return;const k=x.type+'|'+x.name;m.set(k,(m.get(k)||0)+1)};
   Object.values(S.camps).forEach(c=>(c.cards||[]).forEach(add));Object.values(S.games).forEach(g=>(g.earned||[]).forEach(add));
   return [...m.entries()].map(([k,n])=>{const i=k.indexOf('|');return{type:k.slice(0,i),name:k.slice(i+1),n}}).sort((a,b)=>a.name.localeCompare(b.name))}
-function editCustom(type,name,to){
-  const fix=l=>{let ch=false;const out=[];(l||[]).forEach(x=>{if(x&&x.type===type&&x.name===name){ch=true;if(to)out.push({...x,name:to})}else out.push(x)});return ch?out:null};
+function editCustom(type,name,to,toType){
+  const fix=l=>{let ch=false;const out=[];(l||[]).forEach(x=>{if(x&&x.type===type&&x.name===name){ch=true;if(to)out.push({...x,name:to,type:toType||x.type})}else out.push(x)});return ch?out:null};
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='3.0.1';
+const APP_VERSION='3.0.2';
 const CHANGELOG=[
+["3.0.2", "27/12/2026", ["Tus cartas personalizadas (Ajustes): «Editar» permite cambiar el nombre y también el tipo, de ayuda a carga o al revés. Se explica cómo se crean."]],
 ["3.0.1", "27/12/2026", ["Mazos: ya se pueden importar mazos no publicados de RingsDB (enlaces ringsdb.com/deck/view/…), siempre que su autor tenga activado «Share my decks» en su cuenta de RingsDB. Si no lo tiene, la app lo explica."]],
 ["3.0", "26/12/2026", ["Textos de las 1.315 cartas de jugador en español: todas las cajas oficiales, los mazos de inicio y los proyectos de ALeP. Si la imagen de una carta no está disponible (por ejemplo, sin conexión), ves su ficha en español al tocarla y en la galería del mazo, con el original en inglés a un toque. Es una traducción no oficial hecha por The HAVEN, con un enlace para reportar errores.", "Uso sin conexión: la primera vez que abres la app con conexión se descargan solas sus imágenes (mapa, temas, iconos, ciclos y cartas de campaña en español, unos 13 MB una sola vez) y se conservan entre versiones. Un aviso te dice cuándo está lista, y la guía muestra el estado en «Estado de este teléfono».", "La lista de cartas de RingsDB se guarda en el dispositivo y se renueva sola cada semana, aunque no importes mazos.", "Las imágenes de cartas de DragnCards (en español) se guardan como las de RingsDB: disponibles sin conexión y borrables desde Ajustes.", "«Borrar imágenes de cartas guardadas»: botón con contorno rojo y confirmación («Sí, borrar imágenes» o «Cancelar»). «Cuánto ocupa» explica qué ocupa la app y qué borra ese botón.", "Dropbox sincroniza también el tema elegido. El modo claro u oscuro sigue siendo de cada dispositivo.", "Créditos: añadida la traducción de los textos de cartas.", "Desde esta versión, los números cambian así: 3.1, 3.2… para novedades y 3.0.1, 3.0.2… para arreglos pequeños. El historial anterior se ha agrupado por días."]],
 ["2.5", "25/12/2026", ["Recuento de la misión por jugador: con dos o más jugadores (también a dos manos), cada uno suma su Voluntad y arriba se ve el total. Se saltan los eliminados. Gracias a Edgar por la idea.", "Botón «Igual que la ronda anterior» para repetir la Voluntad de cada jugador.", "Al tener éxito en la misión, explica dónde van las fichas de progreso: primero al lugar activo hasta explorarlo y el resto a la carta de misión (con un texto propio cuando es 1 ficha)."]],
@@ -1624,8 +1625,8 @@ function iconsHtml(){const n=Object.keys(ICON).length;return `<div class="setg">
   ${QIC.w||QIC.t?'<button data-act="qic-del" style="margin-top:6px">Volver a los iconos de la app</button>':''}
 </div>`}
 function customHtml(){const cc=customCards();if(!cc.length)return'';
-  return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Tus cartas personalizadas (${cc.length})</h3></summary><p class="mut" style="margin:0 0 6px">Ayudas y cargas personalizadas. Renombrar o borrar aquí las cambia en todas tus campañas y partidas.</p>
-  ${cc.map(c=>`<div class="ccrow">${cardTag(c)}<span class="nm">${esc(c.name)} <span class="mut">· ${c.n} ${c.n===1?'vez':'veces'}</span></span><button data-act="cc-ren" data-t="${esc(c.type)}" data-n="${esc(c.name)}">Renombrar</button><button data-act="cc-del" data-t="${esc(c.type)}" data-n="${esc(c.name)}">Borrar</button></div>`).join('')}</details>`}
+  return `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Tus cartas personalizadas (${cc.length})</h3></summary><p class="mut" style="margin:0 0 6px">Ayudas y cargas que has escrito tú, para campañas de aficionados o cartas que la app no conoce. Las creas al añadirlas a la reserva de una campaña o al registrar una partida (opción «Otra carta (escribir nombre)…»). Editarlas o borrarlas aquí las cambia en todas tus campañas y partidas.</p>
+  ${cc.map(c=>`<div class="ccrow">${cardTag(c)}<span class="nm">${esc(c.name)} <span class="mut">· ${c.n} ${c.n===1?'vez':'veces'}</span></span><button data-act="cc-ren" data-t="${esc(c.type)}" data-n="${esc(c.name)}">Editar</button><button data-act="cc-del" data-t="${esc(c.type)}" data-n="${esc(c.name)}">Borrar</button></div>`).join('')}</details>`}
 function bars(rows,max){return rows.map(([k,n,v])=>`<div class="hb" title="${v} victorias en ${n} partidas"><span>${esc(k)}</span><b><i class="pl" style="width:${Math.max(4,n/max*100)}%"><i class="wn" style="width:${n?v/n*100:0}%"></i></i></b><span class="mut">${v} de ${n}</span></div>`).join('')}
 function barsK(rows,max,lbl){return rows.map(([k,n,v])=>`<div class="hb" title="${v} ${lbl} en ${n} partidas"><span>${esc(k)}</span><b><i class="pl" style="width:${Math.max(4,n/max*100)}%"><i class="dk" style="width:${n?v/n*100:0}%"></i></i></b><span class="mut">${v} de ${n}</span></div>`).join('')}
 function deathStats(gs,byH,byK,nK){if(!nK)return'';
@@ -1954,7 +1955,7 @@ F.addEventListener('change',e=>{
 F.addEventListener('submit',e=>{
   e.preventDefault();const kind=F.dataset.kind;
   if(kind==='import'){importData(F.json.value,'texto pegado');return}
-  if(kind==='ccren'){const to=F.ccn.value.trim();if(to&&to!==F.cco.value)editCustom(F.cct.value,F.cco.value,to);closeSheet();return}
+  if(kind==='ccren'){const to=F.ccn.value.trim(),tt=F.cctp.value;if(to&&(to!==F.cco.value||tt!==F.cct.value))editCustom(F.cct.value,F.cco.value,to,tt);closeSheet();return}
   if(kind==='turn'){T.n=npN(F);T.th=npTH(F);for(let i=0;i<4;i++){const dk=F['t'+i+'s'].value;T.pl[i]={name:(T.th&&i===1?F.t0n:F['t'+i+'n']).value.trim(),deckId:dk,threat:num(F['t'+i+'t'].value),dead:T.pl[i].deckId===dk?(T.pl[i].dead||[]):[]}}T.first=Math.min(+F.tf.value||0,T.n-1);T.elim=num(F.tel?.value)||'';saveT();closeSheet();render();return}
   const id=F.dataset.id||uid(),old=S[kind][id]||{created:Date.now()},o={...old,id};
   const val=n=>(F[n]?.value||'').trim();
@@ -2172,7 +2173,7 @@ document.addEventListener('click',e=>{
     m.textContent='Importando…';importRDB(u).then(x=>{const id=F.dataset.id||('rdb'+x.rid);const o={...(S.decks[id]||{created:Date.now()}),...x,id,listText:''};delete o.edited;put('decks',o);deckForm(o);$('#dimp').textContent='Importado ✓'}).catch(err=>{m.textContent=err instanceof TypeError?'No se pudo conectar con RingsDB. Comprueba la conexión o pega la lista a mano.':(err.message||'No se pudo importar.')})}
   else if(a==='d-refresh'){const d=S.decks[id];if(d.edited&&!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se pierden los cambios: toca otra vez';b.classList.add('pri');return}
     b.textContent='Actualizando…';importRDB(d.url).then(x=>{const n={...d,...x};delete n.edited;put('decks',n);toast('Mazo actualizado desde RingsDB')}).catch(err=>{b.textContent=err.message||'Error'})}
-  else if(a==='cc-ren'){openSheet(`<h2>Renombrar carta</h2><label for="ccn">Nuevo nombre</label><input id="ccn" name="ccn" value="${esc(b.dataset.n)}"><input type="hidden" name="cct" value="${esc(b.dataset.t)}"><input type="hidden" name="cco" value="${esc(b.dataset.n)}">${foot}`,'ccren')}
+  else if(a==='cc-ren'){openSheet(`<h2>Editar carta</h2><label for="ccn">Nombre</label><input id="ccn" name="ccn" value="${esc(b.dataset.n)}"><label for="cctp">Tipo</label><select id="cctp" name="cctp"><option value="boon"${b.dataset.t==='boon'?' selected':''}>Ayuda</option><option value="burden"${b.dataset.t==='burden'?' selected':''}>Carga</option></select><input type="hidden" name="cct" value="${esc(b.dataset.t)}"><input type="hidden" name="cco" value="${esc(b.dataset.n)}">${foot}`,'ccren')}
   else if(a==='cc-del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Toca otra vez';b.classList.add('pri');return}editCustom(b.dataset.t,b.dataset.n,null)}
   else if(a==='close')closeSheet();
   else if(a==='export')exportForm();
