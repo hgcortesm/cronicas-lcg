@@ -109,3 +109,5 @@ Llevaría la app a la comunidad internacional (BoardGameGeek, Discord, Reddit). 
 - Recursos y daño por héroe en Jugar: descartada. Duplica los tokens físicos.
 - Logros: descartada. No aporta al registro ni a la partida.
 - Versión en inglés: más adelante.
+
+- **Importar varios mazos a la vez (fellowships de RingsDB)** — aparcada (27/12/2026). RingsDB no expone las fellowships en su API (sin CORS), así que solo se podría pegar a la vez los 2–4 enlaces de sus mazos y asignarlos a los jugadores en Jugar. Poco valor frente a importarlos uno a uno; retomar si se pide.
