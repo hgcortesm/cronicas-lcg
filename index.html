@@ -188,6 +188,7 @@ main{padding:20px 0 60px}
 .sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}.sg span{display:block;font-size:13px;line-height:1.2}.sg b{font-family:Cinzel,serif;font-size:18px}
 .dr{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.2em;align-items:center;gap:8px;font-size:14px;margin:4px 0}.dr b{text-align:right}
 .sk{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--ember) var(--w),var(--line) var(--w))}
+.dcprev{display:flex;gap:8px;justify-content:center}.dcprev img{width:calc(50% - 4px);max-width:260px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.35)}.dcprev img:only-child{width:70%}.warn{margin:0 0 10px;padding:8px 10px;border-radius:8px;border-left:3px solid var(--red);background:color-mix(in srgb,var(--red) 12%,transparent);font-size:14px}
 .tstrip{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;width:100%;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;text-align:left;min-height:0}.tstrip span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;border-bottom:3px solid var(--pc);padding-bottom:1px}.tstrip i{font-style:normal;max-width:9em;overflow:hidden;text-overflow:ellipsis}.tstrip b{font-variant-numeric:tabular-nums}.tstrip em{font-style:normal;color:var(--mut)}.tstrip .near b{color:var(--red)}.tstrip .out{opacity:.55}.tstrip .fpt{width:20px;height:20px}.tstrip b{display:inline-flex;align-items:center;gap:2px}.tstrip .qi{width:18px;height:18px}
 .ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:12px}
 @media(min-width:620px){.ph{grid-template-columns:repeat(7,minmax(0,1fr))}}
@@ -1237,7 +1238,7 @@ function deckList(){
     ${heroPortraits(d)}
     <div class="mut">${d.pending?'Pendiente de importar · ':''}${d.threat?'Amenaza inicial '+esc(d.threat)+' · ':''}${d.cards?esc(d.cards)+' cartas · ':''}${used.length} partidas, ${w} victorias</div>
     ${listHtml(d.list)}
-    ${(d.list&&d.list.length)||(d.heroes&&d.heroes.length)?`<button data-act="d-gal" data-id="${esc(d.id)}" style="margin-top:8px">${I('imagen')} Ver galería de cartas</button>`:''}
+    ${(d.list&&d.list.length)||(d.heroes&&d.heroes.length)?`<button data-act="d-gal" data-id="${esc(d.id)}" style="margin-top:8px">${I('imagen')} Ver galería de cartas</button>`:''}${(d.heroes&&d.heroes.length)||d.heroesText?` <button data-act="d-card" data-id="${esc(d.id)}" style="margin-top:8px">${I('carta')} Carta del mazo</button>`:''}
     ${url?`<p style="margin:6px 0 0"><a href="${esc(url)}" target="_blank" rel="noopener">Ver en RingsDB</a></p>`:''}
     ${url?`<p class="sub" style="margin:8px 0 0">${d.edited?'<b style="color:#c0392b">Modificado en la app.</b> ':''}«Actualizar» vuelve a cargar el mazo desde RingsDB: se pierden los cambios hechos aquí (por ejemplo, héroes sustituidos). Si cambiaste un héroe, cámbialo también en RingsDB.</p>`:''}
     <div class="act" style="margin-top:8px">${url?`<button data-act="d-refresh" data-id="${esc(d.id)}">Actualizar</button>`:''}<button data-act="edit-deck" data-id="${esc(d.id)}">Editar</button><button data-act="del-deck" data-id="${esc(d.id)}">Borrar</button></div></div>`}).join('')+`</div>`;
@@ -1252,9 +1253,9 @@ function editCustom(type,name,to,toType){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='3.0.2';
+const APP_VERSION='3.1';
 const CHANGELOG=[
-["3.0.2", "28/12/2026", ["Jugar: encima de cada fase hay una línea con el orden de juego desde el jugador inicial y la amenaza de cada uno, con su icono; en rojo si está a 5 o menos de la eliminación. Al tocarla, salta a los contadores de amenaza.", "Jugar: corregido que una partida suelta mostrara la carta de campaña y sus pasos si antes se había preparado una campaña que luego se borró.", "Borrar el registro: nueva opción «Colección y escenarios favoritos», para empezar de cero también con eso.", "Jugar: la pantalla se queda encendida también mientras preparas la partida, no solo al jugar, y se puede activar o quitar desde la preparación. Cuando está activada, el botón se ve iluminado."]],
+["3.1", "28/12/2026", ["Mazos: nueva «Carta del mazo», del tamaño de una carta (63 × 88 mm) para llevarla en la funda junto al mazo. El anverso muestra el nombre, los héroes, la amenaza inicial, las esferas y las cartas por tipo; el reverso, el banquillo. Se imprime en PDF a tamaño real con marcas de corte, o se comparte como imagen. Sin conexión, los retratos que no estén guardados salen con la inicial y la app lo avisa.", "Jugar: encima de cada fase hay una línea con el orden de juego desde el jugador inicial y la amenaza de cada uno, con su icono; en rojo si está a 5 o menos de la eliminación. Al tocarla, salta a los contadores de amenaza."]], ["3.0.2", "28/12/2026", ["Jugar: corregido que una partida suelta mostrara la carta de campaña y sus pasos si antes se había preparado una campaña que luego se borró.", "Borrar el registro: nueva opción «Colección y escenarios favoritos», para empezar de cero también con eso.", "Jugar: la pantalla se queda encendida también mientras preparas la partida, no solo al jugar, y se puede activar o quitar desde la preparación. Cuando está activada, el botón se ve iluminado."]],
 ["3.0.1", "27/12/2026", ["Tus cartas personalizadas (Ajustes): «Editar» permite cambiar el nombre y también el tipo, de ayuda a carga o al revés. Se explica cómo se crean.", "Mazos: ya se pueden importar mazos no publicados de RingsDB (enlaces ringsdb.com/deck/view/…), siempre que su autor tenga activado «Share my decks» en su cuenta de RingsDB. Si no lo tiene, la app lo explica."]],
 ["3.0", "26/12/2026", ["Textos de las 1.315 cartas de jugador en español: todas las cajas oficiales, los mazos de inicio y los proyectos de ALeP. Si la imagen de una carta no está disponible (por ejemplo, sin conexión), ves su ficha en español al tocarla y en la galería del mazo, con el original en inglés a un toque. Es una traducción no oficial hecha por The HAVEN, con un enlace para reportar errores.", "Uso sin conexión: la primera vez que abres la app con conexión se descargan solas sus imágenes (mapa, temas, iconos, ciclos y cartas de campaña en español, unos 13 MB una sola vez) y se conservan entre versiones. Un aviso te dice cuándo está lista, y la guía muestra el estado en «Estado de este teléfono».", "La lista de cartas de RingsDB se guarda en el dispositivo y se renueva sola cada semana, aunque no importes mazos.", "Las imágenes de cartas de DragnCards (en español) se guardan como las de RingsDB: disponibles sin conexión y borrables desde Ajustes.", "«Borrar imágenes de cartas guardadas»: botón con contorno rojo y confirmación («Sí, borrar imágenes» o «Cancelar»). «Cuánto ocupa» explica qué ocupa la app y qué borra ese botón.", "Dropbox sincroniza también el tema elegido. El modo claro u oscuro sigue siendo de cada dispositivo.", "Créditos: añadida la traducción de los textos de cartas.", "Desde esta versión, los números cambian así: 3.1, 3.2… para novedades y 3.0.1, 3.0.2… para arreglos pequeños. El historial anterior se ha agrupado por días."]],
 ["2.5", "25/12/2026", ["Recuento de la misión por jugador: con dos o más jugadores (también a dos manos), cada uno suma su Voluntad y arriba se ve el total. Se saltan los eliminados. Gracias a Edgar por la idea.", "Botón «Igual que la ronda anterior» para repetir la Voluntad de cada jugador.", "Al tener éxito en la misión, explica dónde van las fichas de progreso: primero al lugar activo hasta explorarlo y el resto a la carta de misión (con un texto propio cuando es 1 ficha)."]],
@@ -1399,6 +1400,120 @@ async function shareGame(id){
   const can=navigator.canShare&&navigator.canShare({files:[file]});
   $('#shmsg').textContent=can?'Tócala para guardarla o pulsa Compartir para mandarla por WhatsApp, Telegram…':'Mantén pulsada la imagen para guardarla o usa Descargar.';
   $('#shbox').innerHTML=`<img src="${SHARE.url}" alt="Tarjeta de la partida" style="width:100%;border-radius:12px;display:block;margin-bottom:10px"><div class="bar" style="margin:0 0 12px">${can?'<button type="button" class="pri" data-act="sh-go">Compartir</button>':''}<a class="btn" href="${SHARE.url}" download="${name}">Descargar</a></div>`;
+}
+/* ---- Carta del mazo (imprimible, tamaño carta 63×88 mm) ---- */
+const loadIm=src=>new Promise(res=>{if(!src)return res(null);const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
+async function deckCard(d){
+  if(!CARDDB)try{await cardsDB()}catch(e){}
+  const W=744,H=1039,CZ="'Cinzel',Georgia,serif",AS="'Alegreya Sans',system-ui,sans-serif";
+  try{await Promise.all(['700 60px Cinzel','400 60px Cinzel','700 40px "Alegreya Sans"','400 40px "Alegreya Sans"','italic 400 40px "Alegreya Sans"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const GOLD='#e9b85c',CREAM='#f4ead3',MUT='#b9c7b4';
+  const hs=(d.heroes&&d.heroes.length?d.heroes:splitH(d.heroesText).map(n=>({name:n}))).slice(0,4);
+  const list=d.list||[],main=list.filter(c=>c.type!=='hero'&&c.type!=='side'),side=list.filter(c=>c.type==='side');
+  const sp={};for(const c of main){const x=c.code&&CARDDB&&CARDDB.get(c.code);const s=x&&x.sphere_code;if(s&&SPH[s])sp[s]=(sp[s]||0)+c.n}
+  const dom=Object.entries(sp).sort((a,b)=>b[1]-a[1])[0];const dc=dom?SPH[dom[0]]:(hs[0]&&SPH[hs[0].sphere])||GOLD;
+  let miss=false;
+  const base=(x)=>{const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0e1f22');bg.addColorStop(.6,'#13302a');bg.addColorStop(1,'#0b1a14');x.fillStyle=bg;x.fillRect(0,0,W,H);
+    const gl=x.createRadialGradient(W/2,300,10,W/2,300,520);gl.addColorStop(0,dc+'55');gl.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gl;x.fillRect(0,0,W,H);
+    x.strokeStyle='rgba(233,184,92,.8)';x.lineWidth=3;x.strokeRect(26,26,W-52,H-52);x.strokeStyle='rgba(233,184,92,.35)';x.lineWidth=1.5;x.strokeRect(38,38,W-76,H-76);
+    x.fillStyle=GOLD;[[26,26],[W-26,26],[26,H-26],[W-26,H-26]].forEach(([a,b])=>dia(x,a,b,9));x.textAlign='center';x.textBaseline='alphabetic'};
+  const dia=(x,cx,cy,r)=>{x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r,cy);x.lineTo(cx,cy+r);x.lineTo(cx-r,cy);x.closePath();x.fill()};
+  const rule=(x,y)=>{x.strokeStyle='rgba(233,184,92,.5)';x.lineWidth=2;x.beginPath();x.moveTo(W/2-170,y);x.lineTo(W/2-14,y);x.moveTo(W/2+14,y);x.lineTo(W/2+170,y);x.stroke();x.fillStyle=GOLD;dia(x,W/2,y,7)};
+  const label=(x,t,y)=>{x.font=`700 22px ${CZ}`;x.fillStyle=GOLD;x.letterSpacing='4px';x.fillText(t,W/2,y);x.letterSpacing='0px'};
+  const foot=(x)=>{x.font=`700 18px ${CZ}`;x.fillStyle='rgba(244,234,211,.75)';x.fillText('EL LIBRO ROJO',W/2,H-72);x.font=`400 17px ${AS}`;x.fillStyle=MUT;x.fillText('librorojo.quest',W/2,H-50)};
+  const title=(x,y,max)=>{const nm=d.name||'Mazo';let fs=46,L;do{x.font=`700 ${fs}px ${CZ}`;L=wrapText(x,nm,W-130);fs-=2}while((L.length>2||L.some(l=>x.measureText(l).width>W-130))&&fs>26);
+    x.fillStyle=CREAM;L.slice(0,max).forEach(l=>{x.fillText(l,W/2,y);y+=fs+10});return y};
+  // ---- anverso
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');base(x);
+  label(x,'MAZO PRINCIPAL',92);let y=title(x,150,2);rule(x,y+2);y+=34;
+  if(hs.length){const n=hs.length,r=n<=2?92:n===3?84:66,colW=(W-110)/Math.max(n,1),cy=y+r;
+    for(let i=0;i<n;i++){const h=hs[i],cx=55+colW*(i+.5);
+      x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();x.fillStyle=SPH[h.sphere]||'#3c5a4a';x.fill();x.clip();
+      const im=await heroImgFor(h);
+      if(im){const s=im.width*.68,sx=im.width*.64-s/2,sy=im.height*.30-s/2;x.drawImage(im,sx,sy,s,s,cx-r,cy-r,2*r,2*r)}
+      else{miss=true;x.fillStyle='rgba(255,255,255,.92)';x.font=`700 ${Math.round(r*.9)}px ${CZ}`;x.fillText((h.name||'?')[0],cx,cy+r*.32)}
+      x.restore();x.strokeStyle=SPH[h.sphere]||GOLD;x.lineWidth=5;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
+      x.font=`700 24px ${AS}`;x.fillStyle=CREAM;wrapText(x,h.name||'',colW-12).slice(0,2).forEach((l,k)=>x.fillText(l,cx,cy+r+34+k*26))}
+    y=cy+r+34+26+36}
+  // amenaza
+  const thr=d.threat||hs.reduce((a,h)=>a+(+h.threat||0),0);
+  if(thr){const ic=await loadIm(QIC.t||QDEF.t);x.font=`700 70px ${CZ}`;const tw=x.measureText(String(thr)).width,iw=ic?62:0,tot=iw+(ic?12:0)+tw;let tx=W/2-tot/2;
+    if(ic){x.save();x.shadowColor='rgba(244,234,211,.55)';x.shadowBlur=12;x.drawImage(ic,tx,y-2,iw,iw);x.restore()}x.fillStyle=GOLD;x.textAlign='left';x.fillText(String(thr),tx+iw+(ic?12:0),y+56);x.textAlign='center';
+    x.font=`400 20px ${AS}`;x.fillStyle=MUT;x.fillText('amenaza inicial',W/2,y+86);y+=124}
+  // esferas
+  const se=Object.entries(sp).sort((a,b)=>b[1]-a[1]),tot=se.reduce((a,e)=>a+e[1],0);
+  if(tot){const bx=90,bw=W-180;let cx=bx;x.save();x.beginPath();x.roundRect(bx,y,bw,16,8);x.clip();for(const [s,n] of se){const w=bw*n/tot;x.fillStyle=SPH[s];x.fillRect(cx,y,w+1,16);cx+=w}x.restore();
+    y+=30;const ics=await Promise.all(se.map(([s])=>loadIm(SPI[s]?`esferas/${SPI[s]}.png`:'')));x.font=`700 22px ${AS}`;
+    const items=se.map(([s,n],i)=>({ic:ics[i],t:String(n),w:(ics[i]?30:14)+6+x.measureText(String(n)).width}));const gap=26,tw=items.reduce((a,o)=>a+o.w,0)+gap*(items.length-1);let ix=W/2-tw/2;
+    const tint=(im,c)=>{const t=document.createElement('canvas');t.width=t.height=60;const q=t.getContext('2d');q.drawImage(im,0,0,60,60);q.globalCompositeOperation='source-in';q.fillStyle=c;q.fillRect(0,0,60,60);return t};
+    x.textAlign='left';items.forEach((o,i)=>{if(o.ic)x.drawImage(tint(o.ic,SPH[se[i][0]]),ix,y,30,30);else{x.fillStyle=SPH[se[i][0]];x.beginPath();x.arc(ix+7,y+15,7,0,7);x.fill()}x.fillStyle=CREAM;x.fillText(o.t,ix+(o.ic?30:14)+6,y+23);ix+=o.w+gap});x.textAlign='center';y+=56}
+  // tipos
+  const TL={ally:'Aliados',attachment:'Vinculadas',event:'Eventos',quest:'Misiones sec.',contract:'Contrato',treasure:'Tesoros',other:'Otras'};
+  const ty=Object.keys(TL).map(k=>[k,main.filter(c=>c.type===k).reduce((a,c)=>a+c.n,0)]).filter(e=>e[1]).slice(0,4);
+  const total=main.reduce((a,c)=>a+c.n,0)||+d.cards||0;
+  if(ty.length){const gap=14,bw=Math.min(150,(W-120-gap*(ty.length-1))/ty.length),tw=bw*ty.length+gap*(ty.length-1);let bx=W/2-tw/2;const bh=Math.min(112,H-176-y);
+    if(bh>=64){ty.forEach(([k,n])=>{x.fillStyle='rgba(255,255,255,.07)';x.beginPath();x.roundRect(bx,y,bw,bh,14);x.fill();x.strokeStyle='rgba(233,184,92,.35)';x.lineWidth=1.5;x.stroke();
+      x.font=`700 44px ${CZ}`;x.fillStyle=GOLD;x.fillText(String(n),bx+bw/2,y+bh*.52);x.font=`400 ${bw<120?17:19}px ${AS}`;x.fillStyle=MUT;x.fillText(TL[k],bx+bw/2,y+bh-18);bx+=bw+gap});y+=bh+16}}
+  if(total){x.font=`italic 400 22px ${AS}`;x.fillStyle=CREAM;x.fillText(`${total} cartas${side.length?' · banquillo aparte':''}`,W/2,Math.min(y+22,H-118))}
+  foot(x);
+  // ---- reverso (banquillo)
+  let back=null;
+  if(side.length){back=document.createElement('canvas');back.width=W;back.height=H;const z=back.getContext('2d');base(z);
+    label(z,'BANQUILLO · SIDE',92);z.font=`italic 400 26px ${AS}`;z.fillStyle=MUT;let nm=d.name||'';while(z.measureText(nm).width>W-140&&nm.length>4)nm=nm.slice(0,-2);if(nm!==(d.name||''))nm=nm.trim()+'…';z.fillText(nm,W/2,134);
+    const sn=side.reduce((a,c)=>a+c.n,0);z.font=`700 96px ${CZ}`;const g=z.createLinearGradient(0,170,0,260);g.addColorStop(0,'#ffe3a0');g.addColorStop(1,'#c98f2e');z.fillStyle=g;z.fillText(String(sn),W/2,262);
+    z.font=`400 22px ${AS}`;z.fillStyle=MUT;z.fillText(sn===1?'carta':'cartas',W/2,296);rule(z,330);
+    const lh=34,maxL=Math.floor((H-130-372)/lh),rows=side.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||''));const show=rows.length>maxL?rows.slice(0,maxL-1):rows;
+    let ly=380;z.textAlign='left';for(const c of show){const xx=c.code&&CARDDB&&CARDDB.get(c.code);const s=xx&&xx.sphere_code;z.fillStyle=SPH[s]||'rgba(244,234,211,.4)';z.beginPath();z.arc(96,ly-8,6,0,7);z.fill();
+      z.font=`700 24px ${AS}`;z.fillStyle=GOLD;z.fillText(c.n+'×',114,ly);z.font=`400 24px ${AS}`;z.fillStyle=CREAM;let t=c.name||'';while(z.measureText(t).width>W-240&&t.length>4)t=t.slice(0,-2);if(t!==c.name)t=t.trim()+'…';z.fillText(t,152,ly);ly+=lh}
+    if(show.length<rows.length){z.font=`italic 400 22px ${AS}`;z.fillStyle=MUT;z.fillText(`y ${rows.length-show.length} más…`,114,ly)}
+    z.textAlign='center';foot(z)}
+  return{front:cv,back,miss};
+}
+/* PDF A4 mínimo con imágenes JPEG, para imprimir a tamaño real */
+async function deckPdf(front,back){
+  const jp=async cv=>new Uint8Array(await (await new Promise(r=>cv.toBlob(r,'image/jpeg',.93))).arrayBuffer());
+  const ims=[await jp(front)];if(back)ims.push(await jp(back));
+  const mm=v=>v*72/25.4,PW=595.28,PH=841.89,cw=mm(63),ch=mm(88),n=ims.length,x0=(PW-cw*n)/2,y0=PH-mm(30)-ch;
+  const f=v=>(+v.toFixed(2)).toString();let cs='';
+  ims.forEach((_,i)=>{cs+=`q ${f(cw)} 0 0 ${f(ch)} ${f(x0+i*cw)} ${f(y0)} cm /Im${i} Do Q\n`});
+  // marcas de corte
+  cs+='0.4 w 0 0 0 RG\n';const L=mm(5),G=mm(1.5),xs=[x0,x0+cw*n],ys=[y0,y0+ch];
+  for(const xx of xs)for(const yy of ys){const dx=xx===x0?-1:1,dy=yy===y0?-1:1;cs+=`${f(xx+dx*G)} ${f(yy)} m ${f(xx+dx*(G+L))} ${f(yy)} l S ${f(xx)} ${f(yy+dy*G)} m ${f(xx)} ${f(yy+dy*(G+L))} l S\n`}
+  if(n>1){const fx=x0+cw;cs+=`[3 3] 0 d ${f(fx)} ${f(y0+ch+G)} m ${f(fx)} ${f(y0+ch+G+L)} l S ${f(fx)} ${f(y0-G)} m ${f(fx)} ${f(y0-G-L)} l S [] 0 d\n`}
+  const tx=n>1?'Recorta por las marcas y dobla por la línea central: el anverso mira al mazo principal y el reverso al banquillo.':'Recorta por las marcas. Imprime al 100 % (tamaño real), sin ajustar a la página.';
+  const t2=n>1?'Imprime al 100 % (tamaño real), sin ajustar a la página. Cabe en una funda estándar.':'Cabe en una funda estándar de carta.';
+  const enc=s=>s.replace(/[\\()]/g,m=>'\\'+m);
+  cs+=`BT /F1 10 Tf 0.25 g ${f(mm(20))} ${f(y0-mm(14))} Td (${enc(tx)}) Tj 0 -14 Td (${enc(t2)}) Tj ET\n`;
+  const lat=s=>{const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);b[i]=c<256?c:63}return b};
+  const parts=[],off=[];let len=0;const push=b=>{if(typeof b==='string')b=lat(b);parts.push(b);len+=b.length};
+  const obj=(i,body,stream)=>{off[i]=len;push(`${i} 0 obj\n${body}\n`);if(stream){push('stream\n');push(stream);push('\nendstream\n')}push('endobj\n')};
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const xo=ims.map((_,i)=>`/Im${i} ${6+i} 0 R`).join(' ');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 5 0 R >> /XObject << ${xo} >> >> /Contents 4 0 R >>`);
+  const cb=lat(cs);obj(4,`<< /Length ${cb.length} >>`,cb);obj(5,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  ims.forEach((b,i)=>obj(6+i,`<< /Type /XObject /Subtype /Image /Width ${front.width} /Height ${front.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${b.length} >>`,b));
+  const nObj=6+ims.length,xr=len;let t=`xref\n0 ${nObj}\n0000000000 65535 f \n`;for(let i=1;i<nObj;i++)t+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+  push(t+`trailer\n<< /Size ${nObj} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+let DCARD=null;
+async function shareDeckCard(id){
+  const d=S.decks[id];if(!d)return;
+  openSheet(`<h2>Carta del mazo</h2><p class="mut" id="dcmsg">Preparando la carta…</p><div id="dcbox"></div><div class="foot"><button type="button" data-act="close">Cerrar</button></div>`,'share');
+  const r=await deckCard(d);const nm=(d.name||'mazo').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,40)||'mazo';
+  const png=cv=>new Promise(res=>cv.toBlob(res,'image/png'));
+  const fb=await png(r.front),bb=r.back?await png(r.back):null,pdf=await deckPdf(r.front,r.back);
+  const files=[new File([fb],`carta-${nm}.png`,{type:'image/png'})];if(bb)files.push(new File([bb],`carta-${nm}-banquillo.png`,{type:'image/png'}));
+  const pf=new File([pdf],`carta-${nm}.pdf`,{type:'application/pdf'});
+  DCARD={files,pdf:pf,urls:[URL.createObjectURL(fb),bb&&URL.createObjectURL(bb),URL.createObjectURL(pdf)]};
+  const canF=navigator.canShare&&navigator.canShare({files}),canP=navigator.canShare&&navigator.canShare({files:[pf]});
+  const m=$('#dcmsg');if(!m)return;
+  m.innerHTML=`Tamaño carta (63 × 88 mm), para llevarla en una funda junto al mazo.${r.back?' El reverso muestra el banquillo: imprime el PDF, recórtala y dóblala por la mitad.':''}`;
+  $('#dcbox').innerHTML=`${r.miss?`<p class="warn">${navigator.onLine?'No se pudieron cargar algunos retratos de héroes: en su lugar va la inicial. Prueba de nuevo en un rato.':'Sin conexión: los retratos de héroes que no estaban guardados en el teléfono salen con la inicial. Vuelve a generar la carta cuando tengas internet.'}</p>`:''}
+  <div class="dcprev"><img src="${DCARD.urls[0]}" alt="Anverso: mazo principal">${r.back?`<img src="${DCARD.urls[1]}" alt="Reverso: banquillo">`:''}</div>
+  <div class="bar" style="margin:10px 0 6px">${canP?'<button type="button" class="pri" data-act="dc-pdf">Imprimir (PDF)</button>':`<a class="btn pri" href="${DCARD.urls[2]}" download="${pf.name}">Imprimir (PDF)</a>`}${canF?'<button type="button" data-act="dc-share">Compartir imagen</button>':`<a class="btn" href="${DCARD.urls[0]}" download="${files[0].name}">Descargar imagen</a>`}</div>
+  <p class="sub" style="margin:4px 0 0">Al imprimir, elige tamaño real o 100 %, sin «Ajustar a la página». Los retratos salen de las imágenes de RingsDB: sin conexión solo aparecen los que ya estén guardados en el teléfono.</p>`;
 }
 /* ---- Diario de campaña en imagen ---- */
 async function campCard(c){
@@ -1595,7 +1710,7 @@ function guideHtml(){
   <li><b>Android:</b> abre <span class="mut">librorojo.quest</span> en <b>Chrome</b> → menú ⋮ → <b>Instalar app</b> (o Añadir a pantalla de inicio).</li>
   <li><b>Importante:</b> la versión del navegador y la app instalada guardan sus datos por separado. Si ya habías registrado algo en el navegador, descarga una copia de seguridad allí (Ajustes → Copia de seguridad y sincronización) y cárgala en la app instalada.</li></ul>
   <h4>Cómo se usa</h4><ol>
-  <li><b>Mazos:</b> importa tus mazos pegando su enlace de RingsDB. Valen los publicados (ringsdb.com/decklist/…) y los no publicados (ringsdb.com/deck/view/…) si su autor tiene activado «Share my decks» en RingsDB; si no, escribe los héroes o pega la lista a mano). Verás los retratos de los héroes; al tocar uno se abre la carta completa. Para sustituir un héroe, en Editar busca el nuevo (vale con parte del nombre o con errores) y elige a quién reemplaza. «Actualizar» recarga el mazo desde RingsDB y descarta los cambios hechos aquí. Cada mazo muestra sus esferas; «Ver galería de cartas» enseña todas sus cartas en grande (desliza para pasar de una a otra), y con la ☆ lo marcas como favorito para que salga primero.</li>
+  <li><b>Mazos:</b> importa tus mazos pegando su enlace de RingsDB. Valen los publicados (ringsdb.com/decklist/…) y los no publicados (ringsdb.com/deck/view/…) si su autor tiene activado «Share my decks» en RingsDB; si no, escribe los héroes o pega la lista a mano). Verás los retratos de los héroes; al tocar uno se abre la carta completa. Para sustituir un héroe, en Editar busca el nuevo (vale con parte del nombre o con errores) y elige a quién reemplaza. «Actualizar» recarga el mazo desde RingsDB y descarta los cambios hechos aquí. Cada mazo muestra sus esferas; «Ver galería de cartas» enseña todas sus cartas en grande (desliza para pasar de una a otra), «Carta del mazo» crea una carta imprimible para llevar en la funda junto al mazo, con el banquillo en el reverso (los retratos de los héroes necesitan conexión si no están ya guardados), y con la ☆ lo marcas como favorito para que salga primero.</li>
   <li><b>Campañas:</b> crea la campaña con su ciclo, dificultad, jugadores y mazos. Dentro verás la ruta de escenarios, la reserva de campaña (ayudas y cargas), los héroes caídos, la penalización de amenaza y la puntuación acumulada, y el botón «Jugar el siguiente escenario», que deja la partida preparada en Jugar. «Compartir diario» crea una imagen con todo el registro de la campaña. Al sustituir un héroe de un mazo de la campaña (haya caído o no), la app te propone sumar +1 a la penalización. Las partidas sueltas no necesitan campaña.</li>
   <li><b>Jugar, antes de empezar:</b> elige escenario, campaña, modo de juego (solitario, a dos manos o de 2 a 4 jugadores) y mazos, revisa la ficha del escenario (resumen, conjuntos de encuentro, consejos y su lugar en el mapa) y sigue los pasos de preparación. En una partida de campaña verás la <b>carta de campaña</b> del escenario (preparación y resolución) y la reserva de ayudas y cargas. Si un mazo lleva un héroe caído en la campaña, verás un aviso en rojo. En los escenarios con la palabra clave Dire (The Black Gate Opens y Mount Doom) se avisa de que la eliminación sube a 99 de amenaza. «Iniciar partida» pone en marcha el cronómetro.</li>
   <li><b>Jugar, durante la partida:</b> avanza fase a fase con los pasos y ventanas de acción oficiales; toca un paso para ver qué hacer y márcalo al terminar. En la fase de Misión, el <b>Recuento de la misión</b> compara la Voluntad comprometida con la Amenaza en preparación y te dice cuántas fichas de progreso pones o cuánto sube la amenaza (con un botón para aplicarlo). Lleva la amenaza de cada jugador (con ±1 y un salto rápido, ±3 por defecto) y la ronda; la ficha ilustrada marca al jugador inicial, que aparece en grande al empezar cada ronda. <b>Toca el retrato de un héroe cuando muera</b> (☠). Un jugador queda fuera si llega al límite de amenaza (50, o el que fijes en «Jugadores») o si caen todos sus héroes: la app lo avisa, pasa la ficha de jugador inicial al siguiente y lo salta en las rondas siguientes. Arriba tienes la música, el <b>Glosario</b>, el <b>FAQ</b> en español, el <b>Mapa</b>, la <b>Carta de campaña</b> (en campañas) y el botón de pantalla siempre encendida.</li>
@@ -2094,6 +2209,9 @@ document.addEventListener('click',e=>{
   else if(a==='alb')albShow(+b.dataset.i);
   else if(a==='lb-close')albClose();
   else if(a==='d-gal')deckGal(b.dataset.id);
+  else if(a==='d-card')shareDeckCard(b.dataset.id);
+  else if(a==='dc-pdf'){if(DCARD)navigator.share({files:[DCARD.pdf],title:'Carta del mazo'}).catch(()=>{})}
+  else if(a==='dc-share'){if(DCARD)navigator.share({files:DCARD.files,title:'Carta del mazo'}).catch(()=>{})}
   else if(a==='s-fav'){const n=b.dataset.scn;if(SFAV.has(n))SFAV.delete(n);else SFAV.add(n);saveSFav();const on=SFAV.has(n);document.querySelectorAll('.sstar').forEach(x=>{if(x.dataset.scn===n){x.textContent=on?'★':'☆';x.setAttribute('aria-pressed',on)}});if(!$('#sheet')||$('#sheet').hidden||(S.view==='stats'&&S.sv==='scn'))render();toast(on?'Escenario añadido a favoritos':'Quitado de favoritos')}
   else if(a==='g-rate'){const F=b.closest('form'),h=F&&F.querySelector('[name=rate]');if(h){const v=b.dataset.v;h.value=h.value===v?'':v;F.querySelectorAll('[data-act=g-rate]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===h.value))}}
   else if(a==='d-fav'){const d=S.decks[b.dataset.id];if(d){const n={...d,fav:!d.fav,favAt:Date.now()};put('decks',n,true);render();toast(n.fav?'Mazo añadido a favoritos':'Quitado de favoritos')}}
