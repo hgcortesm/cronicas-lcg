@@ -1413,6 +1413,8 @@ async function deckCard(d){
   const sp={};for(const c of main){const x=c.code&&CARDDB&&CARDDB.get(c.code);const s=x&&x.sphere_code;if(s&&SPH[s])sp[s]=(sp[s]||0)+c.n}
   const dom=Object.entries(sp).sort((a,b)=>b[1]-a[1])[0];const dc=dom?SPH[dom[0]]:(hs[0]&&SPH[hs[0].sphere])||GOLD;
   let miss=false;
+  const tint=(im,c)=>{const t=document.createElement('canvas');t.width=t.height=60;const q=t.getContext('2d');q.drawImage(im,0,0,60,60);q.globalCompositeOperation='source-in';q.fillStyle=c;q.fillRect(0,0,60,60);return t};
+  const SIC={};await Promise.all([...new Set([...main,...side].map(c=>{const k=c.code&&CARDDB&&CARDDB.get(c.code);return k&&k.sphere_code}).filter(s=>s&&SPI[s]))].map(async s=>{const im=await loadIm(`esferas/${SPI[s]}.png`);if(im)SIC[s]=tint(im,SPH[s])}));
   const base=(x)=>{const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0e1f22');bg.addColorStop(.6,'#13302a');bg.addColorStop(1,'#0b1a14');x.fillStyle=bg;x.fillRect(0,0,W,H);
     const gl=x.createRadialGradient(W/2,300,10,W/2,300,520);gl.addColorStop(0,dc+'55');gl.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gl;x.fillRect(0,0,W,H);
     x.strokeStyle='rgba(233,184,92,.8)';x.lineWidth=3;x.strokeRect(26,26,W-52,H-52);x.strokeStyle='rgba(233,184,92,.35)';x.lineWidth=1.5;x.strokeRect(38,38,W-76,H-76);
@@ -1445,7 +1447,6 @@ async function deckCard(d){
   if(tot){const bx=90,bw=W-180;let cx=bx;x.save();x.beginPath();x.roundRect(bx,y,bw,16,8);x.clip();for(const [s,n] of se){const w=bw*n/tot;x.fillStyle=SPH[s];x.fillRect(cx,y,w+1,16);cx+=w}x.restore();
     y+=30;const ics=await Promise.all(se.map(([s])=>loadIm(SPI[s]?`esferas/${SPI[s]}.png`:'')));x.font=`700 22px ${AS}`;
     const items=se.map(([s,n],i)=>({ic:ics[i],t:String(n),w:(ics[i]?30:14)+6+x.measureText(String(n)).width}));const gap=26,tw=items.reduce((a,o)=>a+o.w,0)+gap*(items.length-1);let ix=W/2-tw/2;
-    const tint=(im,c)=>{const t=document.createElement('canvas');t.width=t.height=60;const q=t.getContext('2d');q.drawImage(im,0,0,60,60);q.globalCompositeOperation='source-in';q.fillStyle=c;q.fillRect(0,0,60,60);return t};
     x.textAlign='left';items.forEach((o,i)=>{if(o.ic)x.drawImage(tint(o.ic,SPH[se[i][0]]),ix,y,30,30);else{x.fillStyle=SPH[se[i][0]];x.beginPath();x.arc(ix+7,y+15,7,0,7);x.fill()}x.fillStyle=CREAM;x.fillText(o.t,ix+(o.ic?30:14)+6,y+23);ix+=o.w+gap});x.textAlign='center';y+=56}
   // tipos
   const TL={ally:'Aliados',attachment:'Vinculadas',event:'Eventos',quest:'Misiones sec.',contract:'Contrato',treasure:'Tesoros',other:'Otras'};
@@ -1470,8 +1471,8 @@ async function deckCard(d){
     z.textAlign='left';const cw=cols[1].length?colW:W-144;
     cols.forEach((col,ci)=>{let yy=top,first=true;const x0=cx0[ci];for(const o of col){
       if(o.h){if(!first)yy+=fs*.35;z.font=`700 ${fs*.82}px ${CZ}`;z.fillStyle=o.h.startsWith('Banquillo')?'#f08a63':o.sub?'rgba(233,184,92,.7)':GOLD;z.fillText(o.h.toUpperCase(),x0,yy+fs*1.05);yy+=fs*1.4}
-      else{const c=o.c,xx=c.code&&CARDDB&&CARDDB.get(c.code),s=xx&&xx.sphere_code;z.fillStyle=SPH[s]||'rgba(244,234,211,.4)';z.beginPath();z.arc(x0+fs*.25,yy+fs*.62,fs*.22,0,7);z.fill();
-        z.font=`700 ${fs}px ${AS}`;z.fillStyle=GOLD;z.textAlign='right';z.fillText(c.n+'×',x0+fs*1.95,yy+fs*.95);z.textAlign='left';const nx=x0+fs*2.25;z.font=`400 ${fs}px ${AS}`;z.fillStyle=CREAM;
+      else{const c=o.c,xx=c.code&&CARDDB&&CARDDB.get(c.code),s=xx&&xx.sphere_code;if(SIC[s])z.drawImage(SIC[s],x0-fs*.12,yy+fs*.12,fs*.9,fs*.9);else{z.fillStyle=SPH[s]||'rgba(244,234,211,.4)';z.beginPath();z.arc(x0+fs*.32,yy+fs*.6,fs*.22,0,7);z.fill()}
+        z.font=`700 ${fs}px ${AS}`;z.fillStyle=GOLD;z.textAlign='right';z.fillText(c.n+'×',x0+fs*2.15,yy+fs*.95);z.textAlign='left';const nx=x0+fs*2.45;z.font=`400 ${fs}px ${AS}`;z.fillStyle=CREAM;
         let t=c.name||'';const mw=cw-(nx-x0)-4;if(z.measureText(t).width>mw){while(z.measureText(t+'…').width>mw&&t.length>3)t=t.slice(0,-1);t=t.trim()+'…'}z.fillText(t,nx,yy+fs*.95);yy+=fs*1.32}
       first=false}});
     z.textAlign='center';foot(z)}
