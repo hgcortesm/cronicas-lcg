@@ -803,7 +803,7 @@ const STEPS=[
 ['Combate','Ventana de acción','Fin del ataque del jugador.','','jug'],
 ['Combate','Fin de la fase de Combate','Se descartan todas las cartas de Sombra.'],
 ['Recuperación','Preparar todas las cartas','Se preparan todas las cartas agotadas.'],
-['Recuperación','Aumentar la Amenaza','Cada jugador aumenta su amenaza en 1.'],
+['Recuperación','Aumentar la Amenaza','Cada jugador aumenta su amenaza en 1. La app lo hace sola al pasar a la siguiente ronda: no la subas a mano.'],
 ['Recuperación','Pasar la ficha de jugador inicial','La ficha pasa al siguiente jugador en el sentido de las agujas del reloj.'],
 ['Recuperación','Ventana de acción','Fin de la ronda.']];
 const TOPEN=new Set();
@@ -1042,7 +1042,7 @@ function turnView(){
   const steps=STEPS.map((x,i)=>[x,i]).filter(([x])=>x[0]===ph);
   const one=([x,i])=>{const win=x[1]==='Ventana de acción',ck=T.chk.includes(i);
     const who=x[3]&&T.n>1?`<div class="ord">${order.map((o,k)=>`<span style="--c:${PCOL[o]}">${esc(tName(o))}${dk(o)&&dk(o)!==tName(o)?` · ${esc(dk(o))}`:''}</span>${k<order.length-1?'<em>→</em>':''}`).join('')}</div>`:'';
-    const extra=x[1]==='Aumentar la Amenaza'?'<p class="tip">Se suma +1 a todos al pasar a la siguiente ronda.</p>':'';
+    const extra=x[1]==='Aumentar la Amenaza'?'<p class="tip"><b>No la subas a mano:</b> la app suma +1 a la amenaza de cada jugador cuando pasas a la siguiente ronda.</p>':'';
     return win&&WHELP[i]?`<details class="srow win wd${ck?' ck':''}" data-k="s${i}"${TOPEN.has('s'+i)?' open':''}><summary><button class="tick" data-act="t-chk" data-i="${i}" aria-pressed="${ck}" aria-label="Marcar ventana de acción">${ck?'✓':''}</button><span>Ventana de acción${x[2]?` <span class="mut">· ${esc(x[2])}</span>`:''}</span></summary>${whelp(WHELP[i])}</details>`:win?`<div class="srow win${ck?' ck':''}"><button class="tick" data-act="t-chk" data-i="${i}" aria-pressed="${ck}" aria-label="Marcar ventana de acción">${ck?'✓':''}</button><span>Ventana de acción${x[2]?` <span class="mut">· ${esc(x[2])}</span>`:''}</span></div>`
     :`<details class="srow${ck?' ck':''}" data-k="s${i}"${TOPEN.has('s'+i)?' open':''}><summary><button class="tick" data-act="t-chk" data-i="${i}" aria-pressed="${ck}" aria-label="Marcar paso">${ck?'✓':''}</button><span>${esc(x[1])}</span></summary><p>${esc(x[3]&&T.n>1?x[3]:x[2])}</p>${who}${extra}${shelp(x[1],i)}</details>`};
   const GR={ene:['Resolver ataques enemigos','Cada jugador, empezando por el inicial, resuelve uno a uno los ataques de los enemigos enfrentados con él. Repite estos pasos con cada enemigo.','Resuelve uno a uno los ataques de tus enemigos enfrentados. Repite estos pasos con cada enemigo.'],jug:['Resolver ataques de jugadores','Cada jugador, empezando por el inicial, puede atacar una vez a cada enemigo enfrentado con él. Repite estos pasos con cada ataque.','Puedes atacar una vez a cada enemigo enfrentado contigo. Repite estos pasos con cada ataque.']};
