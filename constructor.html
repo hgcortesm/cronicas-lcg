@@ -80,7 +80,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .stage{flex:1;position:relative;min-height:150px;overflow:hidden;container-type:size;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .sc{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;will-change:transform;scrollbar-width:none}
 .sc.mv{transition:transform .22s ease-out}
-.sc .pc{position:relative;width:min(100%,calc((100cqh - 6px)*.716));margin:0 auto;padding:0 4px}
+.sc .pc{position:relative;min-height:46px;width:min(100%,calc((100cqh - 6px)*.716));margin:0 auto;padding:0 4px}
 .sc .pc>img{display:block;width:100%;min-height:120px;border-radius:4.5% / 3.2%;-webkit-user-drag:none;pointer-events:none}
 .dt{padding:4px 14px 24px}
 .st{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.st span{background:var(--soft);border-radius:8px;padding:3px 8px;font-size:14px}.st b{margin-left:4px}
@@ -227,6 +227,9 @@ const CONC=[
  {h:/\bheal/,c:/\bheal/,w:3,l:n=>`Curación con ${n}`,e:/cura\p{L}*/u},
  {h:/discards? (?:\w+ )?(?:cards?|\d+ cards?)[^.]*hand/,c:/(?:your|his|their|a player's|any player's) discard pile/,w:2,l:n=>`Aprovecha los descartes de ${n}`,e:/pila de descartes?/},
  {h:/side quest/,c:/side quest/,w:4,l:n=>`Misiones secundarias con ${n}`,e:/misi[oó]n(?:es)? secundarias?/},
+ {h:/target enemies in the staging area/,c:/declare it as an attacker|(?:attached hero|that hero|that character|chosen hero) gets? \+\w+ \[attack\]/,w:5,l:n=>`Ataca en preparación con ${n}`,y:n=>`${n} puede golpear a un enemigo del área de preparación: si lo elimina, también quita su amenaza de la misión.`,e:/atacante|\[attack\]/},
+ {h:/spend \d+ resources? from [^.]*pool to ready/,c:/add \w+ (?:additional )?resources? to [^.]*(?:hero|pool)|collects? \d+ additional resource/,w:4,l:n=>`Recursos para ${n}`,y:n=>`${n} gasta recursos para prepararse y actuar otra vez.`,e:/recursos?/},
+ {h:/deal \d+ damage to each enemy/,c:/deal \w+ damage to (?:\w+ ){0,3}(?:enemy|enemies|attacking)/,w:3,l:n=>`Suma daño con ${n}`,y:n=>`Los enemigos llegan ya heridos por ${n}, y este daño los remata.`,e:/daño/},
  {h:/\bengag(?:e|es|ed)\b/,c:/\bengag(?:e|es|ed)\b/,w:1,l:n=>`Enfrentamientos con ${n}`,e:/enfrent\p{L}*/u},
 ];
 const READY=/\bready (?:attached|that|a|another|target|any|the chosen|1|one)(?: \w+)? ?(?:hero|character|ally)\b/;
@@ -243,15 +246,16 @@ function ctx(){
 let FACT=null; /* rasgos de personaje presentes en la base */
 function facts(){if(FACT)return FACT;const n={};for(const c of DB.values())if(c.type_code==='hero'||c.type_code==='ally')trs(c).forEach(t=>n[t]=(n[t]||0)+1);return FACT=Object.keys(n)}
 function syn(c){
-  const X=ctx();if(X.memo.has(c.code))return X.memo.get(c.code);
+  const X=ctx(),pk=Object.keys(D.picks).join();if(X.pk!==pk){X.pk=pk;X.memo.clear()}if(X.memo.has(c.code))return X.memo.get(c.code);
   const p=plain(c),ct=trs(c),R=[];let s=0,bad='';
-  const add=(w,l,en,es,h)=>{if(R.some(r=>r.l===l))return;s+=w;R.push({w,l,en,es,h})};
+  const add=(w,l,en,es,h,y)=>{if(R.some(r=>r.l===l))return;s+=w;R.push({w,l,en,es,h,y})};
   X.H.forEach(h=>{const n=base(h.name),nrx=word(n),hp=plain(h);
     if(nrx.test(p)&&fold(base(c.name))!==fold(n))add(10,`Combo con ${n}`,nrx,nrx);
     /* el texto del héroe pide un rasgo que esta carta tiene */
     const own=fold(n);const ht=hp.split(own).join(' ');
     const hit=ct.find(t=>mentions(ht,t));if(hit)add(6,`${n} la potencia`,null,null,{c:h,rx:trRx(hit),es:esRx(tName(hit))});
-    CONC.forEach(k=>{if(k.h.test(hp)&&(k.c.test(p)))add(k.w,k.l(n),k.c,k.e)});
+    CONC.forEach(k=>{if(k.h.test(hp)&&(k.c.test(p)))add(k.w,k.l(n),k.c,k.e,null,k.y&&k.y(n))});
+    const pq=putIn(h)&&enters(c)?rel1(h,c):null;if(pq)add(5,`Combo con ${n}`,pq.en,pq.es,null,pq.y);
     if(new RegExp('exhaust '+rxe(own)).test(hp)&&READY.test(p))add(3,`Prepara a ${n}`,READY,/prepar\p{L}*/u)});
   /* el texto de la carta menciona un rasgo de los héroes */
   Object.entries(X.tc).forEach(([t,n])=>{if(mentions(p,t))add((CLASE.has(t)?2:5)+n+(t===D.arq?3:0),`Sinergia: ${tName(t)}`,trRx(t),esRx(tName(t)))});
@@ -272,8 +276,52 @@ function syn(c){
       else if(ss.length&&heroOnly&&!tt.length&&!ss.some(x=>X.sp.has(x)))bad='Pide otra esfera'}}}
   /* habla de una facción ajena */
   if(!bad&&!R.length){const f=Object.keys(ARQ).find(t=>!CLASE.has(t)&&!X.tc[t]&&t!==D.arq&&mentions(p,t));if(f)s-=4}
+  /* combos con lo que ya llevas en el mazo */
+  let dk=0;const cb=[];for(const k in D.picks){if(k===c.code)continue;const o=DB.get(k),q=o&&rel(c,o);if(q)cb.push({...q,o})}
+  cb.sort((a,b)=>b.w-a.w).slice(0,3).forEach(q=>{const w=Math.min(q.w,12-dk);dk+=w;s+=w;R.push({w:q.w+2,l:`Combo con ${q.o.name}`,en:q.en,es:q.es,y:q.y})});
   if(bad)s-=20;
   R.sort((a,b)=>b.w-a.w);const r={s,R,bad};X.memo.set(c.code,r);return r}
+
+/* ===== Combos entre dos cartas =====
+   Reglas propias sobre el texto; las ideas de partida están en «Fuentes consultadas» (Lista). */
+const self=c=>c._s||(c._s=rxe(fold(base(c.name))));
+const enters=c=>c._e??(c._e=c.type_code==='ally'&&new RegExp(`after ${self(c)} (?:enters|leaves|enters or leaves)[^.]{0,12} play`).test(plain(c)));
+const selfOut=c=>c._o??(c._o=c.type_code==='ally'&&new RegExp(`(?:discard|sacrifice) ${self(c)}(?: from play)? to `).test(plain(c)));
+/* carta que pone aliados en juego sin jugarlos */
+const putIn=c=>c._i!==undefined?c._i:(c._i=(()=>{const p=plain(c),m=p.match(/put[^.]*\b(?:ally|allies)\b[^.]*into play|puts? (?:that|the chosen) ally into play/);if(!m||c.type_code==='contract')return null;
+  return{cl:[...p.matchAll(/([\p{L}\[\]-]+) (?:ally|allies)\b/gu)].map(x=>x[1]).join(' , '),free:!/cost of x|total cost/.test(p),tmp:/end of the (?:phase|round)[^]*return/.test(p)}})());
+const canPut=(a,b)=>{const q=putIn(a);if(!q||b.type_code!=='ally')return null;const tt=facts().filter(t=>mentions(q.cl,t)),ss=q.cl.match(/leadership|tactics|spirit|lore/g);
+  if(tt.length&&!tt.some(t=>trs(b).includes(t)))return null;if(ss&&!ss.includes(b.sphere_code))return null;return q};
+const ITEM=['song','trap','weapon','armor','mount','pipe','signal','ring','artifact','instrument','spell','staff','record','title','skill','gift'];
+const caps=c=>c._c||(c._c=String(c.text||'').replace(/<[^>]+>/g,''));
+const wants=(a,t)=>new RegExp(`(?<![\\p{L}])${t[0].toUpperCase()+t.slice(1)}s?(?![\\p{L}])`,'u').test(caps(a).split(a.name).join(' '));
+const EN=/(?:enters|leaves)[^.]* play/,ESN=/(?:entr\p{L}* en|abandon\p{L}* el|sal\p{L}* del) juego/u;
+function rel1(a,b){const an=a.name,bn=b.name,pa=plain(a);
+  const q=canPut(a,b);
+  if(q&&enters(b))return{w:6+(q.free?Math.min(4,Math.max(0,cost0(b)<9?cost0(b)-1:0)):0),y:`${an} pone en juego a ${bn} sin jugarlo, y su efecto se activa igual.${q.tmp?' Después vuelve a tu mano y puedes repetirlo.':''}`,en:EN,es:ESN};
+  if(q&&q.free&&/^\d+$/.test(b.cost)&&+b.cost>=4)return{w:3+(+b.cost>=5?1:0),y:`${an} pone en juego a ${bn} sin pagar su coste de ${b.cost}.`};
+  if(/after an? ally[^.]*leaves play/.test(pa)){if(putIn(b)?.tmp)return{w:6,y:`Con ${bn} un aliado abandona el juego al final de la fase, y eso activa ${an}.`,en:EN,es:ESN};if(selfOut(b))return{w:4,y:`${bn} se descarta por su propio efecto, y eso activa ${an}.`,en:EN,es:ESN}}
+  if(/attach to an enemy engaged/.test(pa)&&b.type_code==='ally'&&enters(b)&&/engage that enemy/.test(plain(b)))return{w:6,y:`${bn} trae al enemigo antes de que ataque, y ${an} se le puede vincular a tiempo.`,en:/engage\w*/,es:/enfrent\p{L}*/u};
+  if(word(base(bn)).test(pa)&&fold(base(an))!==fold(base(bn))&&base(bn).length>3)return{w:8,y:`El texto de ${an} nombra a ${bn}.`,en:word(base(bn)),es:word(base(bn))};
+  const t=trs(b).find(t=>ITEM.includes(t)&&wants(a,t));
+  if(t&&!/attach to/.test((pa.match(new RegExp('[^.]*\\b'+t))||[''])[0]))return{w:4,y:`${an} aprovecha las cartas de ${tName(t)}, como ${bn}.`,en:trRx(t),es:esRx(tName(t))};
+  return null}
+const rel=(a,b)=>{const x=rel1(a,b),y=rel1(b,a);return x&&y?(x.w>=y.w?x:y):x||y};
+/* Parejas de héroes: por texto, por rasgo o anotadas a mano (código + código) */
+const PAR=[['01001','01002','Théodred da un recurso a Aragorn al ir a la misión, y con él Aragorn se prepara.'],
+ ['01001','01004','Aragorn defiende también por otro jugador y Gimli se encarga del ataque.'],
+ ['01004','01005','Dos buenos atacantes: Gimli pega más fuerte cuanto más herido está y Legolas llega a los enemigos de otros jugadores.'],
+ ['01005','01010','Denethor defiende y Legolas remata, que además da progreso en la misión.'],
+ ['01005','01007','Se reparten el trabajo: Éowyn a la misión y Legolas al combate.'],
+ ['01002','01007','Éowyn lleva la misión y Théodred le aporta recursos al acompañarla.'],
+ ['01008','01010','Denethor mira lo que viene y Eleanor cancela la Traición que haga daño.'],
+ ['01010','01012','Beravor roba cartas mientras Denethor defiende o vigila el mazo de Encuentros.'],
+ ['01008','01012','Apoyo con amenaza baja: Beravor da cartas y Eleanor corta las Traiciones.']];
+function relH(a,b){if(fold(base(a.name))===fold(base(b.name)))return null;const m=PAR.find(p=>p.includes(a.code)&&p.includes(b.code));if(m)return m[2];
+  for(const [x,y] of [[a,b],[b,a]]){const n=base(x.name),k=base(y.name);if(word(k).test(plain(x)))return `El texto de ${n} nombra a ${k}.`;
+    const ht=plain(x).split(fold(n)).join(' '),t=trs(y).find(t=>mentions(ht,t));if(t)return `El efecto de ${n} cuenta con personajes con el rasgo ${tName(t)}, y ${k} lo tiene.`}
+  return null}
+const partner=c=>D.heroes.includes(c.code)?null:heroes().map(h=>({h,y:relH(h,c)})).find(x=>x.y)||null;
 
 /* ===== Función de cada carta ===== */
 const FN=[['mision','Misión'],['ataque','Ataque'],['defensa','Defensa'],['robo','Robo'],['recursos','Recursos'],['cura','Curación'],['amenaza','Amenaza'],['prep','Preparar'],['control','Control'],['otras','Otras']];
@@ -338,9 +386,9 @@ function body(c,rs=[]){const t=ES[c.code];
   return `${c.traits?`<p class="tr">${esc(c.traits)}</p>`:''}<div class="bd">${markup(c.text,rs.map(r=>r.en)).h}</div>`}
 const stats=c=>`<div class="st"><span>${ico(c.sphere_code)} ${TNAME[c.type_code]||''}</span>${[['Coste',c.cost],['Amenaza',c.threat],['Voluntad',c.willpower],['Ataque',c.attack],['Defensa',c.defense],['Vida',c.health]].filter(x=>x[1]!=null&&x[1]!=='').map(x=>`<span>${x[0]}<b>${esc(x[1])}</b></span>`).join('')}</div>`;
 /* Texto y conexiones de una carta (debajo de la imagen) */
-function detail(c){const y=c.type_code==='hero'||!D.heroes.length?{R:[],bad:''}:syn(c);const hr=y.R.filter(r=>r.h),o=COL.size?ownN(c):null;
+function detail(c){const y=c.type_code==='hero'||!D.heroes.length?{R:[],bad:''}:syn(c);const pr=c.type_code==='hero'?partner(c):null;const hr=y.R.filter(r=>r.h),o=COL.size?ownN(c):null;
   return `<h2 style="font-size:21px">${esc(c.name)}</h2>${stats(c)}
-  ${y.bad?`<p style="color:var(--red);margin:6px 0"><b>${esc(y.bad)}</b></p>`:''}${y.R.length?`<p style="margin:6px 0"><b>${y.R.map(r=>esc(r.l)).join(' · ')}</b></p>`:''}
+  ${y.bad?`<p style="color:var(--red);margin:6px 0"><b>${esc(y.bad)}</b></p>`:''}${y.R.some(r=>!r.y)?`<p style="margin:6px 0"><b>${y.R.filter(r=>!r.y).map(r=>esc(r.l)).join(' · ')}</b></p>`:''}${y.R.filter(r=>r.y).map(r=>`<p style="margin:6px 0"><b>${esc(r.l)}.</b> ${esc(r.y)}</p>`).join('')}${pr?`<p style="margin:6px 0"><b>Va bien con ${esc(pr.h.name)}.</b> ${esc(pr.y)}</p>`:''}
   ${body(c,y.R)}${[...new Map(hr.map(r=>[r.h.c.code,r])).values()].map(r=>{const t=ES[r.h.c.code];let m=t?markup(t[1],[r.h.es]):null;if(!m||!m.any)m=markup(r.h.c.text,[r.h.rx]);return `<p class="mut" style="margin:10px 0 0">Texto de ${esc(r.h.c.name)}</p><div class="bd">${m.h}</div>`}).join('')}
   <p class="mut" style="font-size:14px">${esc([...new Set(packsOf(c).map(p=>p.pack_name))].join(' · '))}${o!=null?`<br>${o?`En tu colección: ${o}`:'No está en tu colección'}`:''}</p>`}
 /* Visor a pantalla completa desde la Lista */
@@ -399,7 +447,7 @@ function vCartas(dir=0){foot('');const p=pile(),c=curCard();
   stage(dir);$('#ac').innerHTML=c?actHtml(c):'';if(c){D.pos=c.code;keep()}}
 /* Pantalla de una carta: imagen, conexiones y texto */
 function slide(c){const hero=c.type_code==='hero',y=hero?null:syn(c),o=COL.size?ownN(c):null;const ow=o!=null&&!(O.own&&o)?`<span class="mut">${o?`Tienes ${o}`:'No la tienes'}</span>`:'';
-  return `<div class="pc">${pic(c,'dlg')}<span class="bdg"></span></div><div class="why">${hero?`${ow}<button class="wy" data-act="txt">Leer el texto</button>`:`${y.bad?`<button class="wy bad" data-act="txt">${esc(y.bad)}</button>`:''}${y.R.slice(0,2).map(r=>`<button class="wy" data-act="txt">${esc(r.l)}</button>`).join('')||(y.bad?'':'<button class="wy" data-act="txt" style="border-color:var(--line)">Leer el texto</button>')}${ow}`}</div><div class="dt">${detail(c)}</div>`}
+  return `<div class="pc">${pic(c,'dlg')}<span class="bdg"></span></div><div class="why">${hero?`${ow}<button class="wy" data-act="txt">${(pr=>pr?`Va bien con ${esc(base(pr.h.name))}`:'Leer el texto')(partner(c))}</button>`:`${y.bad?`<button class="wy bad" data-act="txt">${esc(y.bad)}</button>`:''}${y.R.slice(0,2).map(r=>`<button class="wy" data-act="txt">${esc(r.l)}</button>`).join('')||(y.bad?'':'<button class="wy" data-act="txt" style="border-color:var(--line)">Leer el texto</button>')}${ow}`}</div><div class="dt">${detail(c)}</div>`}
 const toText=()=>{const e=$('.sc[data-d="0"]'),t=e?.querySelector('.dt');if(t)e.scrollTo({top:e.scrollTop>60?0:t.offsetTop-6,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 /* Las cartas vecinas se conservan en el DOM para que la imagen no parpadee al pasar */
 function stage(dir){const st=$('#stage'),p=cp(),want=new Map();[-1,0,1].forEach(d=>{const i=p.i+d;if(i<0||i>lastI())return;want.set(i===p.l.length?'_end':p.l[i].code,d)});
@@ -409,6 +457,12 @@ function stage(dir){const st=$('#stage'),p=cp(),want=new Map();[-1,0,1].forEach(
     if(k==='_end')e.innerHTML=`<div class="end"><h2>No hay más cartas aquí</h2><p class="mut">Llevas ${count()} de 50.</p>${U.fn?'<button data-act="fn" data-v="">Ver todas</button>':''}${Object.keys(D.no).length?'<button data-act="reno">Repasar descartadas</button>':''}<button class="pri" data-act="go" data-v="lista">Ir a la lista</button></div>`;
     else{const [cl,t]=badge(DB.get(k)),b=e.querySelector('.bdg');b.className='bdg '+cl;b.textContent=t}
     e.classList.remove('mv');if(neu)pos(e,d===0&&dir?dir:d);if(dir){void e.offsetWidth;e.classList.add('mv')}pos(e,d);if(d)e.scrollTop=0;e.dataset.d=d;e.inert=d!==0})}
+const cost0=c=>/^\d+$/.test(c.cost)?+c.cost:9;
+/* Lo ya visto no se mueve; lo que falta se reordena con los combos nuevos */
+function resort(){const p=cp(),a=p.l.slice(0,p.i+1),b=p.l.slice(p.i+1);
+  if(D.view==='heroes'){const m=new Map(b.map(c=>[c,partner(c)?0:1]));b.sort((x,y)=>m.get(x)-m.get(y)||x.name.localeCompare(y.name,'es'))}
+  else{const m=new Map(b.map(c=>[c,syn(c).s]));b.sort((x,y)=>m.get(y)-m.get(x)||(x.type_code==='contract')-(y.type_code==='contract')||cost0(x)-cost0(y)||(x.code<y.code?-1:1))}
+  p.l=[...a,...b];document.querySelectorAll('.sc').forEach(e=>{if(!e.dataset.out&&e.dataset.d!=='0')e.remove()})}
 function step(d){const p=cp(),i=p.i+d;if(i<0||i>lastI())return;p.i=i;(D.view==='heroes'?vHeroBig:vCartas)(Math.sign(d))}
 function swipe(st){let x0=null,y0=0,dx=0,id=null,t0=0;const S=()=>[...st.children].filter(e=>!e.dataset.out);
   st.onpointerdown=e=>{if(x0!=null||e.button||e.target.closest('button,summary,a'))return;id=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;t0=e.timeStamp;try{st.setPointerCapture(id)}catch(_){}};
@@ -420,11 +474,16 @@ function swipe(st){let x0=null,y0=0,dx=0,id=null,t0=0;const S=()=>[...st.childre
   st.onpointerup=up;st.onpointercancel=up}
 /* Decidir: pulsar otra vez lo marcado lo quita; si no, pasa a la siguiente sin decidir */
 function decide(s,n){const c=curCard();if(!c)return;const k=c.code,B={m:D.picks,s:D.side,no:D.no,may:D.may}[s],num=s==='m'||s==='s';if(num&&n>maxN(c,B))return;
-  if(num?B[k]===n:B[k]){delete B[k];touch();render();return}
+  if(num?B[k]===n:B[k]){delete B[k];touch();if(s==='m'&&U.fn!=='quizas')resort();render();return}
   if(num){delete D.no[k];delete D.may[k];B[k]=n}else{[D.picks,D.side,D.no,D.may].forEach(x=>delete x[k]);B[k]=1}
-  touch();toast(`${c.name}: ${badge(c)[1]}`);
+  touch();toast(`${c.name}: ${badge(c)[1]}`);if(s==='m'&&U.fn!=='quizas')resort();
   const p=pile(),j=p.l.findIndex((x,i)=>i>p.i&&(U.fn==='quizas'?D.may[x.code]:open(x)));render();step((j<0?p.l.length:j)-p.i)}
 const defName=()=>`${D.arq?arqName(D.arq)+' · ':''}${heroes().map(h=>base(h.name)).join(', ')}`;
+const SRC=[['Card Talk','https://cardtalk2018.com/category/guides/core-set-combos/'],['Cardboard Clash','https://cardboardclash.wordpress.com/2017/11/20/lotr-lcg-strategy-evaluating-the-core-set-heroes/'],['ESDLA LCG','https://esdlalcg.wordpress.com/category/mortal-combos/']];
+function deckCombos(){const L=inDeck().map(x=>x.c),H=heroes(),o=[];
+  H.forEach((a,i)=>H.slice(i+1).forEach(b=>{const y=relH(a,b);if(y)o.push({a,b,y,w:9})}));
+  H.forEach(h=>L.forEach(c=>syn(c).R.forEach(r=>{if(r.y&&r.l.endsWith(base(h.name))&&(!r.l.startsWith('Combo con')||putIn(h)))o.push({a:h,b:c,y:r.y,w:r.w})})));
+  L.forEach((a,i)=>L.slice(i+1).forEach(b=>{const q=rel(a,b);if(q)o.push({a,b,y:q.y,w:q.w})}));return o.sort((x,y)=>y.w-x.w)}
 const saveTx=()=>D.saved?'Guardado en El Libro Rojo':D.id?'Guardar cambios en El Libro Rojo':'Guardar en El Libro Rojo';
 function vLista(){foot('');const I=inDeck(),n=count(),X=ctx(),any=I.length+bag(D.side).length;
   const main=I.filter(x=>x.c.type_code!=='contract');
@@ -444,6 +503,7 @@ function vLista(){foot('');const I=inDeck(),n=count(),X=ctx(),any=I.length+bag(D
   <button data-act="del" style="width:100%;margin-top:8px;color:var(--red)">Borrar listado</button></div>
   ${n?`<div class="card"><h3>Curva de coste</h3><div class="cur">${cols.map(([k,v])=>`<div>${v||''}<i style="height:${v/mx*62}%"></i>${k}</div>`).join('')}</div></div>
   <div class="card"><h3>Esferas</h3><div class="bar" aria-hidden="true">${Object.entries(sph).map(([k,v])=>`<i style="width:${v/n*100}%;background:${SPH[k]}"></i>`).join('')}</div><div class="leg">${Object.entries(sph).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span>${ico(k)} ${SPN[k]||k} ${v}</span>`).join('')}</div></div>`:`<div class="card"><p style="margin:0 0 10px">Aún no has añadido cartas.</p><button class="pri" data-act="go" data-v="cartas">Ver cartas</button></div>`}
+  ${(cs=>cs.length?`<details class="card"><summary><h3 style="display:inline">Combos de tu mazo (${cs.length})</h3></summary>${cs.slice(0,15).map(x=>`<p style="margin:10px 0 0"><b>${esc(x.a.name)} + ${esc(x.b.name)}.</b> ${esc(x.y)}</p>`).join('')}${cs.length>15?`<p class="mut">Y ${cs.length-15} más.</p>`:''}<p class="mut" style="font-size:13px;margin:12px 0 0">Calculados por la app a partir del texto de las cartas. Fuentes consultadas: ${SRC.map(f=>`<a href="${f[1]}" target="_blank" rel="noopener">${f[0]}</a>`).join(', ')}.</p></details>`:'')(deckCombos())}
   ${TGROUP.map(([t,l])=>{const g=I.filter(x=>x.c.type_code===t).sort((a,b)=>(+a.c.cost||0)-(+b.c.cost||0)||a.c.name.localeCompare(b.c.name));return g.length?`<div class="card"><h3>${l} (${g.reduce((a,x)=>a+x.n,0)})</h3>${g.map(({c,n})=>`<div class="li">${ico(c.sphere_code)}<button class="nm" data-act="show" data-c="${c.code}">${esc(c.name)}${c.cost!=null&&c.cost!==''?`<small>Coste ${esc(c.cost)}</small>`:''}</button><button class="q" data-act="dec" data-c="${c.code}" aria-label="Quitar una ${esc(c.name)}">−</button><span class="n">${n}</span><button class="q" data-act="inc" data-c="${c.code}" aria-label="Añadir una ${esc(c.name)}" ${n>=maxN(c)?'disabled':''}>+</button></div>`).join('')}</div>`:''}).join('')}
   ${bag(D.side).length?`<div class="card"><h3>Banquillo (${bag(D.side).reduce((a,x)=>a+x.n,0)})</h3>${bag(D.side).map(({c,n})=>`<div class="li">${ico(c.sphere_code)}<button class="nm" data-act="show" data-c="${c.code}">${esc(c.name)}</button><button class="q" data-act="dec" data-s="s" data-c="${c.code}" aria-label="Quitar una ${esc(c.name)} del banquillo">−</button><span class="n">${n}</span><button class="q" data-act="inc" data-s="s" data-c="${c.code}" aria-label="Añadir una ${esc(c.name)} al banquillo" ${n>=maxN(c,D.side)?'disabled':''}>+</button></div>`).join('')}</div>`:''}
   ${Object.keys(D.may).length?`<div class="card"><h3>Quizás (${Object.keys(D.may).length})</h3><p class="mut" style="margin:4px 0 8px">Pendientes de decidir. No se guardan en el mazo.</p>${bag(D.may).map(({c})=>`<div class="li">${ico(c.sphere_code)}<button class="nm" data-act="show" data-c="${c.code}" style="min-height:44px">${esc(c.name)}</button></div>`).join('')}<button data-act="quiz" style="width:100%;margin-top:8px">Decidirlas ahora</button></div>`:''}</div>`}
@@ -497,7 +557,7 @@ function toggleHero(k){const c=DB.get(k),i=D.heroes.indexOf(k);
   else{const same=D.heroes.findIndex(x=>fold(base(DB.get(x)?.name))===fold(base(c.name)));
     if(same>=0){D.heroes[same]=k;toast(`Solo puede haber un ${base(c.name)}: lo he cambiado`)}
     else if(D.heroes.length>=3)return toast('Ya tienes 3 héroes: quita uno antes');else D.heroes.push(k)}
-  D.arq=null;touch();if(!O.grid)return vHeroBig();const s=$('#m').scrollTop;document.querySelectorAll('.hc .pick').forEach(b=>b.setAttribute('aria-pressed',D.heroes.includes(b.dataset.c)));$('#m').scrollTop=s;heroFoot()}
+  D.arq=null;touch();if(!O.grid){resort();return vHeroBig()}const s=$('#m').scrollTop;document.querySelectorAll('.hc .pick').forEach(b=>b.setAttribute('aria-pressed',D.heroes.includes(b.dataset.c)));$('#m').scrollTop=s;heroFoot()}
 function optsDlg(){const cnt={};pile().all.forEach(x=>{if(open(x))fns(x).forEach(f=>cnt[f]=(cnt[f]||0)+1)});$('#dlg').innerHTML=`<div class="dl"><h3>Qué cartas ver</h3><div class="fw"><button class="chip" data-act="fn" data-v="" aria-pressed="${!U.fn}">Todas</button>${FN.filter(f=>cnt[f[0]]||U.fn===f[0]).map(f=>`<button class="chip" data-act="fn" data-v="${f[0]}" aria-pressed="${U.fn===f[0]}">${f[1]} ${cnt[f[0]]||0}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="o-own" ${O.own?'checked':''} ${COL.size?'':'disabled'}><span>Solo las que tengo<small>${COL.size?'Según tu colección (Resumen → Colección)':'Marca antes tus productos en Resumen → Colección'}</small></span></label>
   <label class="ck"><input type="checkbox" id="o-syn" ${O.syn?'checked':''}><span>Solo con sinergia</span></label>
   ${Object.keys(D.no).length?`<button data-act="reno" style="width:100%;margin:8px 0">Repasar descartadas (${Object.keys(D.no).length})</button>`:''}<button class="pri" data-act="close" style="width:100%;margin-top:8px">Listo</button></div>`;$('#dlg').showModal()}
