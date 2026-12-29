@@ -165,7 +165,7 @@ const CTOK={willpower:'Voluntad',attack:'Ataque',defense:'Defensa',threat:'Amena
 let DB=new Map(),ES={},TES={},COL=new Set(),OWNP=new Set();
 
 /* Borrador: se guarda solo, para poder cerrar y seguir luego */
-const nuevo=()=>({heroes:[],arq:null,picks:{},side:{},may:{},no:{},pos:'',hpos:'',name:'',id:'',saved:0,view:'heroes'});
+const nuevo=()=>({heroes:[],arq:null,picks:{},side:{},may:{},no:{},pos:'',posK:'',hpos:'',name:'',id:'',saved:0,view:'heroes'});
 let D=nuevo();
 let O={own:null,syn:false,motk:false,grid:false,sort:'name'};
 try{const o=JSON.parse(localStorage.getItem(DKEY)||'{}');if(o.d)D={...D,...o.d};if(o.o)O={...O,...o.o}}catch(e){}
@@ -361,6 +361,8 @@ const open=c=>!D.picks[c.code]&&!D.side[c.code]&&!D.may[c.code]&&!D.no[c.code];
 /* La lista se congela al abrirla: lo ya decidido sigue ahí para poder volver y cambiarlo */
 let P=null;const pileKey=()=>[ctx().k,O.own,O.syn,U.fn,U.cs].join('|');
 function pile(){if(P&&P.k===pileKey())return P;
+  /* con otros héroes u otro arquetipo se empieza por el principio, no por la última carta vista */
+  if(D.posK!==ctx().k){D.posK=ctx().k;D.pos=''}
   const cost=c=>/^\d+$/.test(c.cost)?+c.cost:9;
   const base=pool().map(c=>({c,s:syn(c)})).filter(x=>!O.syn||(x.s.R.length&&!x.s.bad));
   const l=(U.fn==='quizas'?Object.keys(D.may).map(k=>DB.get(k)).filter(Boolean).map(c=>({c,s:syn(c)})):base.filter(x=>open(x.c)&&(!U.fn||fns(x.c).includes(U.fn))&&(!U.cs.length||U.cs.includes(x.c.sphere_code))))
@@ -514,10 +516,12 @@ function vLista(){foot('');const I=inDeck(),n=count(),X=ctx(),any=I.length+bag(D
   const cur=Array(8).fill(0);let cx=0;main.forEach(x=>{if(x.c.type_code==='player-side-quest')return;const v=x.c.cost;if(/^\d+$/.test(v))cur[Math.min(7,+v)]+=x.n;else cx+=x.n});
   const mx=Math.max(1,...cur,cx);const cols=[...cur.map((v,i)=>[i===7?'7+':i,v]),...(cx?[['X',cx]]:[])];
   const badS=[...new Set(main.filter(x=>x.c.sphere_code!=='neutral'&&!X.sp.has(x.c.sphere_code)&&!X.pay.some(q=>q.s.includes(x.c.sphere_code)&&q.ty.includes(x.c.type_code))).map(x=>x.c.name))];
+  const badA=main.filter(x=>x.c.type_code==='attachment'&&syn(x.c).bad.startsWith('Pide')&&!badS.includes(x.c.name)).map(x=>x.c.name);
   $('#m').innerHTML=`<div class="in"><h2>Tu mazo</h2><div class="card"><div class="big"><span><b>${n}</b> de 50 cartas</span><span><b>${threat0()}</b> amenaza</span></div>
   <div class="bar" aria-hidden="true"><i style="width:${Math.min(100,n*2)}%;background:var(--moss)"></i></div>
   <p class="mut" style="margin:0">${n<50?`Faltan ${50-n} para el mínimo.`:n>50?`${n-50} por encima de 50: es válido, pero verás menos tus cartas clave.`:'Justo 50.'}</p>
   ${badS.length?`<p style="color:var(--red);margin:8px 0 0">Tus héroes no pueden pagar: ${esc(badS.join(', '))}.</p>`:''}
+  ${badA.length?`<p style="color:var(--red);margin:8px 0 0">No se pueden vincular a tus héroes: ${esc(badA.join(', '))}.</p>`:''}
   <p style="margin:10px 0 0">${X.H.map(h=>`${ico(h.sphere_code)} ${esc(h.name)}`).join(' &nbsp; ')}</p></div>
   <div class="card"><label class="mut" for="nm">Nombre del mazo</label><input class="name" id="nm" value="${esc(D.name||defName())}">
   <button class="pri" data-act="save" style="width:100%" ${any?'':'disabled'}>${saveTx()}</button>
@@ -581,7 +585,7 @@ function toggleHero(k){const c=DB.get(k),i=D.heroes.indexOf(k);
     if(!saga(c)&&rest.filter(x=>!saga(DB.get(x))).length>=3)return toast('Ya tienes 3 héroes: quita uno antes');
     if(out.length)toast(out.some(x=>N(x)===fold(base(c.name)))?`Solo puede haber un ${base(c.name)}: lo he cambiado`:`Solo puede haber un héroe de saga: he quitado a ${DB.get(out[0]).name}`);
     D.heroes=[...rest,k]}
-  D.arq=null;touch();if(!O.grid){resort();return vHeroBig()}const s=$('#m').scrollTop;document.querySelectorAll('.hc .pick').forEach(b=>b.setAttribute('aria-pressed',D.heroes.includes(b.dataset.c)));$('#m').scrollTop=s;heroFoot()}
+  D.arq=null;U.fn='';U.cs=[];if(!D.heroes.length)D.no={};touch();if(!O.grid){resort();return vHeroBig()}const s=$('#m').scrollTop;document.querySelectorAll('.hc .pick').forEach(b=>b.setAttribute('aria-pressed',D.heroes.includes(b.dataset.c)));$('#m').scrollTop=s;heroFoot()}
 function optsDlg(){const cnt={};pile().all.forEach(x=>{if(open(x)&&(!U.cs.length||U.cs.includes(x.sphere_code)))fns(x).forEach(f=>cnt[f]=(cnt[f]||0)+1)});$('#dlg').innerHTML=`<div class="dl"><h3>Qué cartas ver</h3><div class="fw" style="margin-bottom:0">${[...new Set([...pile().all.map(x=>x.sphere_code)])].sort((a,b)=>Object.keys(SPN).indexOf(a)-Object.keys(SPN).indexOf(b)).map(k=>`<button class="chip" data-act="csph" data-v="${k}" aria-pressed="${U.cs.includes(k)}">${ico(k)}${SPN[k]||k}</button>`).join('')}</div><div class="fw"><button class="chip" data-act="fn" data-v="" aria-pressed="${!U.fn}">Todas</button>${FN.filter(f=>cnt[f[0]]||U.fn===f[0]).map(f=>`<button class="chip" data-act="fn" data-v="${f[0]}" aria-pressed="${U.fn===f[0]}">${f[1]} ${cnt[f[0]]||0}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="o-own" ${O.own?'checked':''} ${COL.size?'':'disabled'}><span>Solo las que tengo<small>${COL.size?'Según tu colección (Resumen → Colección)':'Marca antes tus productos en Resumen → Colección'}</small></span></label>
   <label class="ck"><input type="checkbox" id="o-syn" ${O.syn?'checked':''}><span>Solo con sinergia</span></label>
   ${Object.keys(D.no).length?`<button data-act="reno" style="width:100%;margin:8px 0">Repasar descartadas (${Object.keys(D.no).length})</button>`:''}<button class="pri" data-act="close" style="width:100%;margin-top:8px">Listo</button></div>`;$('#dlg').showModal()}
