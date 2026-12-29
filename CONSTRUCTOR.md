@@ -12,7 +12,7 @@ Documento de arranque para desarrollar el constructor de mazos **en un chat apar
 
 - **Deslizar solo navega** entre cartas (cambio pedido por Hernán tras la primera prueba). Se decide con botones: 1, 2 o 3 al mazo o al banquillo, «Quizás» y «Descartar». Al decidir pasa a la siguiente; al volver atrás se ve lo decidido, y pulsar otra vez lo marcado lo quita.
 - Los «Quizás» tienen su filtro en Cartas y su apartado en Lista; no se guardan en el mazo. El banquillo se guarda con `type: 'side'`.
-- Tocar una carta la abre a pantalla completa, con los mismos botones y el texto debajo.
+- **La vista grande es la principal**, en Cartas y en Héroes: imagen a todo el ancho y texto debajo (tocar la carta baja al texto). En Héroes se eligen con «Elegir»; la cuadrícula con buscador queda en «Buscar». El visor aparte solo se usa desde Lista.
 - El borrador se guarda en `localStorage['lcg-constructor-v1']`.
 - Los contratos no cuentan para las 50 cartas y la app no valida las reglas que cambian.
 - Los héroes de saga (Bolsón y Comunidad) no salen; los de Messenger of the King, con su filtro.
