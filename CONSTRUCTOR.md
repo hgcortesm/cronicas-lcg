@@ -40,6 +40,7 @@ Documento de arranque para desarrollar el constructor de mazos **en un chat apar
 - **Ayuda** (29/12/2026), en tres piezas: `TIPS` (una franja por pantalla que desaparece con «Entendido», guardado en `O.tips`), `HELP` (botón «?» con 4-6 puntos de la pantalla actual) y `vVacio()` (Cartas y Lista sin héroes). Sin recorrido guiado. Si cambia un botón o una regla, revisar estos textos.
 - **Hueco abajo en iPhone instalado** (29/12/2026): iOS da un alto al que le falta la barra de estado. `alto()` lo detecta (diferencia exacta) y pone `--alto`; en cualquier otro caso se usa `100dvh`.
 - **Difuminado de iOS 26** en la app instalada: tapa unos 30 px bajo la barra de estado. En ese caso `alto()` pone `--baja:16px` y la clase `dif`, que pasa la marca de la pestaña activa abajo.
+- **ALeP** (`isAlep`, `alepOn`, `O.alep`): casilla «Incluir cartas de ALeP» en los filtros. De inicio se ven solo si hay colección marcada; la ficha avisa de que no son oficiales y el buscador ofrece las ocultas.
 - El borrador se guarda en `localStorage['lcg-constructor-v1']`.
 - Los contratos no cuentan para las 50 cartas y la app no valida las reglas que cambian.
 - **Héroes de saga** (Bolsón y Comunidad): salen con los demás. No cuentan para el límite de 3 (cuarto héroe), solo uno por mazo, y la ficha avisa de que son para los escenarios de su saga. Sus cartas de esfera salen en Cartas al elegirlos. Los de Messenger of the King salen con su filtro.
