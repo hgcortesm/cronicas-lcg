@@ -119,6 +119,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #dlg{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:16px;width:min(94vw,440px);max-height:90dvh;overflow:auto}
 #dlg::backdrop{background:rgba(0,0,0,.65)}
 .dl{padding:14px}.dl .pic{max-width:100%;max-height:46dvh;display:block;margin:0 auto 10px;border-radius:12px}
+.ta{width:100%;height:32dvh;margin:8px 0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;font:15px/1.4 ui-monospace,Menlo,monospace;resize:none}
 mark{background:light-dark(#ffdf7e,#76580f);color:inherit;border-radius:4px;padding:1px 2px}
 .ck{display:flex;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--line)}.ck:first-of-type{border:0}.ck input{width:24px;height:24px;flex:none;accent-color:var(--deep2)}
 .ck small{display:block;color:var(--mut)}
@@ -352,7 +353,7 @@ function bigNav(d){const i=V.i+d;if(i>=0&&i<V.l.length){V.i=i;drawBig()}}
  b.addEventListener('touchend',e=>{if(x==null)return;const t=e.changedTouches[0],dx=t.clientX-x,dy=t.clientY-y;x=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)bigNav(dx<0?1:-1)})}
 
 /* ===== Vistas ===== */
-let TT;const toast=t=>{const e=$('#toast');($('#big').open?$('#big'):document.body).appendChild(e);e.textContent=t;e.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>e.classList.remove('on'),2200)};
+let TT;const toast=t=>{const e=$('#toast');($('#big').open?$('#big'):$('#dlg').open?$('#dlg'):document.body).appendChild(e);e.textContent=t;e.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>e.classList.remove('on'),2200)};
 const foot=h=>{const f=$('#f');f.hidden=!h;f.innerHTML=h?`<div>${h}</div>`:''};
 function go(v){if(v!=='heroes'&&!D.heroes.length){toast('Elige al menos un héroe');v='heroes'}if(v==='cartas'){P=null;if(D.arq===null)D.arq=arqs()[0]||''}if(U.fn==='quizas'&&v!=='cartas')U.fn='';D.view=v;keep();render();$('#m').scrollTop=0}
 function render(){document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===D.view;on?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current');if(b.dataset.v==='lista'){const n=DB.size?count():0;b.textContent=n?`Lista ${n}`:'Lista'}});
@@ -424,7 +425,8 @@ function decide(s,n){const c=curCard();if(!c)return;const k=c.code,B={m:D.picks,
   touch();toast(`${c.name}: ${badge(c)[1]}`);
   const p=pile(),j=p.l.findIndex((x,i)=>i>p.i&&(U.fn==='quizas'?D.may[x.code]:open(x)));render();step((j<0?p.l.length:j)-p.i)}
 const defName=()=>`${D.arq?arqName(D.arq)+' · ':''}${heroes().map(h=>base(h.name)).join(', ')}`;
-function vLista(){foot('');const I=inDeck(),n=count(),X=ctx();
+const saveTx=()=>D.saved?'Guardado en El Libro Rojo':D.id?'Guardar cambios en El Libro Rojo':'Guardar en El Libro Rojo';
+function vLista(){foot('');const I=inDeck(),n=count(),X=ctx(),any=I.length+bag(D.side).length;
   const main=I.filter(x=>x.c.type_code!=='contract');
   const sph={};main.forEach(x=>sph[x.c.sphere_code]=(sph[x.c.sphere_code]||0)+x.n);
   const cur=Array(8).fill(0);let cx=0;main.forEach(x=>{if(x.c.type_code==='player-side-quest')return;const v=x.c.cost;if(/^\d+$/.test(v))cur[Math.min(7,+v)]+=x.n;else cx+=x.n});
@@ -435,13 +437,16 @@ function vLista(){foot('');const I=inDeck(),n=count(),X=ctx();
   <p class="mut" style="margin:0">${n<50?`Faltan ${50-n} para el mínimo.`:n>50?`${n-50} por encima de 50: es válido, pero verás menos tus cartas clave.`:'Justo 50.'}</p>
   ${badS.length?`<p style="color:var(--red);margin:8px 0 0">Tus héroes no pueden pagar: ${esc(badS.join(', '))}.</p>`:''}
   <p style="margin:10px 0 0">${X.H.map(h=>`${ico(h.sphere_code)} ${esc(h.name)}`).join(' &nbsp; ')}</p></div>
+  <div class="card"><label class="mut" for="nm">Nombre del mazo</label><input class="name" id="nm" value="${esc(D.name||defName())}">
+  <button class="pri" data-act="save" style="width:100%" ${any?'':'disabled'}>${saveTx()}</button>
+  ${D.saved?'<p style="margin:8px 0 0">Está en la pestaña Mazos. <a href="./">Abrir El Libro Rojo</a></p>':''}
+  <div class="row" style="margin-top:8px"><button data-act="rdb" ${any?'':'disabled'}>Texto para RingsDB</button><button data-act="copy" ${any?'':'disabled'}>Copiar listado</button></div>
+  <button data-act="del" style="width:100%;margin-top:8px;color:var(--red)">Borrar listado</button></div>
   ${n?`<div class="card"><h3>Curva de coste</h3><div class="cur">${cols.map(([k,v])=>`<div>${v||''}<i style="height:${v/mx*62}%"></i>${k}</div>`).join('')}</div></div>
   <div class="card"><h3>Esferas</h3><div class="bar" aria-hidden="true">${Object.entries(sph).map(([k,v])=>`<i style="width:${v/n*100}%;background:${SPH[k]}"></i>`).join('')}</div><div class="leg">${Object.entries(sph).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span>${ico(k)} ${SPN[k]||k} ${v}</span>`).join('')}</div></div>`:`<div class="card"><p style="margin:0 0 10px">Aún no has añadido cartas.</p><button class="pri" data-act="go" data-v="cartas">Ver cartas</button></div>`}
   ${TGROUP.map(([t,l])=>{const g=I.filter(x=>x.c.type_code===t).sort((a,b)=>(+a.c.cost||0)-(+b.c.cost||0)||a.c.name.localeCompare(b.c.name));return g.length?`<div class="card"><h3>${l} (${g.reduce((a,x)=>a+x.n,0)})</h3>${g.map(({c,n})=>`<div class="li">${ico(c.sphere_code)}<button class="nm" data-act="show" data-c="${c.code}">${esc(c.name)}${c.cost!=null&&c.cost!==''?`<small>Coste ${esc(c.cost)}</small>`:''}</button><button class="q" data-act="dec" data-c="${c.code}" aria-label="Quitar una ${esc(c.name)}">−</button><span class="n">${n}</span><button class="q" data-act="inc" data-c="${c.code}" aria-label="Añadir una ${esc(c.name)}" ${n>=maxN(c)?'disabled':''}>+</button></div>`).join('')}</div>`:''}).join('')}
   ${bag(D.side).length?`<div class="card"><h3>Banquillo (${bag(D.side).reduce((a,x)=>a+x.n,0)})</h3>${bag(D.side).map(({c,n})=>`<div class="li">${ico(c.sphere_code)}<button class="nm" data-act="show" data-c="${c.code}">${esc(c.name)}</button><button class="q" data-act="dec" data-s="s" data-c="${c.code}" aria-label="Quitar una ${esc(c.name)} del banquillo">−</button><span class="n">${n}</span><button class="q" data-act="inc" data-s="s" data-c="${c.code}" aria-label="Añadir una ${esc(c.name)} al banquillo" ${n>=maxN(c,D.side)?'disabled':''}>+</button></div>`).join('')}</div>`:''}
-  ${Object.keys(D.may).length?`<div class="card"><h3>Quizás (${Object.keys(D.may).length})</h3><p class="mut" style="margin:4px 0 8px">Pendientes de decidir. No se guardan en el mazo.</p>${bag(D.may).map(({c})=>`<div class="li">${ico(c.sphere_code)}<button class="nm" data-act="show" data-c="${c.code}" style="min-height:44px">${esc(c.name)}</button></div>`).join('')}<button data-act="quiz" style="width:100%;margin-top:8px">Decidirlas ahora</button></div>`:''}
-  <div class="card"><h3>Guardar en Mazos</h3><label class="mut" for="nm">Nombre del mazo</label><input class="name" id="nm" value="${esc(D.name||defName())}"><div class="row"><button class="pri" data-act="save" ${n?'':'disabled'}>${D.saved?'Guardado':D.id?'Guardar cambios':'Guardar mazo'}</button><button data-act="new">Empezar otro</button></div>
-  ${D.saved?'<p style="margin:10px 0 0">Lo tienes en la pestaña Mazos. <a href="./">Abrir El Libro Rojo</a></p>':''}</div></div>`}
+  ${Object.keys(D.may).length?`<div class="card"><h3>Quizás (${Object.keys(D.may).length})</h3><p class="mut" style="margin:4px 0 8px">Pendientes de decidir. No se guardan en el mazo.</p>${bag(D.may).map(({c})=>`<div class="li">${ico(c.sphere_code)}<button class="nm" data-act="show" data-c="${c.code}" style="min-height:44px">${esc(c.name)}</button></div>`).join('')}<button data-act="quiz" style="width:100%;margin-top:8px">Decidirlas ahora</button></div>`:''}</div>`}
 
 /* ===== Guardar en la app ===== */
 function save(){
@@ -458,6 +463,33 @@ function save(){
   try{localStorage.setItem(KEY,JSON.stringify(J))}catch(e){return toast('No queda espacio para guardar el mazo')}
   try{sessionStorage.setItem('lcg-cb','1')}catch(e){}
   D.id=id;D.saved=now;keep();const y=$('#m').scrollTop;render();$('#m').scrollTop=y;toast('Mazo guardado')}
+
+/* ===== Exportar ===== */
+const byName=(a,b)=>a.c.name.localeCompare(b.c.name);
+const groups=()=>[['Héroes','Heroes',heroes().map(c=>({c,n:1}))],...TGROUP.map(([t,es])=>[es,{ally:'Allies',attachment:'Attachments',event:'Events','player-side-quest':'Player Side Quests',contract:'Contract'}[t],inDeck().filter(x=>x.c.type_code===t).sort(byName)])].filter(g=>g[2].length);
+const tot=L=>L.reduce((a,x)=>a+x.n,0);
+/* Formato que lee https://ringsdb.com/deck/import (ui.deckimport.js): «3x Nombre (Producto)», y tras una línea
+   «Sideboard» todo va al banquillo. El nombre del mazo no se incluye: si coincide con una carta, la añadiría. */
+function rdbText(){const L=x=>`${x.n}x ${x.c.name} (${x.c.pack_name})`,S=bag(D.side).sort(byName);
+  return groups().map(([,en,g])=>`${en} (${g.length})\n\n${g.map(L).join('\n')}`).join('\n\n')+(S.length?`\n\nSideboard\n\n${S.map(L).join('\n')}`:'')+'\n'}
+/* Simula la búsqueda de RingsDB para avisar de las cartas que confundiría */
+function rdbBad(){const all=[...DB.values()].map(c=>[fold(c.name),fold(c.pack_name),c.code]);
+  return [...heroes(),...inDeck().map(x=>x.c),...bag(D.side).map(x=>x.c)].filter(c=>{const m=`${c.name} (${c.pack_name})`.replace(/(x\d+|\d+x)/,'').match(/^([^(]*)\(?([^)]*)\)?/),n=fold(m[1].trim()),p=fold(m[2].trim());
+    const f=all.find(a=>a[0]===n&&a[1]===p)||all.find(a=>a[0]===n);return !f||f[2]!==c.code})}
+function listText(){const S=bag(D.side).sort(byName),L=x=>`${x.n}x ${x.c.name}`;
+  return `${deckName()}\n${count()} cartas · Amenaza ${threat0()}\n\n`+groups().map(([es,,g])=>`${es} (${tot(g)})\n${g.map(x=>es==='Héroes'?`1x ${x.c.name} (${SPN[x.c.sphere_code]||x.c.sphere_code})`:L(x)).join('\n')}`).join('\n\n')+(S.length?`\n\nBanquillo (${tot(S)})\n${S.map(L).join('\n')}`:'')+'\n'}
+const deckName=()=>($('#nm')?.value||'').trim()||D.name||defName();
+async function copyTx(t,ok,ta){try{await navigator.clipboard.writeText(t);toast(ok);return}catch(e){}
+  if(!ta){$('#dlg').innerHTML=`<div class="dl"><h3>Copiar listado</h3><textarea class="ta" id="ta" readonly>${esc(t)}</textarea><p class="mut">Mantén pulsado el texto y elige Copiar.</p><button data-act="close" style="width:100%">Cerrar</button></div>`;$('#dlg').showModal();ta=$('#ta')}
+  ta.focus();ta.select();let y=false;try{y=document.execCommand('copy')}catch(e){}toast(y?ok:'Mantén pulsado el texto y elige Copiar')}
+function rdbDlg(){const bad=[...new Set(rdbBad())];$('#dlg').innerHTML=`<div class="dl"><h3>Texto para RingsDB</h3>
+  ${bad.length?`<p style="color:var(--red);margin:8px 0"><b>Revisa a mano en RingsDB:</b> ${bad.map(c=>esc(c.name)+(TNAME[c.type_code]?` (${TNAME[c.type_code].toLowerCase()})`:'')).join(', ')}. Puede coger otra carta con el mismo nombre.</p>`:''}
+  <textarea class="ta" id="ta" readonly>${esc(rdbText())}</textarea><button class="pri" data-act="rdbcopy" style="width:100%">Copiar texto</button>
+  <ol style="padding-left:22px;margin:12px 0"><li>Abre <a href="${RDB}/deck/import" target="_blank" rel="noopener">la importación de RingsDB</a> con tu sesión iniciada.</li><li>Pega el texto y pulsa <b>Parse</b>.</li><li>Escribe el nombre del mazo y pulsa <b>Save the deck</b>.</li></ol>
+  <button data-act="close" style="width:100%">Cerrar</button></div>`;$('#dlg').showModal();$('#dlg').scrollTop=0}
+function delDlg(){const w=!D.saved&&(inDeck().length||bag(D.side).length);$('#dlg').innerHTML=`<div class="dl"><h3>¿Borrar el listado?</h3><p>${w?'<b>Los últimos cambios no están guardados en El Libro Rojo</b> y se perderán. ':''}${D.id?'El mazo que ya guardaste no se borra.':''} También se quitan los «Quizás» y las descartadas.</p>
+  <button data-act="del1" style="width:100%;color:var(--red)">Borrar cartas y conservar héroes</button><button data-act="del2" style="width:100%;margin-top:8px;color:var(--red)">Borrar todo, también los héroes</button><button data-act="close" style="width:100%;margin-top:8px">Cancelar</button></div>`;$('#dlg').showModal()}
+function wipe(all){const h=D.heroes,a=D.arq;D=nuevo();if(!all){D.heroes=h;D.arq=a;D.view='lista'}U={q:'',sph:'',fn:''};CTX=P=HP=null;keep();$('#dlg').close();render();$('#m').scrollTop=0;toast(all?'Listado y héroes borrados':'Cartas borradas')}
 
 /* ===== Eventos ===== */
 function toggleHero(k){const c=DB.get(k),i=D.heroes.indexOf(k);
@@ -489,9 +521,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='reno'){D.no={};P=null;D.pos='';keep();if($('#dlg').open)$('#dlg').close();render()}
   else if(a==='inc'||a==='dec'){const c=DB.get(k),B=b.dataset.s==='s'?D.side:D.picks,n=(B[k]||0)+(a==='inc'?1:-1);if(n<1)delete B[k];else B[k]=Math.min(n,maxN(c,B));D.name=nameTyped();touch();const s=$('#m').scrollTop;render();$('#m').scrollTop=s}
   else if(a==='save')save();
-  else if(a==='new'){if(!D.saved&&count()&&!confirm('Este mazo no está guardado. ¿Empezar otro y perderlo?'))return;D=nuevo();U={q:'',sph:'',fn:''};CTX=P=HP=null;keep();render();$('#m').scrollTop=0}});
+  else if(a==='rdb')rdbDlg();
+  else if(a==='rdbcopy')copyTx($('#ta').value,'Texto copiado: pégalo en RingsDB',$('#ta'));
+  else if(a==='copy')copyTx(listText(),'Listado copiado');
+  else if(a==='del')delDlg();
+  else if(a==='del1')wipe(false);
+  else if(a==='del2')wipe(true)});
 const nameTyped=()=>{const v=($('#nm')?.value||'').trim();return v&&v!==defName()?v:D.name&&v?D.name:''};
-document.addEventListener('input',e=>{if(e.target.id==='q'){U.q=e.target.value;$('#hg').innerHTML=heroGrid()}else if(e.target.id==='nm'){D.name=e.target.value.trim();D.saved=0;keep();const b=$('[data-act=save]');b.textContent=D.id?'Guardar cambios':'Guardar mazo'}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){U.q=e.target.value;$('#hg').innerHTML=heroGrid()}else if(e.target.id==='nm'){D.name=e.target.value.trim();D.saved=0;keep();const b=$('[data-act=save]');b.textContent=saveTx()}});
 document.addEventListener('change',e=>{if(e.target.id==='o-own'){O.own=e.target.checked;keep();vCartas()}else if(e.target.id==='o-syn'){O.syn=e.target.checked;keep();vCartas()}});
 document.addEventListener('keydown',e=>{const big=$('#big').open;if((D.view!=='cartas'&&!(D.view==='heroes'&&!O.grid)&&!big)||$('#dlg').open||/INPUT/.test(e.target.tagName))return;const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d)big?bigNav(d):step(d)});
 
