@@ -10,10 +10,10 @@ Documento de arranque para desarrollar el constructor de mazos **en un chat apar
 
 **Hecha la primera versión mínima** en `constructor.html`: héroes, arquetipo, montón para deslizar, lista y guardar en Mazos. Publicada en librorojo.quest/constructor.html.
 
-**Desde el 29/12/2026 (app 3.2) forma parte de la app**, en la pestaña Mazos de `index.html`. Lo que cambió allí:
+**Desde el 29/12/2026 (app 4.0) forma parte de la app**, en la pestaña Mazos de `index.html`. Lo que cambió allí:
 
 - «Crear mazo» (`cb-new` → `constructor.html#nuevo`) e «Importar mazo» (el antiguo «Añadir mazo»), en una fila bajo el título.
-- En cada mazo, «Editar cartas» (`cb-edit` → `constructor.html#mazo=ID`) y «Datos» (el antiguo «Editar»).
+- En cada mazo, «Editar mazo» (`cb-edit` → `constructor.html#mazo=ID`) y «Nombre y datos» (el antiguo «Editar»).
 - `cbDraft()`: aviso «Borrador sin guardar · Continuar», que lee `r` (resumen) de `localStorage['lcg-constructor-v1']`.
 - `index.html#mazos` abre la app en Mazos; lo usa el constructor al volver.
 - En el constructor: `pedido()` atiende la dirección, `abrir()`/`carga()` cargan el mazo, `cambiar()` pregunta si hay cambios sin guardar. **Los mazos con `src:'constructor'` y sin `url` se actualizan; los importados o pegados se guardan como copia** «(editado)» y el original no se toca (las campañas siguen usando el original). Las cartas sin código se buscan por nombre y se avisa de las no reconocidas o con varias versiones.
@@ -144,6 +144,6 @@ Array de ids de producto (por ejemplo `core`, ids de ciclos y expansiones, `alep
 - Responder siempre en español.
 - Créditos: solo «The HAVEN» (haven.of.outcast@gmail.com), nunca el nombre del desarrollador.
 - Sin servidores de terceros para los datos del usuario (nada de Firebase). La sincronización es solo con el Dropbox del usuario.
-- Versiones: el segundo número solo sube con funciones nuevas reales (3.2…); los arreglos pequeños usan el tercero (3.1.1…), y todos los del mismo día van en una sola versión y una sola entrada del historial. El constructor ya es parte de la app: sus funciones nuevas suben la versión.
+- Versiones: el primero sube con cambios muy grandes (4.0: el constructor); el segundo, solo con funciones nuevas reales (4.1…); los arreglos pequeños usan el tercero (4.0.1…), y todos los del mismo día van en una sola versión y una sola entrada del historial. El constructor ya es parte de la app: sus funciones nuevas suben la versión.
 - Publicar: subir la versión de caché en `sw.js` (`cronicas-vN`) en cada cambio publicado. Commit con `git -c user.name="hgcortesm" -c user.email="hgcortesm@users.noreply.github.com"`.
 - Probar con Playwright contra `python3 -m http.server`, con `service_workers='block'` y bloqueando las peticiones externas (servir la base de cartas desde una copia local).
