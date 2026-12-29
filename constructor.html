@@ -90,14 +90,12 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sc.mv{transition:transform .22s ease-out}
 .sc .pc{position:relative;min-height:46px;width:min(100%,calc((100cqh - 6px)*.716));margin:0 auto;padding:0 4px}
 .sc .pc>img{display:block;width:100%;min-height:120px;border-radius:4.5% / 3.2%;-webkit-user-drag:none;pointer-events:none}
-.dt{padding:4px 14px 24px}
+.dt{margin-top:30px;padding:0 14px 24px}
 .st{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.st span{background:var(--soft);border-radius:8px;padding:3px 8px;font-size:14px}.st b{margin-left:4px}
 .tr{font-style:italic;font-weight:700;margin:6px 0}.bd{margin:6px 0;font-size:16px}
 .bd img{width:17px;height:17px;vertical-align:-3px}
 .bdg{position:absolute;left:50%;top:8px;transform:translateX(-50%);padding:5px 14px;border-radius:999px;font-weight:700;font-size:15px;color:#fff;background:#2f6b3a;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.5)}.bdg.no{background:#9e2a22}.bdg.may{background:#7a5a10}.bdg:empty{display:none}
-.why{display:flex;gap:6px;justify-content:center;align-items:center;min-height:52px;padding:4px 0;font-size:14px}.why .mut{font-size:14px}
-.wy{min-height:44px;border-radius:14px;font-size:14px;line-height:1.1;padding:0 11px;background:var(--soft);border-color:var(--gold)}
-.wy.bad{border-color:var(--red);color:var(--red)}
+.tag{position:absolute;right:12px;top:10px;max-width:56%;padding:5px 11px;border-radius:12px;font-weight:700;font-size:14px;line-height:1.15;text-align:center;color:#ffe2ad;background:rgba(14,24,18,.9);border:1px solid #e0a95a;box-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:none}.tag:empty{display:none}
 .act{display:grid;grid-template-columns:repeat(3,1fr) 4px repeat(3,1fr) 4px 1fr 1fr;gap:1px 4px;padding:2px 8px calc(6px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto}
 .act small{grid-row:1;grid-column:1/4;text-align:center;font-size:12px;color:var(--mut);line-height:1.25}.act small:nth-of-type(2){grid-column:5/8}.act small:nth-of-type(3){grid-column:9}.act small:nth-of-type(4){grid-column:10}
 .act button{grid-row:2;padding:0;font-size:18px}.act .m1{grid-column:1}.act .m2{grid-column:2}.act .m3{grid-column:3}.act .s1{grid-column:5}.act .s2{grid-column:6}.act .s3{grid-column:7}.act .no{grid-column:9}.act .may{grid-column:10}
@@ -444,13 +442,13 @@ function bigNav(d){const i=V.i+d;if(i>=0&&i<V.l.length){V.i=i;drawBig()}}
  b.addEventListener('touchend',e=>{if(x==null)return;const t=e.changedTouches[0],dx=t.clientX-x,dy=t.clientY-y;x=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)bigNav(dx<0?1:-1)})}
 
 /* ===== Ayuda ===== */
-const TIPS={heroes:'Desliza para verlos y pulsa <b>Elegir</b>. Puedes llevar hasta 3.',
+const TIPS={heroes:'Desliza para verlos y toca la carta para leer su texto. Pulsa <b>Elegir</b>: puedes llevar hasta 3.',
  cartas:'Desliza para pasar y toca la carta para leer su texto. Los números la añaden al <b>mazo</b> o al <b>banquillo</b>.',
  lista:'Cuando lo tengas, guárdalo en El Libro Rojo o llévalo a RingsDB.'};
 const HELP={
  heroes:['Elegir héroes',()=>['<b>Desliza</b> para pasar de uno a otro y toca la carta para leer su texto.','<b>Filtros</b> busca por nombre, rasgo, esfera o valores: por ejemplo, amenaza hasta 9.','El desplegable con flechas cambia el <b>orden</b>, y el icono de la derecha alterna entre verlos en grande o en cuadrícula.','Al elegir uno, los que van bien con él salen a continuación, con la etiqueta <b>«Va bien con…»</b>.','Los héroes de saga (Bolsón y Comunidad) van aparte del límite de 3: solo cabe uno, y es para los escenarios de su saga.']],
  arq:['Arquetipo',()=>['Es el plan del mazo. <b>Ordena, no filtra:</b> pone delante lo que encaja y deja el resto detrás.','Puedes empezar por aquí, sin héroes: elige un plan y te propongo quién lo lidera.','Hay planes <b>por rasgo</b> (Enanos, Rohan…) y <b>por estrategia</b> (Trampas, En secreto…).','Puedes cambiarlo cuando quieras: las cartas que ya añadiste no se tocan.']],
- cartas:['Elegir cartas',()=>['<b>Desliza</b> para pasar de carta. Deslizar nunca añade ni descarta.','<b>1, 2 y 3</b> son las copias, en el mazo o en el banquillo. Pulsa otra vez el mismo número para quitarla.','<b>✕</b> la descarta y <b>?</b> la deja en «Quizás», para decidir al final.','<b>Sinergia</b>: su texto conecta con tus héroes o con el arquetipo. <b>Combo con…</b>: funciona con una carta que ya llevas. Toca la etiqueta para ver por qué.',...(typeof EST!=='undefined'&&EST?['<b>El porcentaje</b> dice cuántos mazos publicados en RingsDB con ese héroe llevan la carta.']:[]),'Solo salen las de las esferas que tus héroes pueden pagar y las neutrales.','El botón de arriba a la izquierda filtra por esfera, función o colección, y permite <b>repasar las descartadas</b>.']],
+ cartas:['Elegir cartas',()=>['<b>Desliza</b> para pasar de carta. Deslizar nunca añade ni descarta.','<b>1, 2 y 3</b> son las copias, en el mazo o en el banquillo. Pulsa otra vez el mismo número para quitarla.','<b>✕</b> la descarta y <b>?</b> la deja en «Quizás», para decidir al final.','<b>Sinergia</b>: su texto conecta con tus héroes o con el arquetipo. <b>Combo con…</b>: funciona con una carta que ya llevas. Toca la carta para ver por qué.',...(typeof EST!=='undefined'&&EST?['<b>El porcentaje</b> dice cuántos mazos publicados en RingsDB con ese héroe llevan la carta.']:[]),'Solo salen las de las esferas que tus héroes pueden pagar y las neutrales.','El botón de arriba a la izquierda filtra por esfera, función o colección, y permite <b>repasar las descartadas</b>.']],
  lista:['Tu mazo',()=>['El mínimo son 50 cartas, sin contar héroes, banquillo ni contrato.','<b>Guardar en El Libro Rojo</b> lo añade a la pestaña Mazos. Si luego lo cambias, vuelve a guardarlo.','<b>Texto para RingsDB</b> prepara el listado para importarlo allí. <b>Copiar listado</b> es para compartirlo.','<b>Combos de tu mazo</b> explica qué cartas funcionan juntas.','Los avisos en rojo señalan cartas que tus héroes no pueden pagar o llevar.','Todo se guarda solo en este dispositivo mientras trabajas: puedes cerrar y seguir luego.']]};
 function tip(){const t=$('#tip'),v=D.view,on=TIPS[v]&&!O.tips[v]&&(v==='heroes'||D.heroes.length);t.hidden=!on;t.innerHTML=on?`<div><span>${TIPS[v]}</span><button data-act="tipok">Entendido</button></div>`:''}
 function help(){const [t,f]=HELP[D.view];$('#dlg').innerHTML=`<div class="dl"><h3>${t}</h3><ul class="hl">${f().map(x=>`<li>${x}</li>`).join('')}</ul><button class="pri" data-act="close" style="width:100%">Entendido</button></div>`;$('#dlg').showModal();$('#dlg').scrollTop=0}
@@ -491,7 +489,7 @@ const filGo=()=>{HP=null;keep();if(D.view!=='heroes')return;if(!O.grid&&$('#stag
 function heroGrid(){const L=heroList(true);return L.length?L.map(c=>`<div class="hc"><button class="pick" data-act="hero" data-c="${c.code}" aria-pressed="${D.heroes.includes(c.code)}"><span class="im">${pic(c,'tile')}</span><span class="hn">${esc(c.name)}<small>${ico(c.sphere_code)} ${c.threat??'–'}</small></span></button><button class="eye" data-act="hsee" data-c="${c.code}" aria-label="Ver ${esc(c.name)}"><i>i</i></button></div>`).join(''):'<p class="mut" style="grid-column:1/-1">Ningún héroe con esos filtros.</p>'}
 const nH=H=>{const g=H.filter(saga).length;return `${H.length-g} de 3${g?' + saga':''}`};
 function heroFoot(){const H=heroes(),c=O.grid?null:curCard(),on=c&&D.heroes.includes(c.code);
-  foot((H.length||c||O.grid)?`<div class="t" style="font-size:14px"><b>${H.length?H.map(h=>esc(base(h.name))).join(', '):'Elige de 1 a 3'}</b><br><span class="mut">${H.length?`Amenaza ${threat0()} · ${nH(H)}`:O.grid?'Toca un héroe para elegirlo':'Desliza para verlos'}</span></div>${!H.length&&!D.guia?'<button data-act="go" data-v="arq">Por arquetipo</button>':''}${c?`<button data-act="hero" data-c="${c.code}" ${on?'':'class="pri"'}>${on?'Quitar':'Elegir'}</button>`:''}${H.length?`<button ${c&&!on?'':'class="pri"'} data-act="go" data-v="arq">Seguir</button>`:''}`:'')}
+  foot((H.length||c||O.grid)?`<div class="t" style="font-size:14px">${H.length?`<span class="mut">Elegidos:</span> <b>${H.map(h=>esc(base(h.name))).join(', ')}</b>`:'<b>Elige de 1 a 3</b>'}<br><span class="mut">${H.length?`Amenaza ${threat0()} · ${nH(H)}`:O.grid?'Toca un héroe para elegirlo':'Desliza para verlos'}</span></div>${!H.length&&!D.guia?'<button data-act="go" data-v="arq">Por arquetipo</button>':''}${c?`<button data-act="hero" data-c="${c.code}" ${on?'':'class="pri"'}>${on?'Quitar':'Elegir'}</button>`:''}${H.length?`<button ${c&&!on?'':'class="pri"'} data-act="go" data-v="arq">Seguir</button>`:''}`:'')}
 /* Héroes en grande: la lista no se reordena al elegir */
 let HP=null;
 function hpile(){const k=[O.own,O.motk,U.sph,U.q,O.sort,JSON.stringify(U.r),D.guia?D.arq:''].join('|');if(HP&&HP.k===k)return HP;const l=heroList();return HP={k,l,i:Math.max(0,l.findIndex(c=>c.code===D.hpos))}}
@@ -533,9 +531,10 @@ function vCartas(dir=0){foot('');const p=pile(),c=curCard();
   const nm=Object.keys(D.may).length,sy=c?syn(c):null,lab=sy?sy.bad||sy.R[0]?.l||'':'';
   $('#ct').innerHTML=`<button data-act="opts">${fnName()} ▾</button><span>${c?`${p.i+1} de ${p.l.length} · `:''}mazo ${count()}/50${lab?`<b class="${sy.bad?'bad':''}">${esc(lab)}</b>`:''}</span>${U.fn==='quizas'?'<button data-act="fn" data-v="">Ver todas</button>':nm?`<button data-act="fn" data-v="quizas">Quizás ${nm}</button>`:''}`;
   stage(dir);$('#ac').innerHTML=c?actHtml(c):'';if(c){D.pos=c.code;keep()}}
-/* Pantalla de una carta: imagen, conexiones y texto */
-function slide(c){const hero=c.type_code==='hero',y=hero?null:syn(c),o=COL.size?ownN(c):null;const ow=o!=null&&!(O.own&&o)?`<span class="mut">${o?`Tienes ${o}`:'No la tienes'}</span>`:'';
-  return `<div class="pc">${pic(c,'dlg')}<span class="bdg"></span></div><div class="why">${hero?`${ow}<button class="wy" data-act="txt">${(pr=>D.guia&&heroFit(c)?`Encaja: ${esc(arqName(D.arq))}`:pr?`Va bien con ${esc(base(pr.h.name))}`:'Leer el texto')(partner(c))}</button>`:`${y.bad?`<button class="wy bad" data-act="txt">${esc(y.bad)}</button>`:''}${y.R.slice(0,2).map(r=>`<button class="wy" data-act="txt">${esc(r.l)}</button>`).join('')||(y.bad?'':'<button class="wy" data-act="txt" style="border-color:var(--line)">Leer el texto</button>')}${ow}`}</div><div class="dt">${detail(c)}</div>`}
+/* Pantalla de una carta: la imagen y, debajo, su texto (se baja tocando la carta) */
+const slide=c=>`<div class="pc">${pic(c,'dlg')}<span class="bdg"></span><span class="tag"></span></div><div class="dt">${detail(c)}</div>`;
+/* aviso sobre la ilustración de un héroe; en Cartas las conexiones salen en la barra de arriba */
+const tag=c=>{if(c.type_code!=='hero'||D.heroes.includes(c.code))return '';if(D.guia&&heroFit(c))return `Encaja: ${arqName(D.arq)}`;const q=partner(c);return q?`Va bien con ${base(q.h.name)}`:''};
 const toText=()=>{const e=$('.sc[data-d="0"]'),t=e?.querySelector('.dt');if(t)e.scrollTo({top:e.scrollTop>60?0:t.offsetTop-6,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 /* Las cartas vecinas se conservan en el DOM para que la imagen no parpadee al pasar */
 function stage(dir){const st=$('#stage'),p=cp(),want=new Map();[-1,0,1].forEach(d=>{const i=p.i+d;if(i<0||i>lastI())return;want.set(i===p.l.length?'_end':p.l[i].code,d)});
@@ -543,7 +542,7 @@ function stage(dir){const st=$('#stage'),p=cp(),want=new Map();[-1,0,1].forEach(
   have.forEach((e,k)=>{if(want.has(k))return;if(dir&&+e.dataset.d===0){e.dataset.out=1;e.classList.add('mv');pos(e,-dir);setTimeout(()=>e.remove(),240)}else e.remove()});
   want.forEach((d,k)=>{let e=have.get(k);const neu=!e;if(neu){e=document.createElement('div');e.className='sc';e.dataset.k=k;st.appendChild(e);if(k!=='_end')e.innerHTML=slide(DB.get(k))}
     if(k==='_end')e.innerHTML=`<div class="end"><h2>No hay más cartas aquí</h2><p class="mut">Llevas ${count()} de 50.</p>${U.fn?'<button data-act="fn" data-v="">Ver todas</button>':''}${Object.keys(D.no).length?'<button data-act="reno">Repasar descartadas</button>':''}<button class="pri" data-act="go" data-v="lista">Ir a la lista</button></div>`;
-    else{const [cl,t]=badge(DB.get(k)),b=e.querySelector('.bdg');b.className='bdg '+cl;b.textContent=t}
+    else{const [cl,t]=badge(DB.get(k)),b=e.querySelector('.bdg');b.className='bdg '+cl;b.textContent=t;e.querySelector('.tag').textContent=tag(DB.get(k))}
     e.classList.remove('mv');if(neu)pos(e,d===0&&dir?dir:d);if(dir){void e.offsetWidth;e.classList.add('mv')}pos(e,d);if(d)e.scrollTop=0;e.dataset.d=d;e.inert=d!==0})}
 const cost0=c=>/^\d+$/.test(c.cost)?+c.cost:9;
 /* Lo ya visto no se mueve; lo que falta se reordena con los combos nuevos */
@@ -660,7 +659,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='tipok'){O.tips={...O.tips,[D.view]:1};keep();tip()}
   else if(a==='hero')toggleHero(k);
   else if(a==='show')show(k,[...document.querySelectorAll('.nm')].map(x=>x.dataset.c));
-  else if(a==='txt')toText();
   else if(a==='grid'){O.grid=!O.grid;HP=null;keep();vHeroes();$('#m').scrollTop=0}
   else if(a==='hsee'){O.grid=false;U.q='';HP=null;D.hpos=k;keep();vHeroes()}
   else if(a==='hclr'){U.q='';U.sph=[];U.r={};O.motk=false;filGo();if($('#dlg').open){$('#dlg').close();filDlg()}}
