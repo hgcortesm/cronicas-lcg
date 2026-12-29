@@ -33,7 +33,9 @@ Documento de arranque para desarrollar el constructor de mazos **en un chat apar
 - **Buscador** (`qDlg`, lupa en Cartas y botón en Lista): nombre en inglés, rasgo, texto en español, tipo y coste; añade copias sin salir.
 - **Equilibrio** (`equilibrio`, `habitual`, `EJES`): gráfica radial de cartas por función (`fns`). Cada eje se mide contra lo habitual en mazos con esos héroes, estimado con `estadisticas.json`; lo habitual cae a media distancia.
 - **Compartir como imagen:** guarda y abre `index.html#carta=ID`, que muestra la «Carta del mazo».
-- **Descartado:** «qué te falta comprar» (el juego está descontinuado). **Por decidir:** avisar de copias que no tienes; mano inicial de prueba.
+- **Descartado:** «qué te falta comprar» (el juego está descontinuado).
+- **Copias que no tienes** (`faltan`): aviso en Lista si hay colección marcada; informa, no limita.
+- **Mano de prueba** (`manoNueva`, `MP`): 6 cartas, un cambio de mano y 1 carta por ronda.
 - **Términos oficiales** (contrastados con las cartas impresas en español, 29/12/2026): Doomed = Maldito · Secrecy = En secreto · Valour = Valor · victory display = zona de victoria · commit = asignar a la misión · hit points = puntos de impacto · Outlands = Tierras Lejanas · Woodman = Leñador · Healer = Curandero · Minstrel = Trovador · Condition = Estado · Master = Dueño · Shirriff = Oficial de la Comarca. Se corrigieron en `cartas-es.json`, que era una traducción no oficial. Ante la duda, mandan la carta impresa y el glosario de la app.
 - **Ayuda** (29/12/2026), en tres piezas: `TIPS` (una franja por pantalla que desaparece con «Entendido», guardado en `O.tips`), `HELP` (botón «?» con 4-6 puntos de la pantalla actual) y `vVacio()` (Cartas y Lista sin héroes). Sin recorrido guiado. Si cambia un botón o una regla, revisar estos textos.
 - **Hueco abajo en iPhone instalado** (29/12/2026): iOS da un alto al que le falta la barra de estado. `alto()` lo detecta (diferencia exacta) y pone `--alto`; en cualquier otro caso se usa `100dvh`.
