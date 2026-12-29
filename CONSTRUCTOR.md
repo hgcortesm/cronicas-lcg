@@ -10,7 +10,9 @@ Documento de arranque para desarrollar el constructor de mazos **en un chat apar
 
 **Hecha la primera versión mínima** en `constructor.html`: héroes, arquetipo, montón para deslizar, lista y guardar en Mazos. Publicada en librorojo.quest/constructor.html, de momento **sin enlace** desde la app: en Ajustes no aparece nada.
 
-- Deslizar a la derecha añade las copias resaltadas (3, o 2 si es única; con «Solo las que tengo», como mucho las que tienes). Los botones +1, +2 y +3 añaden esa cantidad. «Deshacer» recupera la última carta.
+- **Deslizar solo navega** entre cartas (cambio pedido por Hernán tras la primera prueba). Se decide con botones: 1, 2 o 3 al mazo o al banquillo, «Quizás» y «Descartar». Al decidir pasa a la siguiente; al volver atrás se ve lo decidido, y pulsar otra vez lo marcado lo quita.
+- Los «Quizás» tienen su filtro en Cartas y su apartado en Lista; no se guardan en el mazo. El banquillo se guarda con `type: 'side'`.
+- Tocar una carta la abre a pantalla completa, con los mismos botones y el texto debajo.
 - El borrador se guarda en `localStorage['lcg-constructor-v1']`.
 - Los contratos no cuentan para las 50 cartas y la app no valida las reglas que cambian.
 - Los héroes de saga (Bolsón y Comunidad) no salen; los de Messenger of the King, con su filtro.
@@ -28,9 +30,8 @@ Flujo:
 1. **Héroes.** Eliges de 1 a 3.
 2. **Arquetipo.** La app detecta los rasgos de los héroes (Enano, Rohan, Silvano…) y propone el arquetipo, con un resumen corto en español.
 3. **Montón para deslizar.** Cartas filtradas (esferas de los héroes y neutrales, rasgos, «solo las que tengo») y agrupadas por función (defensa, robo, recursos, armas…).
-   - Derecha: añadir, eligiendo 1, 2 o 3 copias.
-   - Izquierda: descartar.
-   - Arriba: «quizás», para decidir al final.
+   - Deslizar pasa a la carta siguiente o anterior.
+   - Botones: 1, 2 o 3 copias al mazo o al banquillo, «Quizás» (para decidir al final) y «Descartar».
    - Las cartas con sinergia salen primero, con una etiqueta tipo «Combo con Gimli»; al tocarla se resalta la frase del texto que hace la conexión.
 4. **Lista.** Agrupada por tipo, con curva de coste, reparto de esferas, contador hacia 50 cartas y repaso de los «quizás».
 5. **Guardar.** Queda como un mazo más en Mazos (con galería y carta del mazo). Opcional: exportar como texto para importarlo en RingsDB.
