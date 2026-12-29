@@ -74,6 +74,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .opt{display:block;width:100%;text-align:left;font-weight:400;padding:12px 14px;margin-top:10px;border-radius:12px}
 .opt b{font-size:17px}.opt[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:var(--soft)}
 .opt span{display:block;color:var(--mut);font-size:15px;margin-top:2px}
+.foot .hf{font-size:13.5px;line-height:1.18;min-width:0}.hf>div{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.hf>div+div{display:block;white-space:nowrap}.hf{margin-right:-4px}.hf~button{padding:0 10px;white-space:nowrap;flex:none}
 .sw{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
 .tb{flex:none;display:flex;align-items:center;gap:5px;padding:4px 8px}
 .tb button{padding:0 12px;font-size:15px;white-space:nowrap}.tb .ic{width:44px;padding:0;flex:none}.tb .ic img{width:24px;height:24px;display:block;margin:auto}
@@ -492,8 +493,8 @@ const filN=()=>{const n=heroList().length;$('#fn').textContent=n===1?'Ver 1 hér
 const filGo=()=>{HP=null;keep();if(D.view!=='heroes')return;if(!O.grid&&$('#stage'))$('#stage').innerHTML='';vHeroes()};
 function heroGrid(){const L=heroList(true);return L.length?L.map(c=>`<div class="hc"><button class="pick" data-act="hero" data-c="${c.code}" aria-pressed="${D.heroes.includes(c.code)}"><span class="im">${pic(c,'tile')}</span><span class="hn">${esc(c.name)}<small>${ico(c.sphere_code)} ${c.threat??'–'}</small></span></button><button class="eye" data-act="hsee" data-c="${c.code}" aria-label="Ver ${esc(c.name)}"><i>i</i></button></div>`).join(''):'<p class="mut" style="grid-column:1/-1">Ningún héroe con esos filtros.</p>'}
 const nH=H=>{const g=H.filter(saga).length;return `${H.length-g} de 3${g?' + saga':''}`};
-function heroFoot(){const H=heroes(),c=O.grid?null:curCard(),on=c&&D.heroes.includes(c.code);
-  foot((H.length||c||O.grid)?`<div class="t" style="font-size:14px">${H.length?`<span class="mut">Elegidos:</span> <b>${H.map(h=>esc(base(h.name))).join(', ')}</b>`:'<b>Elige de 1 a 3</b>'}<br><span class="mut">${H.length?`Amenaza ${threat0()} · ${nH(H)}`:O.grid?'Toca un héroe para elegirlo':'Desliza para verlos'}</span></div>${!H.length&&!D.guia?'<button data-act="go" data-v="arq">Por arquetipo</button>':''}${c?`<button data-act="hero" data-c="${c.code}" ${on?'':'class="pri"'}>${on?'Quitar':'Elegir'}</button>`:''}${H.length?`<button ${c&&!on?'':'class="pri"'} data-act="go" data-v="arq">Seguir</button>`:''}`:'')}
+function heroFoot(){const H=heroes(),c=O.grid?null:curCard(),on=c&&D.heroes.includes(c.code),full=H.filter(h=>!saga(h)).length>2;
+  foot((H.length||c||O.grid)?`<div class="t hf"><div>${H.length?`<span class="mut">Elegidos:</span> <b>${H.map(h=>esc(base(h.name))).join(', ')}</b>`:'<b>Elige de 1 a 3</b>'}</div><div class="mut">${H.length?`Amenaza ${threat0()} · ${nH(H)}`:O.grid?'Toca un héroe para elegirlo':'Desliza para verlos'}</div></div>${!H.length&&!D.guia?'<button data-act="go" data-v="arq">Por arquetipo</button>':''}${c?`<button data-act="hero" data-c="${c.code}" ${on||full?'':'class="pri"'}>${on?'Quitar':'Elegir'}</button>`:''}${H.length?`<button ${c&&!on&&!full?'':'class="pri"'} data-act="go" data-v="${D.guia&&D.arq?'cartas':'arq'}">${D.guia&&D.arq?'Cartas':'Arquetipo'} →</button>`:''}`:'')}
 /* Héroes en grande: la lista no se reordena al elegir */
 let HP=null;
 function hpile(){const k=[O.own,O.motk,U.sph,U.q,O.sort,JSON.stringify(U.r),D.guia?D.arq:''].join('|');if(HP&&HP.k===k)return HP;const l=heroList();return HP={k,l,i:Math.max(0,l.findIndex(c=>c.code===D.hpos))}}
