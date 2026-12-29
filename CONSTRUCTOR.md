@@ -8,7 +8,7 @@ Documento de arranque para desarrollar el constructor de mazos **en un chat apar
 
 ## 0. Estado (28 de diciembre de 2026)
 
-**Hecha la primera versión mínima** en `constructor.html`: héroes, arquetipo, montón para deslizar, lista y guardar en Mazos. Enlace en Ajustes → Laboratorio.
+**Hecha la primera versión mínima** en `constructor.html`: héroes, arquetipo, montón para deslizar, lista y guardar en Mazos. Publicada en librorojo.quest/constructor.html, de momento **sin enlace** desde la app: en Ajustes no aparece nada.
 
 - Deslizar a la derecha añade las copias resaltadas (3, o 2 si es única; con «Solo las que tengo», como mucho las que tienes). Los botones +1, +2 y +3 añaden esa cantidad. «Deshacer» recupera la última carta.
 - El borrador se guarda en `localStorage['lcg-constructor-v1']`.
