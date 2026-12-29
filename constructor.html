@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Constructor de mazos (beta) · El Libro Rojo</title>
 <meta name="robots" content="noindex">
+<meta name="description" content="Construye mazos de El Señor de los Anillos: El Juego de Cartas desde el móvil: pasa las cartas una a una, con sinergias, combos y lo que más se juega con tus héroes.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El Libro Rojo">
+<meta property="og:title" content="Constructor de mazos · El Libro Rojo">
+<meta property="og:description" content="Construye mazos de El Señor de los Anillos: El Juego de Cartas desde el móvil: pasa las cartas una a una, con sinergias, combos y lo que más se juega con tus héroes.">
+<meta property="og:url" content="https://librorojo.quest/constructor.html">
+<meta property="og:image" content="https://librorojo.quest/icon-512.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#06120c">
@@ -15,11 +24,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* Bloque de temas copiado de index.html: si cambia allí, cópialo aquí */
-:root{color-scheme:light dark;--bg:light-dark(#e7ece3,#0b1610);--ink:light-dark(#13201a,#e8eee4);--card:light-dark(#fbfcf9,#132219);--deep:#10281c;--moss:light-dark(#3f6b3a,#9cc48a);--ember:#b8322a;--gold:light-dark(#9a6a12,#f0b35a);--line:light-dark(#cbd5c4,#26402f);--mut:light-dark(#4f6256,#a3b6a8);--soft:light-dark(#dde6d6,#1c3326)}
+:root{color-scheme:light dark;--bg:light-dark(#e7ece3,#0b1610);--ink:light-dark(#13201a,#e8eee4);--card:light-dark(#fbfcf9,#132219);--deep:#10281c;--moss:light-dark(#3f6b3a,#9cc48a);--ember:#b8322a;--gold:light-dark(#7f5709,#f0b35a);--line:light-dark(#cbd5c4,#26402f);--mut:light-dark(#4f6256,#a3b6a8);--soft:light-dark(#dde6d6,#1c3326)}
 :root{--deep2:#24503a;--goldL:#f0b35a;--hdr:#06120c;--red:light-dark(#b8321f,#f08572)}
 :root[data-th=rivendel]{--bg:light-dark(#e6ecf2,#0a121c);--ink:light-dark(#132030,#e6eef6);--card:light-dark(#fbfdff,#122030);--deep:#14283e;--deep2:#24456a;--moss:light-dark(#3a5f86,#8fb6dc);--gold:light-dark(#41648f,#c9d8ea);--goldL:#c9d8ea;--line:light-dark(#c8d3df,#243a52);--mut:light-dark(#4f6070,#a3b4c6);--soft:light-dark(#dbe4ee,#1c2e42);--hdr:#08111c}
-:root[data-th=bolson]{--bg:light-dark(#efe5cf,#19150d);--ink:light-dark(#2e2414,#efe5cf);--card:light-dark(#fbf5e6,#231d12);--deep:#2e2514;--deep2:#4a3c22;--moss:light-dark(#6b5a2e,#cdb57a);--gold:light-dark(#8a6414,#e8c060);--goldL:#e8c060;--line:light-dark(#d9caa6,#3d3420);--mut:light-dark(#6b5d42,#bfae88);--soft:light-dark(#e9dcbf,#2c2516);--hdr:#140f07}
-:root[data-th=moria]{--bg:light-dark(#e5e7ea,#0e1013);--ink:light-dark(#171b20,#e7e9ec);--card:light-dark(#fafbfc,#191c21);--deep:#1f242b;--deep2:#353d49;--moss:light-dark(#5f7489,#b9c7d6);--gold:light-dark(#9a6b10,#f2b84b);--goldL:#f2b84b;--line:light-dark(#cdd2d8,#2f353e);--mut:light-dark(#545d68,#a6adb6);--soft:light-dark(#dde1e6,#23282f);--hdr:#0a0c0f}
+:root[data-th=bolson]{--bg:light-dark(#efe5cf,#19150d);--ink:light-dark(#2e2414,#efe5cf);--card:light-dark(#fbf5e6,#231d12);--deep:#2e2514;--deep2:#4a3c22;--moss:light-dark(#6b5a2e,#cdb57a);--gold:light-dark(#795509,#e8c060);--goldL:#e8c060;--line:light-dark(#d9caa6,#3d3420);--mut:light-dark(#6b5d42,#bfae88);--soft:light-dark(#e9dcbf,#2c2516);--hdr:#140f07}
+:root[data-th=moria]{--bg:light-dark(#e5e7ea,#0e1013);--ink:light-dark(#171b20,#e7e9ec);--card:light-dark(#fafbfc,#191c21);--deep:#1f242b;--deep2:#353d49;--moss:light-dark(#5f7489,#b9c7d6);--gold:light-dark(#7c5508,#f2b84b);--goldL:#f2b84b;--line:light-dark(#cdd2d8,#2f353e);--mut:light-dark(#545d68,#a6adb6);--soft:light-dark(#dde1e6,#23282f);--hdr:#0a0c0f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
@@ -671,7 +680,7 @@ function rdbBad(){const all=[...DB.values()].map(c=>[fold(c.name),fold(c.pack_na
   return [...heroes(),...inDeck().map(x=>x.c),...bag(D.side).map(x=>x.c)].filter(c=>{const m=`${c.name} (${c.pack_name})`.replace(/(x\d+|\d+x)/,'').match(/^([^(]*)\(?([^)]*)\)?/),n=fold(m[1].trim()),p=fold(m[2].trim());
     const f=all.find(a=>a[0]===n&&a[1]===p)||all.find(a=>a[0]===n);return !f||f[2]!==c.code})}
 function listText(){const S=bag(D.side).sort(byName),L=x=>`${x.n}x ${x.c.name}`;
-  return `${deckName()}\n${count()} cartas · Amenaza ${threat0()}\n\n`+groups().map(([es,,g])=>`${es} (${tot(g)})\n${g.map(x=>es==='Héroes'?`1x ${x.c.name} (${SPN[x.c.sphere_code]||x.c.sphere_code})`:L(x)).join('\n')}`).join('\n\n')+(S.length?`\n\nBanquillo (${tot(S)})\n${S.map(L).join('\n')}`:'')+'\n'}
+  return `${deckName()}\nAmenaza ${threat0()} · ${count()} ${count()===1?'carta':'cartas'}\n\n`+groups().map(([es,,g])=>`${es} (${tot(g)})\n${g.map(x=>es==='Héroes'?`1x ${x.c.name} (${SPN[x.c.sphere_code]||x.c.sphere_code})`:L(x)).join('\n')}`).join('\n\n')+(S.length?`\n\nBanquillo (${tot(S)})\n${S.map(L).join('\n')}`:'')+'\n'}
 const deckName=()=>($('#nm')?.value||'').trim()||D.name||defName();
 async function copyTx(t,ok,ta){try{await navigator.clipboard.writeText(t);toast(ok);return}catch(e){}
   if(!ta){$('#dlg').innerHTML=`<div class="dl"><h3>Copiar listado</h3><textarea class="ta" id="ta" readonly>${esc(t)}</textarea><p class="mut">Mantén pulsado el texto y elige Copiar.</p><button data-act="close" style="width:100%">Cerrar</button></div>`;$('#dlg').showModal();ta=$('#ta')}
