@@ -1,4 +1,4 @@
-# Constructor de mazos (experimento)
+# Constructor de mazos (beta)
 
 Documento de arranque para desarrollar el constructor de mazos **en un chat aparte**, sin tocar la app principal mientras se prueba. Escrito el 28 de diciembre de 2026, con la app en la versión 3.1.
 
@@ -8,7 +8,16 @@ Documento de arranque para desarrollar el constructor de mazos **en un chat apar
 
 ## 0. Estado (28 de diciembre de 2026)
 
-**Hecha la primera versión mínima** en `constructor.html`: héroes, arquetipo, montón para deslizar, lista y guardar en Mazos. Publicada en librorojo.quest/constructor.html, de momento **sin enlace** desde la app: en Ajustes no aparece nada.
+**Hecha la primera versión mínima** en `constructor.html`: héroes, arquetipo, montón para deslizar, lista y guardar en Mazos. Publicada en librorojo.quest/constructor.html.
+
+**Desde el 29/12/2026 (app 3.2) forma parte de la app**, en la pestaña Mazos de `index.html`. Lo que cambió allí:
+
+- «Crear mazo» (`cb-new` → `constructor.html#nuevo`) e «Importar mazo» (el antiguo «Añadir mazo»), en una fila bajo el título.
+- En cada mazo, «Editar cartas» (`cb-edit` → `constructor.html#mazo=ID`) y «Datos» (el antiguo «Editar»).
+- `cbDraft()`: aviso «Borrador sin guardar · Continuar», que lee `r` (resumen) de `localStorage['lcg-constructor-v1']`.
+- `index.html#mazos` abre la app en Mazos; lo usa el constructor al volver.
+- En el constructor: `pedido()` atiende la dirección, `abrir()`/`carga()` cargan el mazo, `cambiar()` pregunta si hay cambios sin guardar. **Los mazos con `src:'constructor'` y sin `url` se actualizan; los importados o pegados se guardan como copia** «(editado)» y el original no se toca (las campañas siguen usando el original). Las cartas sin código se buscan por nombre y se avisa de las no reconocidas o con varias versiones.
+- Pruebas que conviene repetir al tocar esto: importado → copia, propio → actualizar, borrador pendiente → preguntar, y que el borrador siga ahí al salir y volver.
 
 - **Deslizar solo navega** entre cartas (cambio pedido por Hernán tras la primera prueba). Se decide con botones: 1, 2 o 3 al mazo o al banquillo, «Quizás» y «Descartar». Al decidir pasa a la siguiente; al volver atrás se ve lo decidido, y pulsar otra vez lo marcado lo quita.
 - Los «Quizás» tienen su filtro en Cartas y su apartado en Lista; no se guardan en el mazo. El banquillo se guarda con `type: 'side'`.
@@ -72,7 +81,7 @@ Flujo:
 
 Una página aparte en el mismo repositorio, **`constructor.html`**, sin tocar `index.html`.
 
-- Al estar en el mismo sitio (librorojo.quest) comparte `localStorage`, las cachés del service worker (imágenes, base de cartas) y los archivos propios (esferas, iconos, temas).
+- (Decisión inicial; el enlace ya existe, ver el apartado 0.) Al estar en el mismo sitio (librorojo.quest) comparte `localStorage`, las cachés del service worker (imágenes, base de cartas) y los archivos propios (esferas, iconos, temas).
 - **Ojo en iPhone/iPad:** la app instalada en la pantalla de inicio tiene un almacenamiento **separado** del de Safari. Si se abre `constructor.html` en Safari, no verá la colección ni los mazos de la app. Hay que abrirla **desde dentro de la app**: hará falta un enlace discreto, por ejemplo en Ajustes → «Laboratorio: constructor de mazos (beta)». Ese enlace sí cambia `index.html` (mínimo) y se puede quitar.
 - Si el experimento no convence, se borra el archivo y el enlace.
 - Si convence: primero botón en Mazos; más adelante, integrarlo en `index.html`.
@@ -127,6 +136,6 @@ Array de ids de producto (por ejemplo `core`, ids de ciclos y expansiones, `alep
 - Responder siempre en español.
 - Créditos: solo «The HAVEN» (haven.of.outcast@gmail.com), nunca el nombre del desarrollador.
 - Sin servidores de terceros para los datos del usuario (nada de Firebase). La sincronización es solo con el Dropbox del usuario.
-- Versiones: el segundo número solo sube con funciones nuevas reales (3.2…); los arreglos pequeños usan el tercero (3.1.1…), y todos los del mismo día van en una sola versión y una sola entrada del historial. Mientras el constructor sea un experimento aparte, no cambia la versión de la app.
+- Versiones: el segundo número solo sube con funciones nuevas reales (3.2…); los arreglos pequeños usan el tercero (3.1.1…), y todos los del mismo día van en una sola versión y una sola entrada del historial. El constructor ya es parte de la app: sus funciones nuevas suben la versión.
 - Publicar: subir la versión de caché en `sw.js` (`cronicas-vN`) en cada cambio publicado. Commit con `git -c user.name="hgcortesm" -c user.email="hgcortesm@users.noreply.github.com"`.
 - Probar con Playwright contra `python3 -m http.server`, con `service_workers='block'` y bloqueando las peticiones externas (servir la base de cartas desde una copia local).
