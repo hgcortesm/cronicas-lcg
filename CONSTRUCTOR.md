@@ -1,0 +1,107 @@
+# Constructor de mazos (experimento)
+
+Documento de arranque para desarrollar el constructor de mazos **en un chat aparte**, sin tocar la app principal mientras se prueba. Escrito el 28 de diciembre de 2026, con la app en la versión 3.1.
+
+> Para empezar en un chat nuevo: «Lee CONSTRUCTOR.md del repositorio hgcortesm/cronicas-lcg y empecemos».
+
+---
+
+## 1. La idea
+
+Una forma de construir mazos pensada para el teléfono, distinta de RingsDB: **pasar las cartas una a una con su imagen e ir marcándolas**, con filtros y sinergias que ayudan a elegir.
+
+Flujo:
+
+1. **Héroes.** Eliges de 1 a 3.
+2. **Arquetipo.** La app detecta los rasgos de los héroes (Enano, Rohan, Silvano…) y propone el arquetipo, con un resumen corto en español.
+3. **Montón para deslizar.** Cartas filtradas (esferas de los héroes y neutrales, rasgos, «solo las que tengo») y agrupadas por función (defensa, robo, recursos, armas…).
+   - Derecha: añadir, eligiendo 1, 2 o 3 copias.
+   - Izquierda: descartar.
+   - Arriba: «quizás», para decidir al final.
+   - Las cartas con sinergia salen primero, con una etiqueta tipo «Combo con Gimli»; al tocarla se resalta la frase del texto que hace la conexión.
+4. **Lista.** Agrupada por tipo, con curva de coste, reparto de esferas, contador hacia 50 cartas y repaso de los «quizás».
+5. **Guardar.** Queda como un mazo más en Mazos (con galería y carta del mazo). Opcional: exportar como texto para importarlo en RingsDB.
+6. **Lo que te falta.** Cruzado con la colección: «para este arquetipo te faltan estas cartas, que están en tal producto».
+
+**Primera versión mínima:** pasos 1 a 4 y guardar. Sin «quizás», sin exportar y sin «lo que te falta». Probarla unos días en partidas reales y decidir si sigue.
+
+---
+
+## 2. Fuentes y criterio de derechos
+
+**No se copia ni se traduce el texto de nadie.** Las ideas y los datos de juego son de todos; la redacción y las selecciones concretas son de sus autores.
+
+- **Sinergias calculadas por la app** (nuestras): cartas cuyo texto menciona los rasgos, el nombre o las esferas de los héroes. Se sacan de la base de cartas de RingsDB y de `cartas-es.json`.
+- **Estadísticas de mazos públicos de RingsDB** (nuestras, de datos públicos): «cartas que más aparecen con Dáin», «héroes que más le acompañan». Pendiente comprobar si la API deja consultar mazos públicos en bloque (por ejemplo `/api/public/decklists/by_date/AAAA-MM-DD`); que se pueden leer uno a uno ya está comprobado.
+- **Fichas de héroe y de arquetipo escritas por nosotros**, después de leer varias fuentes y cruzarlas. Nunca calcar una sola fuente, ni copiar sus clasificaciones (por ejemplo los rangos S–D de RingsGuide), ni seguir su estructura. Al pie, «Fuentes consultadas» con enlaces.
+  - Vision of the Palantír (visionofthepalantir.com): reseñas de expansiones y el libro *Tools of the Trait* (2026, de Durin's Father y equipo), organizado por rasgos y arquetipos, incluidos los de ALeP. Es la fuente más actual. Sus listas de cartas imprescindibles y sus mazos de ejemplo son selección suya: para usarlos tal cual, pedir permiso a Durin's Father.
+  - RingsGuide (ringsguide.co.uk): héroes con papel, cartas clave y parejas. Sin condiciones de reutilización publicadas.
+  - Tales from the Cards y Beorn's Path: reseñas y estrategia, anteriores a la caja revisada y a ALeP. Útiles para el criterio de fondo, no para lo actual.
+  - Hall of Beorn: base de datos (rasgos, textos, productos).
+- **Ficha de héroe:** papel (misión, ataque, defensa, apoyo), cómo se juega en 2–3 frases, cartas clave y parejas (de las estadísticas, contrastadas con las guías), arquetipo, lo que te falta de tu colección y fuentes. Empezar por unos 40 héroes (caja básica revisada, mazos de inicio y los más jugados); el resto, con sinergias y estadísticas.
+- **Reparto de trabajo:** Claude lee las fuentes, saca las estadísticas y redacta; Hernán revisa con su experiencia de juego.
+
+---
+
+## 3. Dónde vive
+
+Una página aparte en el mismo repositorio, **`constructor.html`**, sin tocar `index.html`.
+
+- Al estar en el mismo sitio (librorojo.quest) comparte `localStorage`, las cachés del service worker (imágenes, base de cartas) y los archivos propios (esferas, iconos, temas).
+- **Ojo en iPhone/iPad:** la app instalada en la pantalla de inicio tiene un almacenamiento **separado** del de Safari. Si se abre `constructor.html` en Safari, no verá la colección ni los mazos de la app. Hay que abrirla **desde dentro de la app**: hará falta un enlace discreto, por ejemplo en Ajustes → «Laboratorio: constructor de mazos (beta)». Ese enlace sí cambia `index.html` (mínimo) y se puede quitar.
+- Si el experimento no convence, se borra el archivo y el enlace.
+- Si convence: primero botón en Mazos; más adelante, integrarlo en `index.html`.
+- Añadir `constructor.html` a la lista que cachea `sw.js` para que funcione sin conexión, y subir la versión de caché.
+
+---
+
+## 4. Datos de la app que debe usar
+
+### Mazos (`localStorage['lcg-cronicas-v1']`)
+JSON `{camps, games, decks}`. `decks` es un objeto por id. Un mazo importado de RingsDB tiene esta forma:
+
+```js
+{
+  id: 'rdb708391' /* o un uid propio, p. ej. 'cb' + Date.now().toString(36) */,
+  name: 'Nombre del mazo',
+  heroes: [{name:'Dáin Ironfoot', sphere:'leadership', threat:11, code:'01004'}],
+  heroesText: 'Dáin Ironfoot, Bifur, Óin',
+  list: [
+    {n:1, name:'Dáin Ironfoot', type:'hero', code:'01004'},
+    {n:3, name:'Erebor Guard', type:'ally', code:'...'},
+    {n:2, name:'...', type:'side', code:'...'}   // banquillo
+  ],
+  threat: 29, cards: 50, pending: false,
+  created: 1735400000000, updated: 1735400000000,
+  listText: ''
+}
+```
+
+- `type` de la lista: `hero`, `ally`, `attachment`, `event`, `quest` (misión secundaria), `contract`, `treasure`, `other`, `side`. Conversión desde RingsDB: `{hero:'hero', ally:'ally', attachment:'attachment', event:'event', 'player-side-quest':'quest', contract:'contract', treasure:'treasure'}`.
+- Para guardar: leer el JSON, añadir el mazo con `updated: Date.now()` y escribirlo. La sincronización con Dropbox lo recoge al abrir la app (fusiona por `updated`). No escribir con la app abierta en otra pestaña, o la app lo pisará con lo que tiene en memoria.
+- Un mazo creado por el constructor puede llevar un campo extra, por ejemplo `src: 'constructor'`.
+
+### Colección (`localStorage['lcg-col']`)
+Array de ids de producto (por ejemplo `core`, ids de ciclos y expansiones, `alep-reckoning`). Los ids se definen en `index.html` (lista de la colección, función `pid`). **No hay todavía una correspondencia entre productos de la colección y los `pack_code` de RingsDB**: hay que construirla para el filtro «solo las que tengo» y para «lo que te falta».
+
+### Cartas
+- Base de cartas: `https://ringsdb.com/api/public/cards/` (CORS abierto). El service worker la guarda en la caché `lcg-data`; la app la refresca cada semana. Campos útiles: `code`, `name`, `type_code`, `sphere_code`, `traits`, `text`, `cost`, `threat`, `willpower`, `attack`, `defense`, `health`, `pack_code`, `pack_name`, `is_unique`, `deck_limit`, `imagesrc`.
+- Imagen: `https://ringsdb.com` + `imagesrc`, o `https://ringsdb.com/bundles/cards/{code}.png`. El service worker las guarda en la caché `lcg-img`.
+- Textos en español: `cartas-es.json`, `{code: [rasgos, texto]}` (1315 cartas). Nombres de carta en inglés; la traducción es no oficial, hecha por The HAVEN, con enlace para reportar errores.
+- Esferas: colores `{leadership:'#8a4fb0', tactics:'#c0392b', spirit:'#2a83c9', lore:'#3a9a46', neutral:'#8a8a8a', baggins:'#d4a82a', fellowship:'#e08a2e'}`; iconos con textura en `esferas/{liderazgo|tactica|espiritu|saber|neutral|bolson|comunidad}.png` (usarlos sin teñir).
+- Icono de amenaza: el de la app (`iconos/`), o el personalizado del usuario.
+
+### Aspecto
+- Mismos temas y modo claro/oscuro que la app: tema en `localStorage['lcg-th']`, modo en `localStorage['lcg-mode']`. Reutilizar las variables CSS de `index.html` (`--gold`, `--goldL`, `--card`, `--ink`, `--mut`, `--line`, `--red`…) copiando el bloque de temas.
+- Tipografías: Cinzel (títulos) y Alegreya Sans (texto).
+
+---
+
+## 5. Reglas del proyecto
+
+- Responder siempre en español.
+- Créditos: solo «The HAVEN» (haven.of.outcast@gmail.com), nunca el nombre del desarrollador.
+- Sin servidores de terceros para los datos del usuario (nada de Firebase). La sincronización es solo con el Dropbox del usuario.
+- Versiones: el segundo número solo sube con funciones nuevas reales (3.2…); los arreglos pequeños usan el tercero (3.1.1…), y todos los del mismo día van en una sola versión y una sola entrada del historial. Mientras el constructor sea un experimento aparte, no cambia la versión de la app.
+- Publicar: subir la versión de caché en `sw.js` (`cronicas-vN`) en cada cambio publicado. Commit con `git -c user.name="hgcortesm" -c user.email="hgcortesm@users.noreply.github.com"`.
+- Probar con Playwright contra `python3 -m http.server`, con `service_workers='block'` y bloqueando las peticiones externas (servir la base de cartas desde una copia local).

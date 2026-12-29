@@ -46,6 +46,9 @@ Los iconos van en `esets/` (96 × 96, círculo con aro) y se asignan en `SICON` 
 
 ## Funciones nuevas
 
+### Constructor de mazos deslizando (experimento)
+Construir mazos pasando las cartas una a una con su imagen y marcándolas, con filtros por héroes, rasgos y colección, sinergias calculadas por la app y fichas de héroe y arquetipo escritas por nosotros a partir de varias fuentes. Se desarrolla aparte, en `constructor.html` y en un chat nuevo, sin tocar la app mientras se prueba. Todo el plan, las fuentes, el criterio de derechos y los formatos de datos están en **[CONSTRUCTOR.md](CONSTRUCTOR.md)**.
+
 ### Logros
 Medallas que se calculan solas a partir de lo que ya se registra.
 - **Dónde:** apartado «Logros» en Resumen, con las desbloqueadas en dorado y las bloqueadas en gris, cada una con su progreso (por ejemplo «Veterano: 37/50 partidas»).
