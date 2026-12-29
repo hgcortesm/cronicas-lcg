@@ -414,7 +414,8 @@ function fns(c){if(c._f)return c._f;const p=plain(c),f=[],t=c.type_code,al=t==='
   if(!f.length)f.push('otras');return c._f=f}
 
 /* ===== Montón ===== */
-const isCamp=c=>/\b(?:boon|burden)\b/.test(fold(c.traits)+' '+plain(c))||packsOf(c).every(p=>/campaign-expansion$/.test(packSlug(p.pack_name)));
+/* ayudas y cargas de campaña: por esfera o producto. El rasgo «Boon» no basta: lo llevan cartas normales (Support of the Eagles) */
+const isCamp=c=>/^(boon|burden)$/.test(c.sphere_code)||packsOf(c).every(p=>/campaign-expansion$/.test(packSlug(p.pack_name)));
 function pool(){const X=ctx();const hn=new Set(X.names.map(fold));const out=[];
   for(const c of DB.values()){if(!TNAME[c.type_code]||c.type_code==='hero'||c.type_code==='treasure'||isCamp(c))continue;
     const sp=c.sphere_code;
