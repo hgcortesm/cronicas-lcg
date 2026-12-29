@@ -513,9 +513,9 @@ function go(v){if(v==='cartas'&&D.heroes.length){P=null;if(D.arq===null)D.arq=ar
 function render(){document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===D.view;on?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current');if(b.dataset.v==='lista'){const n=DB.size?count():0;b.textContent=n?`Lista ${n}`:'Lista'}});
   tip();if(!D.heroes.length&&/cartas|lista/.test(D.view))return vVacio();
   ({heroes:vHeroes,arq:vArq,cartas:vCartas,lista:vLista})[D.view]()}
-/* ALeP: cartas de aficionados. Si no se ha elegido, se ven solo con la colección marcada */
+/* ALeP: cartas de aficionados. Si no se ha elegido, se ven solo si hay algún producto de ALeP en la colección */
 const isAlep=c=>packsOf(c).every(p=>/^alep\b/i.test(p.pack_name||''));
-const alepOn=()=>O.alep??COL.size>0;
+const alepOn=()=>O.alep??[...COL].some(k=>k.startsWith('alep'));
 const sinAlep=c=>!alepOn()&&isAlep(c);
 const isMotk=c=>packsOf(c).every(p=>/messenger-of-the-king/.test(packSlug(p.pack_name)));
 const saga=c=>c.type_code==='hero'&&['baggins','fellowship'].includes(c.sphere_code);
@@ -835,8 +835,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 const nameTyped=()=>{const v=($('#nm')?.value||'').trim();return v&&v!==defName()?v:D.name&&v?D.name:''};
 document.addEventListener('change',e=>{const i=e.target.id;if(i==='ct2'||i==='cc2'){Q[i==='ct2'?'t':'c']=e.target.value;qPinta()}});
 document.addEventListener('input',e=>{if(e.target.id==='cq'){Q.q=e.target.value;qPinta()}else if(e.target.id==='q'){U.q=e.target.value;HP=null;$('#hg').innerHTML=heroGrid();$('#hn').textContent=heroList().length}else if(e.target.id==='fq'){U.q=e.target.value;filN();filGo()}else if(e.target.id==='nm'){D.name=e.target.value.trim();D.saved=0;keep();const b=$('[data-act=save]');b.textContent=saveTx();if($('#sv'))$('#sv').innerHTML=saveSt()}});
-document.addEventListener('change',e=>{const el=e.target;if(el.id==='hs'){O.sort=el.value;D.hpos='';filGo();return}if(el.dataset.r){const k=el.dataset.r;(U.r[k]=U.r[k]||['',''])[el.dataset.i]=el.value;filN();filGo();return}if(el.id==='f-own'||el.id==='f-motk'||el.id==='f-alep'){O[el.id.slice(2)]=el.checked;filN();filGo();return}
-  if(e.target.id==='o-own'){O.own=e.target.checked;keep();vCartas()}else if(e.target.id==='o-syn'){O.syn=e.target.checked;keep();vCartas()}else if(e.target.id==='o-alep'){O.alep=e.target.checked;keep();vCartas()}});
+document.addEventListener('change',e=>{const el=e.target;if(el.id==='hs'){O.sort=el.value;D.hpos='';filGo();return}if(el.dataset.r){const k=el.dataset.r;(U.r[k]=U.r[k]||['',''])[el.dataset.i]=el.value;filN();filGo();return}if(el.id==='f-own'||el.id==='f-motk'||el.id==='f-alep'){O[el.id.slice(2)]=el.checked;if(el.id==='f-own')O.ownM=1;filN();filGo();return}
+  if(e.target.id==='o-own'){O.own=e.target.checked;O.ownM=1;keep();vCartas()}else if(e.target.id==='o-syn'){O.syn=e.target.checked;keep();vCartas()}else if(e.target.id==='o-alep'){O.alep=e.target.checked;keep();vCartas()}});
 document.addEventListener('keydown',e=>{const big=$('#big').open;if((D.view!=='cartas'&&!(D.view==='heroes'&&!O.grid)&&!big)||$('#dlg').open||!big&&D.view==='cartas'&&!D.heroes.length||/INPUT/.test(e.target.tagName))return;const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d)big?bigNav(d):step(d)});
 
 /* ===== Arranque ===== */
@@ -853,7 +853,7 @@ const guarda=r=>{try{caches.open('lcg-data').then(async c=>{const k=RDB+'/api/pu
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 async function boot(){
   try{COL=new Set(JSON.parse(localStorage.getItem('lcg-col')||'[]'))}catch(e){}
-  OWNP=new Set([...COL].flatMap(prodPacks));if(!COL.size)O.own=false;else if(O.own===null)O.own=true;
+  OWNP=new Set([...COL].flatMap(prodPacks));/* «solo las que tengo»: sigue a la colección mientras no se cambie a mano (ownM) */if(!COL.size)O.own=false;else if(!O.ownM)O.own=true;
   $('#m').innerHTML='<div class="in"><p class="mut">Cargando cartas…</p></div>';
   try{const [r,t,est]=await Promise.all([fetch(RDB+'/api/public/cards/'),fetch('cartas-es.json').then(x=>x.ok?x.json():{}).catch(()=>({})),fetch('estadisticas.json').then(x=>x.ok?x.json():null).catch(()=>null)]);EST=est&&est.h?est:null;if(!EST&&O.sort==='pop:-1')O.sort='name';if(!r.ok)throw 0;guarda(r.clone());const a=await r.json();if(!Array.isArray(a)||!a.length)throw 0;ES=t;DB=new Map(a.map(c=>[c.code,c]))}
   catch(e){$('#m').innerHTML=`<div class="in"><h2>No he podido cargar las cartas</h2><p>${navigator.onLine?'RingsDB no responde ahora mismo.':'No hay conexión y la base de cartas aún no está guardada en este dispositivo.'}</p><button class="pri" data-act="retry">Reintentar</button></div>`;return}
