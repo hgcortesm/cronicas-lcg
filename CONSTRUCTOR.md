@@ -6,6 +6,19 @@ Documento de arranque para desarrollar el constructor de mazos **en un chat apar
 
 ---
 
+## 0. Estado (28 de diciembre de 2026)
+
+**Hecha la primera versión mínima** en `constructor.html`: héroes, arquetipo, montón para deslizar, lista y guardar en Mazos. Enlace en Ajustes → Laboratorio.
+
+- Deslizar a la derecha añade las copias resaltadas (3, o 2 si es única; con «Solo las que tengo», como mucho las que tienes). Los botones +1, +2 y +3 añaden esa cantidad. «Deshacer» recupera la última carta.
+- El borrador se guarda en `localStorage['lcg-constructor-v1']`.
+- Los contratos no cuentan para las 50 cartas y la app no valida las reglas que cambian.
+- Los héroes de saga (Bolsón y Comunidad) no salen; los de Messenger of the King, con su filtro.
+- **Por revisar (Hernán):** los resúmenes de arquetipo (`ARQ` en `constructor.html`), escritos como borrador sin consultar aún las guías.
+- **Siguiente:** estadísticas de mazos públicos, para ordenar mejor las cartas sin sinergia directa.
+
+---
+
 ## 1. La idea
 
 Una forma de construir mazos pensada para el teléfono, distinta de RingsDB: **pasar las cartas una a una con su imagen e ir marcándolas**, con filtros y sinergias que ayudan a elegir.
@@ -32,7 +45,7 @@ Flujo:
 **No se copia ni se traduce el texto de nadie.** Las ideas y los datos de juego son de todos; la redacción y las selecciones concretas son de sus autores.
 
 - **Sinergias calculadas por la app** (nuestras): cartas cuyo texto menciona los rasgos, el nombre o las esferas de los héroes. Se sacan de la base de cartas de RingsDB y de `cartas-es.json`.
-- **Estadísticas de mazos públicos de RingsDB** (nuestras, de datos públicos): «cartas que más aparecen con Dáin», «héroes que más le acompañan». Pendiente comprobar si la API deja consultar mazos públicos en bloque (por ejemplo `/api/public/decklists/by_date/AAAA-MM-DD`); que se pueden leer uno a uno ya está comprobado.
+- **Estadísticas de mazos públicos de RingsDB** (nuestras, de datos públicos): «cartas que más aparecen con Dáin», «héroes que más le acompañan». Comprobado (28/12/2026): `/api/public/decklists/by_date/AAAA-MM-DD` devuelve todos los mazos publicados ese día, con `heroes` y `slots`.
 - **Fichas de héroe y de arquetipo escritas por nosotros**, después de leer varias fuentes y cruzarlas. Nunca calcar una sola fuente, ni copiar sus clasificaciones (por ejemplo los rangos S–D de RingsGuide), ni seguir su estructura. Al pie, «Fuentes consultadas» con enlaces.
   - Vision of the Palantír (visionofthepalantir.com): reseñas de expansiones y el libro *Tools of the Trait* (2026, de Durin's Father y equipo), organizado por rasgos y arquetipos, incluidos los de ALeP. Es la fuente más actual. Sus listas de cartas imprescindibles y sus mazos de ejemplo son selección suya: para usarlos tal cual, pedir permiso a Durin's Father.
   - RingsGuide (ringsguide.co.uk): héroes con papel, cartas clave y parejas. Sin condiciones de reutilización publicadas.
@@ -64,10 +77,10 @@ JSON `{camps, games, decks}`. `decks` es un objeto por id. Un mazo importado de 
 {
   id: 'rdb708391' /* o un uid propio, p. ej. 'cb' + Date.now().toString(36) */,
   name: 'Nombre del mazo',
-  heroes: [{name:'Dáin Ironfoot', sphere:'leadership', threat:11, code:'01004'}],
+  heroes: [{name:'Dáin Ironfoot', sphere:'leadership', threat:11, code:'02116'}],
   heroesText: 'Dáin Ironfoot, Bifur, Óin',
   list: [
-    {n:1, name:'Dáin Ironfoot', type:'hero', code:'01004'},
+    {n:1, name:'Dáin Ironfoot', type:'hero', code:'02116'},
     {n:3, name:'Erebor Guard', type:'ally', code:'...'},
     {n:2, name:'...', type:'side', code:'...'}   // banquillo
   ],
@@ -82,7 +95,7 @@ JSON `{camps, games, decks}`. `decks` es un objeto por id. Un mazo importado de 
 - Un mazo creado por el constructor puede llevar un campo extra, por ejemplo `src: 'constructor'`.
 
 ### Colección (`localStorage['lcg-col']`)
-Array de ids de producto (por ejemplo `core`, ids de ciclos y expansiones, `alep-reckoning`). Los ids se definen en `index.html` (lista de la colección, función `pid`). **No hay todavía una correspondencia entre productos de la colección y los `pack_code` de RingsDB**: hay que construirla para el filtro «solo las que tengo» y para «lo que te falta».
+Array de ids de producto (por ejemplo `core`, ids de ciclos y expansiones, `alep-reckoning`). Los ids se definen en `index.html` (lista de la colección, función `pid`). La correspondencia con RingsDB está en `constructor.html` (`PROD` y `prodPacks`): va por nombre de producto y usa el campo `packs` de cada carta, que recoge también las reimpresiones.
 
 ### Cartas
 - Base de cartas: `https://ringsdb.com/api/public/cards/` (CORS abierto). El service worker la guarda en la caché `lcg-data`; la app la refresca cada semana. Campos útiles: `code`, `name`, `type_code`, `sphere_code`, `traits`, `text`, `cost`, `threat`, `willpower`, `attack`, `defense`, `health`, `pack_code`, `pack_name`, `is_unique`, `deck_limit`, `imagesrc`.

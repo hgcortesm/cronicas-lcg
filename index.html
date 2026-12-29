@@ -1660,6 +1660,7 @@ function appView(){setTimeout(loadVisits,0);setTimeout(()=>dbxUI(),0);
   <div class="setg">  <h4 class="seth">Salto rápido</h4><div class="gsel" style="margin:0;align-items:center;gap:12px"><label for="qstep" class="mut" style="flex:1;font-size:15px;font-weight:400">Además de ±1, los botones del Recuento de la misión y de la Amenaza de cada jugador suman o restan esta cantidad.</label><select id="qstep" style="flex:none;width:auto">${[2,3,5,10].map(v=>`<option value="${v}"${v===qStep()?' selected':''}>±${v}</option>`).join('')}</select></div></div>
   ${iconsHtml()}</details>`+
   customHtml()+linksHtml()+
+  `<div class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Laboratorio</h3><p class="mut" style="margin:0 0 8px">Constructor de mazos: elige héroes, pasa las cartas una a una y guarda el mazo en la app. En pruebas.</p><a class="btn" href="constructor.html">Abrir constructor (beta)</a></div>`+
   `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Acerca de El Libro Rojo · v${APP_VERSION}</h3></summary>${[changelogHtml(),sizeHtml(),privacyHtml(),creditsHtml()].map(h=>h.replace('<details class="card guide">','<details class="guide inner">')).join('')}</details>`+
   `<div class="card dev" style="margin-top:12px"><img src="haven.png" alt="Logo de The HAVEN" width="80" height="80"><div><div class="mut" style="font-size:14px">Desarrollado por</div><div class="devn">The HAVEN</div><a href="mailto:haven.of.outcast@gmail.com?subject=El%20Libro%20Rojo">haven.of.outcast@gmail.com</a><div class="sub" style="margin-top:2px">Fallos, ideas o sugerencias: escríbenos.</div><button type="button" class="pri" data-act="fb" style="margin-top:8px">${I('correo')} Enviar comentario</button><a class="btnlink" href="https://the-haven-rpg.itch.io/el-libro-rojo" target="_blank" rel="noopener" style="display:block;margin-top:8px;font-size:14px">El Libro Rojo en itch.io ↗</a><p class="sub" style="margin:6px 0 0;font-size:13px">¿Te gusta El Libro Rojo? Es y será gratis; si quieres, puedes <a href="https://the-haven-rpg.itch.io/el-libro-rojo/donate" target="_blank" rel="noopener">apoyar el proyecto en itch.io</a>.</p></div></div>`+
   `<div class="card visits" id="visits" style="margin-top:12px"${VIS.n?'':' hidden'}>${visitsHtml()}</div>`+
@@ -2393,6 +2394,8 @@ render();
 useLocal();
 dbxBack();
 if(dbxOn())setTimeout(()=>syncNow('abrir'),800);
+/* al volver del constructor con «atrás», recargar para no pisar el mazo recién guardado */
+window.addEventListener('pageshow',e=>{try{const n=sessionStorage.getItem('lcg-cb');sessionStorage.removeItem('lcg-cb');if(e.persisted&&n)location.reload()}catch(x){}});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.t!=='pc')return;OFF=m;
     if(m.start&&!localStorage.getItem('lcg-offOK'))toast('Preparando la app para usarla sin conexión…');
     if(m.end){if(m.done>=m.total){if(!localStorage.getItem('lcg-offOK')){try{localStorage.setItem('lcg-offOK','1')}catch(x){}toast('✓ Lista para usar sin conexión')}}}
