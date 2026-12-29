@@ -21,7 +21,7 @@ Documento de arranque para desarrollar el constructor de mazos **en un chat apar
 - El borrador se guarda en `localStorage['lcg-constructor-v1']`.
 - Los contratos no cuentan para las 50 cartas y la app no valida las reglas que cambian.
 - **Héroes de saga** (Bolsón y Comunidad): salen con los demás. No cuentan para el límite de 3 (cuarto héroe), solo uno por mazo, y la ficha avisa de que son para los escenarios de su saga. Sus cartas de esfera salen en Cartas al elegirlos. Los de Messenger of the King salen con su filtro.
-- **Héroes: orden y filtros.** Orden por nombre o por atributo; filtros por texto, esfera y rango (desde/hasta) de amenaza, voluntad, ataque, defensa y vida. En Cartas también se filtra por esfera.
+- **Héroes: orden y filtros.** Orden por nombre o por atributo; filtros por texto, una o varias esferas y rango (desde/hasta) de amenaza, voluntad, ataque, defensa y vida. En Cartas también se filtra por una o varias esferas.
 - **Por revisar (Hernán):** los resúmenes de arquetipo (`ARQ` en `constructor.html`), escritos como borrador sin consultar aún las guías.
 - **Siguiente:** estadísticas de mazos públicos, para ordenar mejor las cartas sin sinergia directa.
 
