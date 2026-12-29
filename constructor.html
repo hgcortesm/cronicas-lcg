@@ -76,6 +76,9 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .tb button{padding:0 12px;font-size:15px;white-space:nowrap}.tb .ic{width:44px;padding:0;flex:none}.tb .ic img{width:24px;height:24px;display:block;margin:auto}
 .tb button[aria-pressed=true]{background:var(--soft);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .tb span b{display:block;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb span b.bad{color:var(--red)}
+.tb select,.rg select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:16px;padding:0 6px;min-width:0}.tb select{flex:0 1 166px;width:166px;font-size:15px}
+.rg{display:grid;grid-template-columns:1fr 84px 84px;gap:6px 8px;align-items:center;margin:4px 0 10px}.rg small{color:var(--mut);text-align:center}
+.fs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 8px}.fs button{padding:0}.fs .si{width:26px;height:26px;display:block;margin:auto}.fs button[aria-pressed=true]{background:var(--soft);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .tb span{flex:1;text-align:center;font-size:14px;line-height:1.15;color:var(--mut)}
 .stage{flex:1;position:relative;min-height:150px;overflow:hidden;container-type:size;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .sc{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;will-change:transform;scrollbar-width:none}
@@ -163,11 +166,12 @@ let DB=new Map(),ES={},TES={},COL=new Set(),OWNP=new Set();
 /* Borrador: se guarda solo, para poder cerrar y seguir luego */
 const nuevo=()=>({heroes:[],arq:null,picks:{},side:{},may:{},no:{},pos:'',hpos:'',name:'',id:'',saved:0,view:'heroes'});
 let D=nuevo();
-let O={own:null,syn:false,motk:false,grid:false};
+let O={own:null,syn:false,motk:false,grid:false,sort:'name'};
 try{const o=JSON.parse(localStorage.getItem(DKEY)||'{}');if(o.d)D={...D,...o.d};if(o.o)O={...O,...o.o}}catch(e){}
 const keep=()=>{try{localStorage.setItem(DKEY,JSON.stringify({d:D,o:O}))}catch(e){}};
 const touch=()=>{D.saved=0;keep()};
-let U={q:'',sph:'',fn:''};
+const nuevoU=()=>({q:'',sph:'',fn:'',cs:'',r:{}});
+let U=nuevoU();
 
 /* ===== Colección → productos de RingsDB (por nombre de pack normalizado) ===== */
 const CY={
@@ -353,11 +357,11 @@ const maxN=(c,B=D.picks)=>{const o=(B===D.picks?D.side:D.picks)[c.code]||0;
   return Math.max(0,Math.min(3,+c.deck_limit||3,/limit 1 per deck/.test(plain(c))?1:3)-nameCount(c)-o)};
 const open=c=>!D.picks[c.code]&&!D.side[c.code]&&!D.may[c.code]&&!D.no[c.code];
 /* La lista se congela al abrirla: lo ya decidido sigue ahí para poder volver y cambiarlo */
-let P=null;const pileKey=()=>[ctx().k,O.own,O.syn,U.fn].join('|');
+let P=null;const pileKey=()=>[ctx().k,O.own,O.syn,U.fn,U.cs].join('|');
 function pile(){if(P&&P.k===pileKey())return P;
   const cost=c=>/^\d+$/.test(c.cost)?+c.cost:9;
   const base=pool().map(c=>({c,s:syn(c)})).filter(x=>!O.syn||(x.s.R.length&&!x.s.bad));
-  const l=(U.fn==='quizas'?Object.keys(D.may).map(k=>DB.get(k)).filter(Boolean).map(c=>({c,s:syn(c)})):base.filter(x=>open(x.c)&&(!U.fn||fns(x.c).includes(U.fn))))
+  const l=(U.fn==='quizas'?Object.keys(D.may).map(k=>DB.get(k)).filter(Boolean).map(c=>({c,s:syn(c)})):base.filter(x=>open(x.c)&&(!U.fn||fns(x.c).includes(U.fn))&&(!U.cs||x.c.sphere_code===U.cs)))
     .sort((a,b)=>b.s.s-a.s.s||(a.c.type_code==='contract')-(b.c.type_code==='contract')||cost(a.c)-cost(b.c)||(a.c.code<b.c.code?-1:1)).map(x=>x.c);
   return P={k:pileKey(),l,all:base.map(x=>x.c),i:Math.max(0,l.findIndex(c=>c.code===D.pos))}}
 const bag=B=>Object.entries(B).map(([k,n])=>({c:DB.get(k),n})).filter(x=>x.c);
@@ -386,9 +390,9 @@ function body(c,rs=[]){const t=ES[c.code];
   return `${c.traits?`<p class="tr">${esc(c.traits)}</p>`:''}<div class="bd">${markup(c.text,rs.map(r=>r.en)).h}</div>`}
 const stats=c=>`<div class="st"><span>${ico(c.sphere_code)} ${TNAME[c.type_code]||''}</span>${[['Coste',c.cost],['Amenaza',c.threat],['Voluntad',c.willpower],['Ataque',c.attack],['Defensa',c.defense],['Vida',c.health]].filter(x=>x[1]!=null&&x[1]!=='').map(x=>`<span>${x[0]}<b>${esc(x[1])}</b></span>`).join('')}</div>`;
 /* Texto y conexiones de una carta (debajo de la imagen) */
-function detail(c){const y=c.type_code==='hero'||!D.heroes.length?{R:[],bad:''}:syn(c);const pr=c.type_code==='hero'?partner(c):null;const hr=y.R.filter(r=>r.h),o=COL.size?ownN(c):null;
+function detail(c){const y=c.type_code==='hero'||!D.heroes.length?{R:[],bad:''}:syn(c);const pr=c.type_code==='hero'?partner(c):null,sg=saga(c)?'<p style="margin:6px 0"><b>Héroe de saga.</b> Solo se usa en los escenarios de su saga, lo controla el jugador inicial y no cuenta para el límite de 3 héroes.</p>':'';const hr=y.R.filter(r=>r.h),o=COL.size?ownN(c):null;
   return `<h2 style="font-size:21px">${esc(c.name)}</h2>${stats(c)}
-  ${y.bad?`<p style="color:var(--red);margin:6px 0"><b>${esc(y.bad)}</b></p>`:''}${y.R.some(r=>!r.y)?`<p style="margin:6px 0"><b>${y.R.filter(r=>!r.y).map(r=>esc(r.l)).join(' · ')}</b></p>`:''}${y.R.filter(r=>r.y).map(r=>`<p style="margin:6px 0"><b>${esc(r.l)}.</b> ${esc(r.y)}</p>`).join('')}${pr?`<p style="margin:6px 0"><b>Va bien con ${esc(pr.h.name)}.</b> ${esc(pr.y)}</p>`:''}
+  ${sg}${y.bad?`<p style="color:var(--red);margin:6px 0"><b>${esc(y.bad)}</b></p>`:''}${y.R.some(r=>!r.y)?`<p style="margin:6px 0"><b>${y.R.filter(r=>!r.y).map(r=>esc(r.l)).join(' · ')}</b></p>`:''}${y.R.filter(r=>r.y).map(r=>`<p style="margin:6px 0"><b>${esc(r.l)}.</b> ${esc(r.y)}</p>`).join('')}${pr?`<p style="margin:6px 0"><b>Va bien con ${esc(pr.h.name)}.</b> ${esc(pr.y)}</p>`:''}
   ${body(c,y.R)}${[...new Map(hr.map(r=>[r.h.c.code,r])).values()].map(r=>{const t=ES[r.h.c.code];let m=t?markup(t[1],[r.h.es]):null;if(!m||!m.any)m=markup(r.h.c.text,[r.h.rx]);return `<p class="mut" style="margin:10px 0 0">Texto de ${esc(r.h.c.name)}</p><div class="bd">${m.h}</div>`}).join('')}
   <p class="mut" style="font-size:14px">${esc([...new Set(packsOf(c).map(p=>p.pack_name))].join(' · '))}${o!=null?`<br>${o?`En tu colección: ${o}`:'No está en tu colección'}`:''}</p>`}
 /* Visor a pantalla completa desde la Lista */
@@ -407,26 +411,44 @@ function go(v){if(v!=='heroes'&&!D.heroes.length){toast('Elige al menos un héro
 function render(){document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===D.view;on?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current');if(b.dataset.v==='lista'){const n=DB.size?count():0;b.textContent=n?`Lista ${n}`:'Lista'}});
   ({heroes:vHeroes,arq:vArq,cartas:vCartas,lista:vLista})[D.view]()}
 const isMotk=c=>packsOf(c).every(p=>/messenger-of-the-king/.test(packSlug(p.pack_name)));
+const saga=c=>c.type_code==='hero'&&['baggins','fellowship'].includes(c.sphere_code);
+const HATR=[['threat','Amenaza'],['willpower','Voluntad'],['attack','Ataque'],['defense','Defensa'],['health','Vida']];
+const HSORT=[['name','Nombre'],['threat:1','Amenaza: menor'],['threat:-1','Amenaza: mayor'],['willpower:-1','Voluntad: mayor'],['attack:-1','Ataque: mayor'],['defense:-1','Defensa: mayor'],['health:-1','Vida: mayor']];
+const hcmp=(a,b)=>{const [k,d]=O.sort.split(':');return (k==='threat'?saga(a)-saga(b):0)||(k==='name'?0:((+a[k]||0)-(+b[k]||0))*d)||a.name.localeCompare(b.name,'es')||(a.code<b.code?-1:1)};
+const inR=c=>HATR.every(([k])=>{const x=U.r[k];if(!x)return true;const v=+c[k]||0;return (x[0]===''||x[0]==null||v>=+x[0])&&(x[1]===''||x[1]==null||v<=+x[1])});
+const nFil=()=>(U.q.trim()?1:0)+(U.sph?1:0)+(O.own?1:0)+(O.motk?1:0)+HATR.filter(([k])=>U.r[k]&&U.r[k].some(v=>v!==''&&v!=null)).length;
 function heroList(all){const q=fold(U.q.trim());
-  return [...DB.values()].filter(c=>c.type_code==='hero'&&!['baggins','fellowship'].includes(c.sphere_code)&&((all&&D.heroes.includes(c.code))||(
-    (O.motk||!isMotk(c))&&(!O.own||isMotk(c)||ownN(c))&&(!U.sph||c.sphere_code===U.sph)&&(!q||fold(c.name+' '+c.traits+' '+trs(c).map(tName).join(' ')).includes(q)))))
-    .sort((a,b)=>(all?D.heroes.includes(b.code)-D.heroes.includes(a.code):0)||a.name.localeCompare(b.name,'es'))}
+  return [...DB.values()].filter(c=>c.type_code==='hero'&&((all&&D.heroes.includes(c.code))||(
+    (O.motk||!isMotk(c))&&(!O.own||isMotk(c)||ownN(c))&&(!U.sph||c.sphere_code===U.sph)&&inR(c)&&(!q||fold(c.name+' '+c.traits+' '+trs(c).map(tName).join(' ')).includes(q)))))
+    .sort((a,b)=>(all?D.heroes.includes(b.code)-D.heroes.includes(a.code):0)||hcmp(a,b))}
+const heroBar=(mid,btn)=>`<button data-act="hfil" ${nFil()?'aria-pressed="true"':''}>Filtros${nFil()?` ${nFil()}`:''}</button><select id="hs" aria-label="Ordenar héroes">${HSORT.map(x=>`<option value="${x[0]}"${x[0]===O.sort?' selected':''}>${x[1]}</option>`).join('')}</select>${mid}<button data-act="grid" aria-label="${btn}">${btn==='Cuadrícula'?'<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" style="display:block"><path d="M1 1h5v5H1zM7.5 1h5v5h-5zM14 1h5v5h-5zM1 7.5h5v5H1zM7.5 7.5h5v5h-5zM14 7.5h5v5h-5zM1 14h5v5H1zM7.5 14h5v5h-5zM14 14h5v5h-5z"/></svg>':btn}</button>`;
+function filDlg(){const all=[...DB.values()].filter(c=>c.type_code==='hero');
+  const opt=(k,i)=>{const mx=Math.max(...all.map(c=>+c[k]||0)),v=(U.r[k]||[])[i];return `<select data-r="${k}" data-i="${i}" aria-label="${i?'máximo':'mínimo'}"><option value="">${i?'máx.':'mín.'}</option>${Array.from({length:mx+1},(_,n)=>`<option${String(v)===String(n)&&v!==''?' selected':''}>${n}</option>`).join('')}</select>`};
+  $('#dlg').innerHTML=`<div class="dl"><h3>Filtrar héroes</h3><input class="srch" id="fq" type="search" placeholder="Nombre o rasgo" aria-label="Nombre o rasgo" value="${esc(U.q)}">
+  <div class="fs">${Object.keys(SPN).map(k=>`<button data-act="fsph" data-v="${k}" aria-label="${SPN[k]}" aria-pressed="${U.sph===k}">${ico(k)}</button>`).join('')}</div>
+  <div class="rg"><span></span><small>desde</small><small>hasta</small>${HATR.map(([k,l])=>`<b>${l}</b>${opt(k,0)}${opt(k,1)}`).join('')}</div>
+  ${COL.size?`<label class="ck"><input type="checkbox" id="f-own" ${O.own?'checked':''}><span>Solo los que tengo</span></label>`:''}
+  <label class="ck"><input type="checkbox" id="f-motk" ${O.motk?'checked':''}><span>Incluir Messenger of the King</span></label>
+  <div class="row" style="margin-top:8px"><button data-act="hclr">Quitar filtros</button><button class="pri" data-act="close" id="fn"></button></div></div>`;filN();$('#dlg').showModal()}
+const filN=()=>{const n=heroList().length;$('#fn').textContent=n===1?'Ver 1 héroe':`Ver ${n} héroes`;$('#fn').disabled=!n};
+/* aplica los filtros a la vista de detrás */
+const filGo=()=>{HP=null;keep();if(D.view!=='heroes')return;if(!O.grid&&$('#stage'))$('#stage').innerHTML='';vHeroes()};
 function heroGrid(){const L=heroList(true);return L.length?L.map(c=>`<div class="hc"><button class="pick" data-act="hero" data-c="${c.code}" aria-pressed="${D.heroes.includes(c.code)}"><span class="im">${pic(c,'tile')}</span><span class="hn">${esc(c.name)}<small>${ico(c.sphere_code)} ${c.threat??'–'}</small></span></button><button class="eye" data-act="hsee" data-c="${c.code}" aria-label="Ver ${esc(c.name)}"><i>i</i></button></div>`).join(''):'<p class="mut" style="grid-column:1/-1">Ningún héroe con esos filtros.</p>'}
+const nH=H=>{const g=H.filter(saga).length;return `${H.length-g} de 3${g?' + saga':''}`};
 function heroFoot(){const H=heroes(),c=O.grid?null:curCard(),on=c&&D.heroes.includes(c.code);
-  foot((H.length||c)?`<div class="t" style="font-size:14px"><b>${H.length?H.map(h=>esc(base(h.name))).join(', '):'Elige de 1 a 3'}</b><br><span class="mut">${H.length?`Amenaza ${threat0()} · ${H.length} de 3`:'Desliza para verlos'}</span></div>${c?`<button data-act="hero" data-c="${c.code}" ${on?'':'class="pri"'}>${on?'Quitar':'Elegir'}</button>`:''}${H.length?`<button ${c&&!on?'':'class="pri"'} data-act="go" data-v="arq">Seguir</button>`:''}`:'')}
+  foot((H.length||c)?`<div class="t" style="font-size:14px"><b>${H.length?H.map(h=>esc(base(h.name))).join(', '):'Elige de 1 a 3'}</b><br><span class="mut">${H.length?`Amenaza ${threat0()} · ${nH(H)}`:'Desliza para verlos'}</span></div>${c?`<button data-act="hero" data-c="${c.code}" ${on?'':'class="pri"'}>${on?'Quitar':'Elegir'}</button>`:''}${H.length?`<button ${c&&!on?'':'class="pri"'} data-act="go" data-v="arq">Seguir</button>`:''}`:'')}
 /* Héroes en grande: la lista no se reordena al elegir */
 let HP=null;
-function hpile(){const k=[O.own,O.motk,U.sph,U.q].join('|');if(HP&&HP.k===k)return HP;const l=heroList();return HP={k,l,i:Math.max(0,l.findIndex(c=>c.code===D.hpos))}}
+function hpile(){const k=[O.own,O.motk,U.sph,U.q,O.sort,JSON.stringify(U.r)].join('|');if(HP&&HP.k===k)return HP;const l=heroList();return HP={k,l,i:Math.max(0,l.findIndex(c=>c.code===D.hpos))}}
 function vHeroBig(dir=0){const p=hpile(),c=p.l[p.i];if(!$('#stage')||!$('#ht'))$('#m').innerHTML='<div class="sw"><div class="tb" id="ht"></div><div class="stage" id="stage"></div></div>',swipe($('#stage'));
-  $('#ht').innerHTML=`${['leadership','tactics','spirit','lore','neutral'].map(s=>`<button class="ic" data-act="sph" data-v="${s}" aria-pressed="${U.sph===s}" aria-label="${SPN[s]}">${ico(s)}</button>`).join('')}<span>${p.l.length?`${p.i+1} de ${p.l.length}`:''}${U.q?`<br>«${esc(U.q)}»`:''}</span><button data-act="grid">Buscar</button>`;
+  $('#ht').innerHTML=heroBar(`<span>${p.l.length?`${p.i+1} de ${p.l.length}`:''}</span>`,'Cuadrícula');
   if(c){D.hpos=c.code;keep()}else $('#stage').innerHTML='<div class="end"><p>Ningún héroe con esos filtros.</p><button data-act="hclr">Quitar filtros</button></div>';
   if(c)stage(dir);heroFoot()}
 function vHeroes(){if(!O.grid)return vHeroBig();
-  $('#m').innerHTML=`<div class="in"><div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">Elige de 1 a 3 héroes</h2><button data-act="grid">Ver en grande</button></div>
+  $('#m').innerHTML=`<div class="in"><h2>Elige de 1 a 3 héroes</h2>
   <input class="srch" id="q" type="search" placeholder="Nombre o rasgo" aria-label="Buscar héroe" value="${esc(U.q)}">
-  <div class="chips">${['leadership','tactics','spirit','lore','neutral'].map(s=>`<button class="chip" data-act="sph" data-v="${s}" aria-pressed="${U.sph===s}">${ico(s)}${SPN[s]}</button>`).join('')}</div>
-  <div class="chips" style="margin-top:6px">${COL.size?`<button class="chip" data-act="own" aria-pressed="${!!O.own}">Solo los que tengo</button>`:''}<button class="chip" data-act="motk" aria-pressed="${O.motk}">Messenger of the King</button></div>
-  <div class="hg" id="hg">${heroGrid()}</div></div>`;heroFoot()}
+  <div class="tb" style="padding:0">${heroBar(`<span id="hn"></span>`,'En grande')}</div>
+  <div class="hg" id="hg">${heroGrid()}</div></div>`;$('#hn').textContent=heroList().length;heroFoot()}
 function arqs(){const X=ctx();return Object.entries(X.tc).filter(([t,n])=>!CLASE.has(t)?ARQ[t]||n>1:n>1).sort((a,b)=>(b[1]*2+(CLASE.has(b[0])?0:3)+(ARQ[b[0]]?.5:0))-(a[1]*2+(CLASE.has(a[0])?0:3)+(ARQ[a[0]]?.5:0))).map(x=>x[0])}
 function vArq(){const X=ctx(),L=arqs();if(D.arq===null||(D.arq&&!L.includes(D.arq)))D.arq=L[0]||'';keep();
   const c2=ctx();const n=pool().filter(c=>{const s=syn(c);return s.R.length&&!s.bad}).length;
@@ -439,7 +461,7 @@ const badge=c=>{if(c.type_code==='hero')return D.heroes.includes(c.code)?['','El
 const cp=()=>D.view==='heroes'?hpile():pile();
 const curCard=()=>{const p=cp();return p.l[p.i]||null};
 const lastI=()=>cp().l.length-(D.view==='heroes'?1:0); /* en Cartas hay una última pantalla de cierre */
-const fnName=()=>U.fn==='quizas'?'Quizás':U.fn?FN.find(f=>f[0]===U.fn)[1]:O.syn?'Con sinergia':'Todas';
+const fnName=()=>U.fn==='quizas'?'Quizás':U.fn?FN.find(f=>f[0]===U.fn)[1]:U.cs?SPN[U.cs]:O.syn?'Con sinergia':'Todas';
 function vCartas(dir=0){foot('');const p=pile(),c=curCard();
   if(!$('#stage')||!$('#ct'))$('#m').innerHTML='<div class="sw"><div class="tb" id="ct"></div><div class="stage" id="stage"></div><div id="ac"></div></div>',swipe($('#stage'));
   const nm=Object.keys(D.may).length,sy=c?syn(c):null,lab=sy?sy.bad||sy.R[0]?.l||'':'';
@@ -460,7 +482,7 @@ function stage(dir){const st=$('#stage'),p=cp(),want=new Map();[-1,0,1].forEach(
 const cost0=c=>/^\d+$/.test(c.cost)?+c.cost:9;
 /* Lo ya visto no se mueve; lo que falta se reordena con los combos nuevos */
 function resort(){const p=cp(),a=p.l.slice(0,p.i+1),b=p.l.slice(p.i+1);
-  if(D.view==='heroes'){const m=new Map(b.map(c=>[c,partner(c)?0:1]));b.sort((x,y)=>m.get(x)-m.get(y)||x.name.localeCompare(y.name,'es'))}
+  if(D.view==='heroes'){const m=new Map(b.map(c=>[c,partner(c)?0:1]));b.sort((x,y)=>m.get(x)-m.get(y)||hcmp(x,y))}
   else{const m=new Map(b.map(c=>[c,syn(c).s]));b.sort((x,y)=>m.get(y)-m.get(x)||(x.type_code==='contract')-(y.type_code==='contract')||cost0(x)-cost0(y)||(x.code<y.code?-1:1))}
   p.l=[...a,...b];document.querySelectorAll('.sc').forEach(e=>{if(!e.dataset.out&&e.dataset.d!=='0')e.remove()})}
 function step(d){const p=cp(),i=p.i+d;if(i<0||i>lastI())return;p.i=i;(D.view==='heroes'?vHeroBig:vCartas)(Math.sign(d))}
@@ -549,16 +571,17 @@ function rdbDlg(){const bad=[...new Set(rdbBad())];$('#dlg').innerHTML=`<div cla
   <button data-act="close" style="width:100%">Cerrar</button></div>`;$('#dlg').showModal();$('#dlg').scrollTop=0}
 function delDlg(){const w=!D.saved&&(inDeck().length||bag(D.side).length);$('#dlg').innerHTML=`<div class="dl"><h3>¿Borrar el listado?</h3><p>${w?'<b>Los últimos cambios no están guardados en El Libro Rojo</b> y se perderán. ':''}${D.id?'El mazo que ya guardaste no se borra.':''} También se quitan los «Quizás» y las descartadas.</p>
   <button data-act="del1" style="width:100%;color:var(--red)">Borrar cartas y conservar héroes</button><button data-act="del2" style="width:100%;margin-top:8px;color:var(--red)">Borrar todo, también los héroes</button><button data-act="close" style="width:100%;margin-top:8px">Cancelar</button></div>`;$('#dlg').showModal()}
-function wipe(all){const h=D.heroes,a=D.arq;D=nuevo();if(!all){D.heroes=h;D.arq=a;D.view='lista'}U={q:'',sph:'',fn:''};CTX=P=HP=null;keep();$('#dlg').close();render();$('#m').scrollTop=0;toast(all?'Listado y héroes borrados':'Cartas borradas')}
+function wipe(all){const h=D.heroes,a=D.arq;D=nuevo();if(!all){D.heroes=h;D.arq=a;D.view='lista'}U=nuevoU();CTX=P=HP=null;keep();$('#dlg').close();render();$('#m').scrollTop=0;toast(all?'Listado y héroes borrados':'Cartas borradas')}
 
 /* ===== Eventos ===== */
 function toggleHero(k){const c=DB.get(k),i=D.heroes.indexOf(k);
   if(i>=0)D.heroes.splice(i,1);
-  else{const same=D.heroes.findIndex(x=>fold(base(DB.get(x)?.name))===fold(base(c.name)));
-    if(same>=0){D.heroes[same]=k;toast(`Solo puede haber un ${base(c.name)}: lo he cambiado`)}
-    else if(D.heroes.length>=3)return toast('Ya tienes 3 héroes: quita uno antes');else D.heroes.push(k)}
+  else{const N=x=>fold(base(DB.get(x).name)),out=D.heroes.filter(x=>N(x)===fold(base(c.name))||(saga(c)&&saga(DB.get(x)))),rest=D.heroes.filter(x=>!out.includes(x));
+    if(!saga(c)&&rest.filter(x=>!saga(DB.get(x))).length>=3)return toast('Ya tienes 3 héroes: quita uno antes');
+    if(out.length)toast(out.some(x=>N(x)===fold(base(c.name)))?`Solo puede haber un ${base(c.name)}: lo he cambiado`:`Solo puede haber un héroe de saga: he quitado a ${DB.get(out[0]).name}`);
+    D.heroes=[...rest,k]}
   D.arq=null;touch();if(!O.grid){resort();return vHeroBig()}const s=$('#m').scrollTop;document.querySelectorAll('.hc .pick').forEach(b=>b.setAttribute('aria-pressed',D.heroes.includes(b.dataset.c)));$('#m').scrollTop=s;heroFoot()}
-function optsDlg(){const cnt={};pile().all.forEach(x=>{if(open(x))fns(x).forEach(f=>cnt[f]=(cnt[f]||0)+1)});$('#dlg').innerHTML=`<div class="dl"><h3>Qué cartas ver</h3><div class="fw"><button class="chip" data-act="fn" data-v="" aria-pressed="${!U.fn}">Todas</button>${FN.filter(f=>cnt[f[0]]||U.fn===f[0]).map(f=>`<button class="chip" data-act="fn" data-v="${f[0]}" aria-pressed="${U.fn===f[0]}">${f[1]} ${cnt[f[0]]||0}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="o-own" ${O.own?'checked':''} ${COL.size?'':'disabled'}><span>Solo las que tengo<small>${COL.size?'Según tu colección (Resumen → Colección)':'Marca antes tus productos en Resumen → Colección'}</small></span></label>
+function optsDlg(){const cnt={};pile().all.forEach(x=>{if(open(x)&&(!U.cs||x.sphere_code===U.cs))fns(x).forEach(f=>cnt[f]=(cnt[f]||0)+1)});$('#dlg').innerHTML=`<div class="dl"><h3>Qué cartas ver</h3><div class="fw" style="margin-bottom:0">${[...new Set([...pile().all.map(x=>x.sphere_code)])].sort((a,b)=>Object.keys(SPN).indexOf(a)-Object.keys(SPN).indexOf(b)).map(k=>`<button class="chip" data-act="csph" data-v="${k}" aria-pressed="${U.cs===k}">${ico(k)}${SPN[k]||k}</button>`).join('')}</div><div class="fw"><button class="chip" data-act="fn" data-v="" aria-pressed="${!U.fn}">Todas</button>${FN.filter(f=>cnt[f[0]]||U.fn===f[0]).map(f=>`<button class="chip" data-act="fn" data-v="${f[0]}" aria-pressed="${U.fn===f[0]}">${f[1]} ${cnt[f[0]]||0}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="o-own" ${O.own?'checked':''} ${COL.size?'':'disabled'}><span>Solo las que tengo<small>${COL.size?'Según tu colección (Resumen → Colección)':'Marca antes tus productos en Resumen → Colección'}</small></span></label>
   <label class="ck"><input type="checkbox" id="o-syn" ${O.syn?'checked':''}><span>Solo con sinergia</span></label>
   ${Object.keys(D.no).length?`<button data-act="reno" style="width:100%;margin:8px 0">Repasar descartadas (${Object.keys(D.no).length})</button>`:''}<button class="pri" data-act="close" style="width:100%;margin-top:8px">Listo</button></div>`;$('#dlg').showModal()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b){if(e.target===$('#dlg'))$('#dlg').close();return}const a=b.dataset.act,v=b.dataset.v,k=b.dataset.c;
@@ -569,14 +592,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='txt')toText();
   else if(a==='grid'){O.grid=!O.grid;HP=null;keep();vHeroes();$('#m').scrollTop=0}
   else if(a==='hsee'){O.grid=false;U.q='';HP=null;D.hpos=k;keep();vHeroes()}
-  else if(a==='hclr'){U.q=U.sph='';HP=null;vHeroes()}
+  else if(a==='hclr'){U.q=U.sph='';U.r={};O.motk=false;filGo();if($('#dlg').open){$('#dlg').close();filDlg()}}
+  else if(a==='hfil')filDlg();
+  else if(a==='fsph'){U.sph=U.sph===v?'':v;document.querySelectorAll('[data-act=fsph]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===U.sph));filN();filGo()}
+  else if(a==='csph'){U.cs=U.cs===v?'':v;D.pos='';vCartas();$('#dlg').close();optsDlg()}
   else if(a==='set')decide(b.dataset.s,+v);
-  else if(a==='quiz'){go('cartas');U.fn='quizas';D.pos='';P=null;vCartas()}
-  else if(a==='sph'){U.sph=U.sph===v?'':v;if(!O.grid)$('#stage').innerHTML='';vHeroes()}
-  else if(a==='own'){O.own=!O.own;keep();vHeroes()}
-  else if(a==='motk'){O.motk=!O.motk;keep();vHeroes()}
+  else if(a==='quiz'){U.cs='';go('cartas');U.fn='quizas';D.pos='';P=null;vCartas()}
   else if(a==='arq'){D.arq=v;touch();const s=$('#m').scrollTop;vArq();$('#m').scrollTop=s}
-  else if(a==='fn'){U.fn=v;D.pos='';if($('#dlg').open)$('#dlg').close();vCartas()}
+  else if(a==='fn'){U.fn=v;if(!v)U.cs='';D.pos='';if($('#dlg').open)$('#dlg').close();vCartas()}
   else if(a==='opts')optsDlg();
   else if(a==='reno'){D.no={};P=null;D.pos='';keep();if($('#dlg').open)$('#dlg').close();render()}
   else if(a==='inc'||a==='dec'){const c=DB.get(k),B=b.dataset.s==='s'?D.side:D.picks,n=(B[k]||0)+(a==='inc'?1:-1);if(n<1)delete B[k];else B[k]=Math.min(n,maxN(c,B));D.name=nameTyped();touch();const s=$('#m').scrollTop;render();$('#m').scrollTop=s}
@@ -588,8 +611,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='del1')wipe(false);
   else if(a==='del2')wipe(true)});
 const nameTyped=()=>{const v=($('#nm')?.value||'').trim();return v&&v!==defName()?v:D.name&&v?D.name:''};
-document.addEventListener('input',e=>{if(e.target.id==='q'){U.q=e.target.value;$('#hg').innerHTML=heroGrid()}else if(e.target.id==='nm'){D.name=e.target.value.trim();D.saved=0;keep();const b=$('[data-act=save]');b.textContent=saveTx()}});
-document.addEventListener('change',e=>{if(e.target.id==='o-own'){O.own=e.target.checked;keep();vCartas()}else if(e.target.id==='o-syn'){O.syn=e.target.checked;keep();vCartas()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){U.q=e.target.value;HP=null;$('#hg').innerHTML=heroGrid();$('#hn').textContent=heroList().length}else if(e.target.id==='fq'){U.q=e.target.value;filN();filGo()}else if(e.target.id==='nm'){D.name=e.target.value.trim();D.saved=0;keep();const b=$('[data-act=save]');b.textContent=saveTx()}});
+document.addEventListener('change',e=>{const el=e.target;if(el.id==='hs'){O.sort=el.value;D.hpos='';filGo();return}if(el.dataset.r){const k=el.dataset.r;(U.r[k]=U.r[k]||['',''])[el.dataset.i]=el.value;filN();filGo();return}if(el.id==='f-own'||el.id==='f-motk'){O[el.id.slice(2)]=el.checked;filN();filGo();return}
+  if(e.target.id==='o-own'){O.own=e.target.checked;keep();vCartas()}else if(e.target.id==='o-syn'){O.syn=e.target.checked;keep();vCartas()}});
 document.addEventListener('keydown',e=>{const big=$('#big').open;if((D.view!=='cartas'&&!(D.view==='heroes'&&!O.grid)&&!big)||$('#dlg').open||/INPUT/.test(e.target.tagName))return;const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d)big?bigNav(d):step(d)});
 
 /* ===== Arranque ===== */
