@@ -39,7 +39,7 @@ Documento de arranque para desarrollar el constructor de mazos **en un chat apar
 - **Héroes de saga** (Bolsón y Comunidad): salen con los demás. No cuentan para el límite de 3 (cuarto héroe), solo uno por mazo, y la ficha avisa de que son para los escenarios de su saga. Sus cartas de esfera salen en Cartas al elegirlos. Los de Messenger of the King salen con su filtro.
 - **Héroes: orden y filtros.** Orden por nombre o por atributo; filtros por texto, una o varias esferas y rango (desde/hasta) de amenaza, voluntad, ataque, defensa y vida. En Cartas también se filtra por una o varias esferas.
 - **Por revisar (Hernán):** los resúmenes de arquetipo (`ARQ` en `constructor.html`), escritos como borrador sin consultar aún las guías.
-- **Siguiente:** estadísticas de mazos públicos, para ordenar mejor las cartas sin sinergia directa.
+- **Estadísticas de mazos públicos** (29/12/2026): `estadisticas.json` (12.609 mazos de RingsDB, del 29/12/2024 al 28/12/2026, sin borradores ni copias idénticas; 162 héroes con 8 mazos o más). `h: {héroe: [mazos, {carta: mazos}, {héroe: mazos juntos}]}`, máximo 90 cartas por héroe. Se usa en el orden de Cartas (`pop`), en «Más jugados» de Héroes y en las parejas (`popP`). Los datos de partida están en la rama `datos-ringsdb`; se generan con `herramientas/estadisticas.py` (10 s entre consultas, unas 2 h). Para actualizar basta con los días nuevos: el script salta los ya guardados. No hay tarea periódica.
 
 ---
 
