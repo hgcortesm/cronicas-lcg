@@ -702,11 +702,14 @@ document.addEventListener('keydown',e=>{const big=$('#big').open;if((D.view!=='c
 function enApp(){if(!D.id)return;try{const J=JSON.parse(localStorage.getItem(KEY)||'{}');if(J.decks?.[D.id])return}catch(e){return}D.id=null;D.saved=0}
 function hola(){if(!D.heroes.length)return;const n=count(),h=heroes().map(x=>base(x.name)).join(', ');toast(`Sigues con tu mazo: ${h}${n?` · ${n} ${n===1?'carta':'cartas'}`:''}`)}
 addEventListener('pageshow',e=>{if(e.persisted&&DB.size){enApp();render();hola()}});
+/* sin conexión también si se entra aquí sin pasar por la app: la primera vez sw.js aún no intercepta la descarga */
+const guarda=r=>{try{caches.open('lcg-data').then(async c=>{const k=RDB+'/api/public/cards/';if(!await c.match(k))await c.put(k,r)}).catch(()=>{})}catch(e){}};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 async function boot(){
   try{COL=new Set(JSON.parse(localStorage.getItem('lcg-col')||'[]'))}catch(e){}
   OWNP=new Set([...COL].flatMap(prodPacks));if(!COL.size)O.own=false;else if(O.own===null)O.own=true;
   $('#m').innerHTML='<div class="in"><p class="mut">Cargando cartas…</p></div>';
-  try{const [r,t]=await Promise.all([fetch(RDB+'/api/public/cards/'),fetch('cartas-es.json').then(x=>x.ok?x.json():{}).catch(()=>({}))]);if(!r.ok)throw 0;const a=await r.json();if(!Array.isArray(a)||!a.length)throw 0;ES=t;DB=new Map(a.map(c=>[c.code,c]))}
+  try{const [r,t]=await Promise.all([fetch(RDB+'/api/public/cards/'),fetch('cartas-es.json').then(x=>x.ok?x.json():{}).catch(()=>({}))]);if(!r.ok)throw 0;guarda(r.clone());const a=await r.json();if(!Array.isArray(a)||!a.length)throw 0;ES=t;DB=new Map(a.map(c=>[c.code,c]))}
   catch(e){$('#m').innerHTML=`<div class="in"><h2>No he podido cargar las cartas</h2><p>${navigator.onLine?'RingsDB no responde ahora mismo.':'No hay conexión y la base de cartas aún no está guardada en este dispositivo.'}</p><button class="pri" data-act="retry">Reintentar</button></div>`;return}
   /* nombres de los rasgos en español, deducidos de cartas-es.json */
   const v={};for(const c of DB.values()){const e=ES[c.code];if(!e)continue;const x=trs(c),y=String(e[0]||'').split('.').map(s=>s.trim()).filter(Boolean);if(x.length!==y.length)continue;x.forEach((t,i)=>{(v[t]=v[t]||{})[y[i]]=(v[t][y[i]]||0)+1})}
