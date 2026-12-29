@@ -176,7 +176,8 @@ const nuevo=()=>({heroes:[],arq:null,guia:false,picks:{},side:{},may:{},no:{},po
 let D=nuevo();
 let O={own:null,syn:false,motk:false,grid:false,sort:'name',tips:{}};
 try{const o=JSON.parse(localStorage.getItem(DKEY)||'{}');if(o.d)D={...D,...o.d};if(o.o)O={...O,...o.o}}catch(e){}
-const keep=()=>{try{localStorage.setItem(DKEY,JSON.stringify({d:D,o:O}))}catch(e){}};
+let KO=false; /* el navegador no deja guardar el borrador */
+const keep=()=>{try{localStorage.setItem(DKEY,JSON.stringify({d:D,o:O}));KO=false}catch(e){KO=true}};
 const touch=()=>{D.saved=0;keep()};
 const nuevoU=()=>({q:'',sph:[],fn:'',cs:[],r:{}});
 const tog=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
@@ -454,7 +455,7 @@ const HELP={
  heroes:['Elegir héroes',()=>['<b>Desliza</b> para pasar de uno a otro y toca la carta para leer su texto.','<b>Filtros</b> busca por nombre, rasgo, esfera o valores: por ejemplo, amenaza hasta 9.','El desplegable con flechas cambia el <b>orden</b>, y el icono de la derecha alterna entre verlos en grande o en cuadrícula.','Al elegir uno, los que van bien con él salen a continuación, con la etiqueta <b>«Va bien con…»</b>.','Los héroes de saga (Bolsón y Comunidad) van aparte del límite de 3: solo cabe uno, y es para los escenarios de su saga.']],
  arq:['Arquetipo',()=>['Es el plan del mazo. <b>Ordena, no filtra:</b> pone delante lo que encaja y deja el resto detrás.','Puedes empezar por aquí, sin héroes: elige un plan y te propongo quién lo lidera.','Hay planes <b>por rasgo</b> (Enanos, Rohan…) y <b>por estrategia</b> (Trampas, En secreto…).','Puedes cambiarlo cuando quieras: las cartas que ya añadiste no se tocan.']],
  cartas:['Elegir cartas',()=>['<b>Desliza</b> para pasar de carta. Deslizar nunca añade ni descarta.','<b>1, 2 y 3</b> son las copias, en el mazo o en el banquillo. Pulsa otra vez el mismo número para quitarla.','<b>✕</b> la descarta y <b>?</b> la deja en «Quizás», para decidir al final.','<b>Sinergia</b>: su texto conecta con tus héroes o con el arquetipo. <b>Combo con…</b>: funciona con una carta que ya llevas. Toca la carta para ver por qué.',...(typeof EST!=='undefined'&&EST?['<b>El porcentaje</b> dice cuántos mazos publicados en RingsDB con ese héroe llevan la carta.']:[]),'Solo salen las de las esferas que tus héroes pueden pagar y las neutrales.','El botón de arriba a la izquierda filtra por esfera, función o colección, y permite <b>repasar las descartadas</b>.']],
- lista:['Tu mazo',()=>['El mínimo son 50 cartas, sin contar héroes, banquillo ni contrato.','<b>Guardar en El Libro Rojo</b> lo añade a la pestaña Mazos. Si luego lo cambias, vuelve a guardarlo.','<b>Texto para RingsDB</b> prepara el listado para importarlo allí. <b>Copiar listado</b> es para compartirlo.','<b>Combos de tu mazo</b> explica qué cartas funcionan juntas.','Los avisos en rojo señalan cartas que tus héroes no pueden pagar o llevar.','Todo se guarda solo en este dispositivo mientras trabajas: puedes cerrar y seguir luego.']]};
+ lista:['Tu mazo',()=>['El mínimo son 50 cartas, sin contar héroes, banquillo ni contrato.','<b>Guardar en El Libro Rojo</b> lo añade a la pestaña Mazos. Si luego lo cambias, vuelve a guardarlo.','<b>Texto para RingsDB</b> prepara el listado para importarlo allí. <b>Copiar listado</b> es para compartirlo.','<b>Combos de tu mazo</b> explica qué cartas funcionan juntas.','Los avisos en rojo señalan cartas que tus héroes no pueden pagar o llevar.','Lo que haces queda como <b>borrador en este dispositivo</b>: puedes salir y seguir luego. Para conservarlo, guárdalo en El Libro Rojo.']]};
 function tip(){const t=$('#tip'),v=D.view,on=TIPS[v]&&!O.tips[v]&&(v==='heroes'||D.heroes.length);t.hidden=!on;t.innerHTML=on?`<div><span>${TIPS[v]}</span><button data-act="tipok">Entendido</button></div>`:''}
 function help(){const [t,f]=HELP[D.view];$('#dlg').innerHTML=`<div class="dl"><h3>${t}</h3><ul class="hl">${f().map(x=>`<li>${x}</li>`).join('')}</ul><button class="pri" data-act="close" style="width:100%">Entendido</button></div>`;$('#dlg').showModal();$('#dlg').scrollTop=0}
 /* Cartas y Lista sin héroes: en vez de rebotar, decir qué hacer */
@@ -579,6 +580,8 @@ function deckCombos(){const L=inDeck().map(x=>x.c),H=heroes(),o=[];
   H.forEach(h=>L.forEach(c=>syn(c).R.forEach(r=>{if(r.y&&r.l.endsWith(base(h.name))&&(!r.l.startsWith('Combo con')||putIn(h)))o.push({a:h,b:c,y:r.y,w:r.w})})));
   L.forEach((a,i)=>L.slice(i+1).forEach(b=>{const q=rel(a,b);if(q)o.push({a,b,y:q.y,w:q.w})}));return o.sort((x,y)=>y.w-x.w)}
 const saveTx=()=>D.saved?'Guardado en El Libro Rojo':D.id?'Guardar cambios en El Libro Rojo':'Guardar en El Libro Rojo';
+/* dónde está el mazo: el borrador es provisional; lo guardado en la app, no */
+const saveSt=()=>D.saved?'Está en la pestaña Mazos. <a href="./">Abrir El Libro Rojo</a>':D.id?'Tienes cambios que aún no están en El Libro Rojo.':KO?'<b>Este navegador no deja guardar el borrador:</b> si cierras, se pierde. Copia el listado antes de salir.':'Es un borrador: solo está en este dispositivo. Guárdalo en El Libro Rojo para conservarlo.';
 function vLista(){foot('');const I=inDeck(),n=count(),X=ctx(),any=I.length+bag(D.side).length;
   const main=I.filter(x=>x.c.type_code!=='contract');
   const sph={};main.forEach(x=>sph[x.c.sphere_code]=(sph[x.c.sphere_code]||0)+x.n);
@@ -594,7 +597,7 @@ function vLista(){foot('');const I=inDeck(),n=count(),X=ctx(),any=I.length+bag(D
   <p style="margin:10px 0 0">${X.H.map(h=>`${ico(h.sphere_code)} ${esc(h.name)}`).join(' &nbsp; ')}</p></div>
   <div class="card"><label class="mut" for="nm">Nombre del mazo</label><input class="name" id="nm" value="${esc(D.name||defName())}">
   <button class="pri" data-act="save" style="width:100%" ${any?'':'disabled'}>${saveTx()}</button>
-  ${D.saved?'<p style="margin:8px 0 0">Está en la pestaña Mazos. <a href="./">Abrir El Libro Rojo</a></p>':''}
+  ${any?`<p id="sv" class="mut" style="margin:8px 0 0">${saveSt()}</p>`:''}
   <div class="row" style="margin-top:8px"><button data-act="rdb" ${any?'':'disabled'}>Texto para RingsDB</button><button data-act="copy" ${any?'':'disabled'}>Copiar listado</button></div>
   <button data-act="del" style="width:100%;margin-top:8px;color:var(--red)">Borrar listado</button></div>
   ${n?`<div class="card"><h3>Curva de coste</h3><div class="cur">${cols.map(([k,v])=>`<div>${v||''}<i style="height:${v/mx*62}%"></i>${k}</div>`).join('')}</div></div>
@@ -689,12 +692,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='del1')wipe(false);
   else if(a==='del2')wipe(true)});
 const nameTyped=()=>{const v=($('#nm')?.value||'').trim();return v&&v!==defName()?v:D.name&&v?D.name:''};
-document.addEventListener('input',e=>{if(e.target.id==='q'){U.q=e.target.value;HP=null;$('#hg').innerHTML=heroGrid();$('#hn').textContent=heroList().length}else if(e.target.id==='fq'){U.q=e.target.value;filN();filGo()}else if(e.target.id==='nm'){D.name=e.target.value.trim();D.saved=0;keep();const b=$('[data-act=save]');b.textContent=saveTx()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){U.q=e.target.value;HP=null;$('#hg').innerHTML=heroGrid();$('#hn').textContent=heroList().length}else if(e.target.id==='fq'){U.q=e.target.value;filN();filGo()}else if(e.target.id==='nm'){D.name=e.target.value.trim();D.saved=0;keep();const b=$('[data-act=save]');b.textContent=saveTx();if($('#sv'))$('#sv').innerHTML=saveSt()}});
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='hs'){O.sort=el.value;D.hpos='';filGo();return}if(el.dataset.r){const k=el.dataset.r;(U.r[k]=U.r[k]||['',''])[el.dataset.i]=el.value;filN();filGo();return}if(el.id==='f-own'||el.id==='f-motk'){O[el.id.slice(2)]=el.checked;filN();filGo();return}
   if(e.target.id==='o-own'){O.own=e.target.checked;keep();vCartas()}else if(e.target.id==='o-syn'){O.syn=e.target.checked;keep();vCartas()}});
 document.addEventListener('keydown',e=>{const big=$('#big').open;if((D.view!=='cartas'&&!(D.view==='heroes'&&!O.grid)&&!big)||$('#dlg').open||!big&&D.view==='cartas'&&!D.heroes.length||/INPUT/.test(e.target.tagName))return;const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d)big?bigNav(d):step(d)});
 
 /* ===== Arranque ===== */
+/* si el mazo guardado se borró en la app, vuelve a ser un borrador */
+function enApp(){if(!D.id)return;try{const J=JSON.parse(localStorage.getItem(KEY)||'{}');if(J.decks?.[D.id])return}catch(e){return}D.id=null;D.saved=0}
+function hola(){if(!D.heroes.length)return;const n=count(),h=heroes().map(x=>base(x.name)).join(', ');toast(`Sigues con tu mazo: ${h}${n?` · ${n} ${n===1?'carta':'cartas'}`:''}`)}
+addEventListener('pageshow',e=>{if(e.persisted&&DB.size){enApp();render();hola()}});
 async function boot(){
   try{COL=new Set(JSON.parse(localStorage.getItem('lcg-col')||'[]'))}catch(e){}
   OWNP=new Set([...COL].flatMap(prodPacks));if(!COL.size)O.own=false;else if(O.own===null)O.own=true;
@@ -705,7 +712,7 @@ async function boot(){
   const v={};for(const c of DB.values()){const e=ES[c.code];if(!e)continue;const x=trs(c),y=String(e[0]||'').split('.').map(s=>s.trim()).filter(Boolean);if(x.length!==y.length)continue;x.forEach((t,i)=>{(v[t]=v[t]||{})[y[i]]=(v[t][y[i]]||0)+1})}
   for(const t in v)TES[t]=Object.entries(v[t]).sort((a,b)=>b[1]-a[1])[0][0];
   D.heroes=D.heroes.filter(c=>DB.has(c));for(const B of [D.picks,D.side,D.may])for(const k in B)if(!DB.has(k))delete B[k];
-  if(!D.heroes.length&&D.view!=='arq')D.view='heroes';if(D.arq&&!isS(D.arq)&&!ARQ[D.arq]&&!facts().includes(D.arq))D.arq=null;render()}
+  if(!D.heroes.length&&D.view!=='arq')D.view='heroes';if(D.arq&&!isS(D.arq)&&!ARQ[D.arq]&&!facts().includes(D.arq))D.arq=null;enApp();keep();render();hola()}
 boot();
 </script>
 </body>
