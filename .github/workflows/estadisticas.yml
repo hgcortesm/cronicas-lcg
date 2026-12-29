@@ -1,0 +1,30 @@
+# Tarea de una sola vez: cuenta los mazos públicos de RingsDB (dos años) y deja el resultado en esta rama.
+# Solo se ejecuta al subir este archivo a la rama datos-ringsdb; no toca main ni la web.
+name: Estadísticas de RingsDB
+on:
+  push:
+    branches: [datos-ringsdb]
+    paths: ['.github/workflows/estadisticas.yml']
+permissions:
+  contents: write
+concurrency:
+  group: estadisticas-ringsdb
+jobs:
+  contar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recoger (una consulta cada 10 segundos)
+        timeout-minutes: 300
+        run: python3 -u herramientas/estadisticas.py recoger 2024-12-29 2026-12-28 datos.jsonl
+      - name: Resumir y guardar en esta rama
+        if: always()
+        run: |
+          test -s datos.jsonl || exit 1
+          python3 herramientas/estadisticas.py resumir datos.jsonl estadisticas.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos.jsonl estadisticas.json
+          git commit -m "Datos de mazos públicos de RingsDB"
+          git push origin HEAD:datos-ringsdb
