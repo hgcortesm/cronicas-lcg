@@ -2,7 +2,7 @@
 
 Ideas que han salido mientras se desarrollaba la app y que quedan en remojo para el futuro. Están ordenadas por prioridad, aunque el orden puede cambiar según lo que pidan los usuarios.
 
-Última revisión: 18 de diciembre de 2026 (versión 1.99).
+Última revisión: 28 de diciembre de 2026 (versión 3.1).
 
 ---
 
@@ -13,6 +13,25 @@ Ideas que han salido mientras se desarrollaba la app y que quedan en remojo para
 - **Pendiente:** que el equipo de traducción de ALeP revise la traducción (el archivo es `faq-es.json`).
 - **Más adelante:** erratas (unas 6.100 palabras; en el PDF el texto tachado y el nuevo van por colores) y dictámenes de los desarrolladores (unas 57.000 palabras, conviene repartirlos en el equipo).
 - **Criterio:** términos de la Guía de referencia en español; nombres de cartas en inglés con su código [producto número].
+
+---
+
+## Pendientes pequeños
+
+### Iconos de escenario en mejor calidad
+Estos iconos de la lista de Escenarios vienen de imágenes muy pequeñas (40–50 píxeles) y se ven borrosos. Cambiarlos cuando aparezca una versión más grande (de una carta de encuentro, DragnCards, Hall of Beorn o las reglas):
+- The First Age: Trial Upon the Marches, Among the Outlaws.
+- Gen Con y kits: The Woodland Realm, The Mines of Moria, Escape from Khazad-dûm, The Hunt for the Dreadnaught.
+- The Brandywine Pursuit (ALeP): se ve aceptable, pero la captura de origen era algo borrosa.
+
+Los iconos van en `esets/` (96 × 96, círculo con aro) y se asignan en `SICON` dentro de `index.html`; hay que añadirlos también a la lista `ASSETS` de `sw.js`.
+
+### Por confirmar
+- **The Mirror of Galadriel (Set 2):** usa el mismo icono que el set 1. Cambiarlo si tiene uno propio.
+- **The Shire's Reckoning:** en la colección usa el símbolo de Pies for the Party. Cambiarlo si la caja tiene uno propio.
+
+### ALeP: próximas aventuras
+- **Flight to Michel Delving** (aventura 4 de Fell Summer) y las aventuras 5 y 6: añadirlas cuando ALeP las publique (grupo Fell Summer, nombre en español, punto en el mapa, producto en la colección e icono). Revisar https://alongextendedparty.com/available-content/
 
 ---
 
