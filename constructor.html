@@ -38,6 +38,9 @@ header>div{display:flex;max-width:760px;margin:0 auto}
 header a{color:#eef3ea;text-decoration:none;width:40px;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1;padding-bottom:4px}
 header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 nav{display:flex;gap:2px;flex:1}
+#hb{flex:none;width:40px;padding:0;border:0;background:none;color:#eef3ea;font-size:17px}
+#tip{flex:none;background:var(--soft);border-bottom:1px solid var(--gold)}#tip>div{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:5px 8px 5px 14px;font-size:15px;line-height:1.25}#tip span{flex:1}#tip button{flex:none;padding:0 12px;font-size:15px}
+.hl{padding-left:20px;margin:8px 0 14px}.hl li{margin:8px 0}
 nav button{flex:1 1 auto;border:0;border-radius:10px 10px 0 0;background:rgba(255,255,255,.07);color:#d3dfd0;padding:0 2px;font-size:15px}
 nav button[aria-current=step]{background:var(--bg);color:var(--ink);box-shadow:inset 0 3px 0 var(--goldL)}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -137,8 +140,9 @@ mark{background:light-dark(#ffdf7e,#76580f);color:inherit;border-radius:4px;padd
 <h1>Constructor de mazos (beta)</h1>
 <div><a href="./" aria-label="Volver a El Libro Rojo">‹</a><nav aria-label="Pasos">
 <button data-act="go" data-v="heroes">Héroes</button><button data-act="go" data-v="arq">Arquetipo</button><button data-act="go" data-v="cartas">Cartas</button><button data-act="go" data-v="lista">Lista</button>
-</nav></div>
+</nav><button id="hb" data-act="help" aria-label="Ayuda de esta pantalla"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.200 9.200a2.900 2.900 0 0 1 5.600 1c0 1.900-2.800 2.300-2.800 4"/><path d="M12 17.500v.01"/></svg></button></div>
 </header>
+<div id="tip" hidden></div>
 <main id="m"><div class="in"><p class="mut">Cargando cartas…</p></div></main>
 <div class="foot" id="f" hidden></div>
 <dialog id="dlg"></dialog>
@@ -168,7 +172,7 @@ let DB=new Map(),ES={},TES={},COL=new Set(),OWNP=new Set();
 /* Borrador: se guarda solo, para poder cerrar y seguir luego */
 const nuevo=()=>({heroes:[],arq:null,guia:false,picks:{},side:{},may:{},no:{},pos:'',posK:'',hpos:'',name:'',id:'',saved:0,view:'heroes'});
 let D=nuevo();
-let O={own:null,syn:false,motk:false,grid:false,sort:'name'};
+let O={own:null,syn:false,motk:false,grid:false,sort:'name',tips:{}};
 try{const o=JSON.parse(localStorage.getItem(DKEY)||'{}');if(o.d)D={...D,...o.d};if(o.o)O={...O,...o.o}}catch(e){}
 const keep=()=>{try{localStorage.setItem(DKEY,JSON.stringify({d:D,o:O}))}catch(e){}};
 const touch=()=>{D.saved=0;keep()};
@@ -439,11 +443,26 @@ function bigNav(d){const i=V.i+d;if(i>=0&&i<V.l.length){V.i=i;drawBig()}}
 {let x=null,y=0;const b=$('#bs');b.addEventListener('touchstart',e=>{x=e.touches.length===1?e.touches[0].clientX:null;y=e.touches[0].clientY},{passive:true});
  b.addEventListener('touchend',e=>{if(x==null)return;const t=e.changedTouches[0],dx=t.clientX-x,dy=t.clientY-y;x=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)bigNav(dx<0?1:-1)})}
 
+/* ===== Ayuda ===== */
+const TIPS={heroes:'Desliza para verlos y pulsa <b>Elegir</b>. Puedes llevar hasta 3.',
+ cartas:'Desliza para pasar y toca la carta para leer su texto. Los números la añaden al <b>mazo</b> o al <b>banquillo</b>.',
+ lista:'Cuando lo tengas, guárdalo en El Libro Rojo o llévalo a RingsDB.'};
+const HELP={
+ heroes:['Elegir héroes',()=>['<b>Desliza</b> para pasar de uno a otro y toca la carta para leer su texto.','<b>Filtros</b> busca por nombre, rasgo, esfera o valores: por ejemplo, amenaza hasta 9.','El desplegable con flechas cambia el <b>orden</b>, y el icono de la derecha alterna entre verlos en grande o en cuadrícula.','Al elegir uno, los que van bien con él salen a continuación, con la etiqueta <b>«Va bien con…»</b>.','Los héroes de saga (Bolsón y Comunidad) van aparte del límite de 3: solo cabe uno, y es para los escenarios de su saga.']],
+ arq:['Arquetipo',()=>['Es el plan del mazo. <b>Ordena, no filtra:</b> pone delante lo que encaja y deja el resto detrás.','Puedes empezar por aquí, sin héroes: elige un plan y te propongo quién lo lidera.','Hay planes <b>por rasgo</b> (Enanos, Rohan…) y <b>por estrategia</b> (Trampas, En secreto…).','Puedes cambiarlo cuando quieras: las cartas que ya añadiste no se tocan.']],
+ cartas:['Elegir cartas',()=>['<b>Desliza</b> para pasar de carta. Deslizar nunca añade ni descarta.','<b>1, 2 y 3</b> son las copias, en el mazo o en el banquillo. Pulsa otra vez el mismo número para quitarla.','<b>✕</b> la descarta y <b>?</b> la deja en «Quizás», para decidir al final.','<b>Sinergia</b>: su texto conecta con tus héroes o con el arquetipo. <b>Combo con…</b>: funciona con una carta que ya llevas. Toca la etiqueta para ver por qué.',...(typeof EST!=='undefined'&&EST?['<b>El porcentaje</b> dice cuántos mazos publicados en RingsDB con ese héroe llevan la carta.']:[]),'Solo salen las de las esferas que tus héroes pueden pagar y las neutrales.','El botón de arriba a la izquierda filtra por esfera, función o colección, y permite <b>repasar las descartadas</b>.']],
+ lista:['Tu mazo',()=>['El mínimo son 50 cartas, sin contar héroes, banquillo ni contrato.','<b>Guardar en El Libro Rojo</b> lo añade a la pestaña Mazos. Si luego lo cambias, vuelve a guardarlo.','<b>Texto para RingsDB</b> prepara el listado para importarlo allí. <b>Copiar listado</b> es para compartirlo.','<b>Combos de tu mazo</b> explica qué cartas funcionan juntas.','Los avisos en rojo señalan cartas que tus héroes no pueden pagar o llevar.','Todo se guarda solo en este dispositivo mientras trabajas: puedes cerrar y seguir luego.']]};
+function tip(){const t=$('#tip'),v=D.view,on=TIPS[v]&&!O.tips[v]&&(v==='heroes'||D.heroes.length);t.hidden=!on;t.innerHTML=on?`<div><span>${TIPS[v]}</span><button data-act="tipok">Entendido</button></div>`:''}
+function help(){const [t,f]=HELP[D.view];$('#dlg').innerHTML=`<div class="dl"><h3>${t}</h3><ul class="hl">${f().map(x=>`<li>${x}</li>`).join('')}</ul><button class="pri" data-act="close" style="width:100%">Entendido</button></div>`;$('#dlg').showModal();$('#dlg').scrollTop=0}
+/* Cartas y Lista sin héroes: en vez de rebotar, decir qué hacer */
+function vVacio(){foot('');$('#m').innerHTML=`<div class="in"><div class="end"><h2>${D.view==='lista'?'Aún no hay mazo':'Primero, los héroes'}</h2><p>${D.view==='lista'?'Elige de 1 a 3 héroes, o empieza por un arquetipo si ya sabes a qué quieres jugar.':'Las cartas dependen de las esferas de tus héroes. Elígelos, o empieza por un arquetipo y te propongo quién encaja.'}</p><button class="pri" data-act="go" data-v="heroes">Elegir héroes</button><button data-act="go" data-v="arq">Empezar por arquetipo</button></div></div>`}
+
 /* ===== Vistas ===== */
 let TT;const toast=t=>{const e=$('#toast');($('#big').open?$('#big'):$('#dlg').open?$('#dlg'):document.body).appendChild(e);e.textContent=t;e.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>e.classList.remove('on'),2200)};
 const foot=h=>{const f=$('#f');f.hidden=!h;f.innerHTML=h?`<div>${h}</div>`:''};
-function go(v){if(v!=='heroes'&&v!=='arq'&&!D.heroes.length){toast('Elige al menos un héroe');v='heroes'}if(v==='cartas'){P=null;if(D.arq===null)D.arq=arqs()[0]||''}if(U.fn==='quizas'&&v!=='cartas')U.fn='';D.view=v;keep();render();$('#m').scrollTop=0;if(v==='arq'&&D.arq)$('.opt[aria-pressed=true]')?.scrollIntoView({block:'nearest'})}
+function go(v){if(v==='cartas'&&D.heroes.length){P=null;if(D.arq===null)D.arq=arqs()[0]||''}if(U.fn==='quizas'&&v!=='cartas')U.fn='';D.view=v;keep();render();$('#m').scrollTop=0;if(v==='arq'&&D.arq)$('.opt[aria-pressed=true]')?.scrollIntoView({block:'nearest'})}
 function render(){document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.v===D.view;on?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current');if(b.dataset.v==='lista'){const n=DB.size?count():0;b.textContent=n?`Lista ${n}`:'Lista'}});
+  tip();if(!D.heroes.length&&/cartas|lista/.test(D.view))return vVacio();
   ({heroes:vHeroes,arq:vArq,cartas:vCartas,lista:vLista})[D.view]()}
 const isMotk=c=>packsOf(c).every(p=>/messenger-of-the-king/.test(packSlug(p.pack_name)));
 const saga=c=>c.type_code==='hero'&&['baggins','fellowship'].includes(c.sphere_code);
@@ -637,6 +656,8 @@ function optsDlg(){const cnt={};pile().all.forEach(x=>{if(open(x)&&(!U.cs.length
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b){if(e.target===$('#dlg'))$('#dlg').close();return}const a=b.dataset.act,v=b.dataset.v,k=b.dataset.c;
   if(a==='retry')return boot();if(a==='close')return $('#dlg').close();if(a==='bclose')return $('#big').close();if(a==='btxt')return bigText();if(!DB.size)return;
   if(a==='go')go(v);
+  else if(a==='help')help();
+  else if(a==='tipok'){O.tips={...O.tips,[D.view]:1};keep();tip()}
   else if(a==='hero')toggleHero(k);
   else if(a==='show')show(k,[...document.querySelectorAll('.nm')].map(x=>x.dataset.c));
   else if(a==='txt')toText();
@@ -666,7 +687,7 @@ const nameTyped=()=>{const v=($('#nm')?.value||'').trim();return v&&v!==defName(
 document.addEventListener('input',e=>{if(e.target.id==='q'){U.q=e.target.value;HP=null;$('#hg').innerHTML=heroGrid();$('#hn').textContent=heroList().length}else if(e.target.id==='fq'){U.q=e.target.value;filN();filGo()}else if(e.target.id==='nm'){D.name=e.target.value.trim();D.saved=0;keep();const b=$('[data-act=save]');b.textContent=saveTx()}});
 document.addEventListener('change',e=>{const el=e.target;if(el.id==='hs'){O.sort=el.value;D.hpos='';filGo();return}if(el.dataset.r){const k=el.dataset.r;(U.r[k]=U.r[k]||['',''])[el.dataset.i]=el.value;filN();filGo();return}if(el.id==='f-own'||el.id==='f-motk'){O[el.id.slice(2)]=el.checked;filN();filGo();return}
   if(e.target.id==='o-own'){O.own=e.target.checked;keep();vCartas()}else if(e.target.id==='o-syn'){O.syn=e.target.checked;keep();vCartas()}});
-document.addEventListener('keydown',e=>{const big=$('#big').open;if((D.view!=='cartas'&&!(D.view==='heroes'&&!O.grid)&&!big)||$('#dlg').open||/INPUT/.test(e.target.tagName))return;const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d)big?bigNav(d):step(d)});
+document.addEventListener('keydown',e=>{const big=$('#big').open;if((D.view!=='cartas'&&!(D.view==='heroes'&&!O.grid)&&!big)||$('#dlg').open||!big&&D.view==='cartas'&&!D.heroes.length||/INPUT/.test(e.target.tagName))return;const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d)big?bigNav(d):step(d)});
 
 /* ===== Arranque ===== */
 async function boot(){
