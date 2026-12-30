@@ -39,6 +39,7 @@ button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
 a{color:var(--moss)}
+a.bt{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;box-sizing:border-box;border:1px solid;border-radius:10px;text-decoration:none;font-weight:700}
 .pri{background:linear-gradient(180deg,#c93a2e,#9e2a22);border-color:#86221b;color:#fff}
 .mut{color:var(--mut);font-size:15px}
 [hidden]{display:none!important}
@@ -737,10 +738,14 @@ const deckName=()=>($('#nm')?.value||'').trim()||D.name||defName();
 async function copyTx(t,ok,ta){try{await navigator.clipboard.writeText(t);toast(ok);return}catch(e){}
   if(!ta){$('#dlg').innerHTML=`<div class="dl"><h3>Copiar listado</h3><textarea class="ta" id="ta" readonly>${esc(t)}</textarea><p class="mut">Mantén pulsado el texto y elige Copiar.</p><button data-act="close" style="width:100%">Cerrar</button></div>`;$('#dlg').showModal();ta=$('#ta')}
   ta.focus();ta.select();let y=false;try{y=document.execCommand('copy')}catch(e){}toast(y?ok:'Mantén pulsado el texto y elige Copiar')}
+/* Copia en el mismo toque, antes de que el enlace abra otra página. RingsDB no admite recibir el texto por enlace
+   ni por formulario (su cookie de sesión es SameSite=Lax), así que se pega a mano. */
+function copyYa(ta){ta.focus();ta.setSelectionRange(0,ta.value.length);let y=false;try{y=document.execCommand('copy')}catch(e){}
+  if(!y&&navigator.clipboard){navigator.clipboard.writeText(ta.value).catch(()=>{});y=true}if(y)toast('Texto copiado: pégalo en RingsDB');return y}
 function rdbDlg(){const bad=[...new Set(rdbBad())];$('#dlg').innerHTML=`<div class="dl"><h3>Texto para RingsDB</h3>
   ${bad.length?`<p style="color:var(--red);margin:8px 0"><b>Revisa a mano en RingsDB:</b> ${bad.map(c=>esc(c.name)+(TNAME[c.type_code]?` (${TNAME[c.type_code].toLowerCase()})`:'')).join(', ')}. Puede coger otra carta con el mismo nombre.</p>`:''}
-  <textarea class="ta" id="ta" readonly>${esc(rdbText())}</textarea><button class="pri" data-act="rdbcopy" style="width:100%">Copiar texto</button>
-  <ol style="padding-left:22px;margin:12px 0"><li>Abre <a href="${RDB}/deck/import" target="_blank" rel="noopener">la importación de RingsDB</a> con tu sesión iniciada.</li><li>Pega el texto y pulsa <b>Parse</b>.</li><li>Escribe el nombre del mazo y pulsa <b>Save the deck</b>.</li></ol>
+  <textarea class="ta" id="ta" readonly>${esc(rdbText())}</textarea><a class="pri bt" href="${RDB}/deck/import" target="_blank" rel="noopener" data-act="rdbcopy">Copiar y abrir RingsDB</a>
+  <ol style="padding-left:22px;margin:12px 0"><li>Si RingsDB te lo pide, inicia sesión.</li><li>Pega el texto en el cuadro y pulsa <b>Parse</b>.</li><li>Escribe el nombre del mazo y pulsa <b>Save the deck</b>.</li></ol>
   <button data-act="close" style="width:100%">Cerrar</button></div>`;$('#dlg').showModal();$('#dlg').scrollTop=0}
 /* ===== Buscar una carta por nombre, rasgo, texto, tipo o coste ===== */
 const Q={q:'',t:'',c:''};let QL=null,QA=0,QP=0;
@@ -888,7 +893,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='inc'||a==='dec'){const c=DB.get(k),B=b.dataset.s==='s'?D.side:D.picks,n=(B[k]||0)+(a==='inc'?1:-1);if(n<1)delete B[k];else B[k]=Math.min(n,maxN(c,B));D.name=nameTyped();touch();const s=$('#m').scrollTop;render();$('#m').scrollTop=s}
   else if(a==='save')save();
   else if(a==='rdb')rdbDlg();
-  else if(a==='rdbcopy')copyTx($('#ta').value,'Texto copiado: pégalo en RingsDB',$('#ta'));
+  else if(a==='rdbcopy'){if(!copyYa($('#ta'))){e.preventDefault();toast('No se pudo copiar. Mantén pulsado el texto y elige Copiar')}}
   else if(a==='copy')copyTx(listText(),'Listado copiado');
   else if(a==='del')delDlg();
   else if(a==='otro')otro();
