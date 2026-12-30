@@ -630,9 +630,10 @@ const tag=c=>{if(c.type_code!=='hero'||D.heroes.includes(c.code))return '';if(D.
 const toText=()=>{const e=$('.sc[data-d="0"]'),t=e?.querySelector('.dt');if(t)e.scrollTo({top:e.scrollTop>60?0:t.offsetTop-6,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 /* al acabarse las cartas: qué falta y por dónde seguir */
 function fin(){const n=count(),m=Object.keys(D.may).length,x=Object.keys(D.no).length,q=U.fn==='quizas',b=(a,t,pri)=>`<button ${pri?'class="pri" ':''}${a} style="width:100%">${t}</button>`;
+  const sin=O.syn?pool().filter(c=>open(c)&&!(syn(c).R.length&&!syn(c).bad)).length:0;
   const por=[O.own&&'solo las que tienes',D.prog&&`el modo progresivo hasta ${progL().n}`,O.syn&&'solo con sinergia'].filter(Boolean);
-  return `<div class="end"><h2>${q?'Fin de tus «Quizás»':U.fn||U.cs.length?'No hay más con este filtro':'Ya viste todas'}</h2><p>Llevas <b>${n} de 50</b>.${n<50?m&&!q?` Ahora decide cuántas copias pones de las que dejaste en «Quizás».`:x?' Puedes recuperar las descartadas y elegir más.':'':' Ya tienes el mínimo.'}</p>
-  ${m&&!q?b('data-act="fn" data-v="quizas"',`Decidir las ${m} de «Quizás»`,n<50):''}${U.fn||U.cs.length?b('data-act="todas"','Ver todas las cartas'):''}${x?b('data-act="reno"',`Recuperar las ${x} descartadas`,n<50&&(!m||q)):''}${b('data-act="go" data-v="lista"','Ir a la lista',n>=50)}
+  return `<div class="end"><h2>${q?'Fin de tus «Quizás»':U.fn||U.cs.length?'No hay más con este filtro':O.syn?'Ya viste las que tienen sinergia':'Ya viste todas'}</h2><p>Llevas <b>${n} de 50</b>.${n<50?m&&!q?` Ahora decide cuántas copias pones de las que dejaste en «Quizás».`:x?' Puedes recuperar las descartadas y elegir más.':'':' Ya tienes el mínimo.'}</p>
+  ${m&&!q?b('data-act="fn" data-v="quizas"',`Decidir las ${m} de «Quizás»`,n<50):''}${sin?b('data-act="sinsyn"',`Ver ${sin===1?'1 carta':`${sin} cartas`} sin sinergia`,n<50&&!m):''}${U.fn||U.cs.length?b('data-act="todas"','Ver todas las cartas'):''}${x?b('data-act="reno"',`Recuperar las ${x} descartadas`,n<50&&(!m||q)):''}${b('data-act="go" data-v="lista"','Ir a la lista',n>=50)}
   ${n<50&&por.length?`<p class="mut" style="margin-top:12px">Ahora ves ${pile().all.length} cartas, porque tienes activado: ${esc(por.join(', '))}. Puedes cambiarlo en el botón de arriba a la izquierda.</p>`:''}</div>`}
 /* Las cartas vecinas se conservan en el DOM para que la imagen no parpadee al pasar */
 function stage(dir){const st=$('#stage'),p=cp(),want=new Map();[-1,0,1].forEach(d=>{const i=p.i+d;if(i<0||i>lastI())return;want.set(i===p.l.length?'_end':p.l[i].code,d)});
@@ -834,7 +835,7 @@ function faltan(){if(!COL.size)return[];const t={};heroes().forEach(h=>t[h.code]
 function delDlg(){$('#dlg').innerHTML=`<div class="dl"><h3>¿Vaciar las cartas?</h3><p>Se quitan las cartas del mazo y del banquillo, los «Quizás» y las descartadas. <b>Los héroes se quedan.</b></p>${dirty()?'<p style="color:var(--red)">Tienes cambios sin guardar en El Libro Rojo y se perderán.</p>':''}${D.id?'<p>El mazo guardado no cambia. Lo que hagas a partir de ahora será un mazo aparte.</p>':''}
   <button data-act="del1" style="width:100%;color:var(--red)">Vaciar cartas</button><button data-act="close" style="width:100%;margin-top:8px">Cancelar</button></div>`;$('#dlg').showModal()}
 /* el modo progresivo se conserva: quien juega así, sigue así en el siguiente mazo */
-function wipe(all,msg){const h=D.heroes,a=D.arq,pg=D.prog;D=nuevo();D.prog=pg;if(!all){D.heroes=h;D.arq=a;D.view='lista'}U=nuevoU();CTX=P=HP=null;keep();if($('#dlg').open)$('#dlg').close();render();$('#m').scrollTop=0;toast(msg||'Cartas vaciadas')}
+function wipe(all,msg){const h=D.heroes,a=D.arq,pg=D.prog;D=nuevo();D.prog=pg;if(all)O.syn=false;if(!all){D.heroes=h;D.arq=a;D.view='lista'}U=nuevoU();CTX=P=HP=null;keep();if($('#dlg').open)$('#dlg').close();render();$('#m').scrollTop=0;toast(msg||'Cartas vaciadas')}
 
 /* ===== Eventos ===== */
 function toggleHero(k){const c=DB.get(k),i=D.heroes.indexOf(k);
@@ -846,7 +847,7 @@ function toggleHero(k){const c=DB.get(k),i=D.heroes.indexOf(k);
   /* se conserva el arquetipo si es el punto de partida o si algún héroe lo apoya */
   if(!D.guia&&!(D.arq&&heroes().some(h=>heroFit(h))))D.arq=null;U.fn='';U.cs=[];if(!D.heroes.length)D.no={};touch();if(!O.grid){resort();return vHeroBig()}const s=$('#m').scrollTop;document.querySelectorAll('.hc .pick').forEach(b=>b.setAttribute('aria-pressed',D.heroes.includes(b.dataset.c)));$('#m').scrollTop=s;heroFoot()}
 function optsDlg(){const cnt={};pile().all.forEach(x=>{if(open(x)&&(!U.cs.length||U.cs.includes(x.sphere_code)))fns(x).forEach(f=>cnt[f]=(cnt[f]||0)+1)});$('#dlg').innerHTML=`<div class="dl"><h3>Qué cartas ver</h3><div class="fw" style="margin-bottom:0">${[...new Set([...pile().all.map(x=>x.sphere_code)])].sort((a,b)=>Object.keys(SPN).indexOf(a)-Object.keys(SPN).indexOf(b)).map(k=>`<button class="chip" data-act="csph" data-v="${k}" aria-pressed="${U.cs.includes(k)}">${ico(k)}${SPN[k]||k}</button>`).join('')}</div><div class="fw"><button class="chip" data-act="fn" data-v="" aria-pressed="${!U.fn}">Todas</button>${FN.filter(f=>cnt[f[0]]||U.fn===f[0]).map(f=>`<button class="chip" data-act="fn" data-v="${f[0]}" aria-pressed="${U.fn===f[0]}">${f[1]} ${cnt[f[0]]||0}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="o-own" ${O.own?'checked':''} ${COL.size?'':'disabled'}><span>Solo las que tengo<small>${COL.size?'Según tu colección (Resumen → Colección)':'Marca antes tus productos en Resumen → Colección'}</small></span></label>
-  <label class="ck"><input type="checkbox" id="o-syn" ${O.syn?'checked':''}><span>Solo con sinergia</span></label>
+  <label class="ck"><input type="checkbox" id="o-syn" ${O.syn?'checked':''}><span>Solo con sinergia<small>Esconde las demás cartas que puedes usar</small></span></label>
   <label class="ck"><input type="checkbox" id="o-alep" ${alepOn()?'checked':''}><span>Incluir cartas de ALeP<small>Hechas por la comunidad, no oficiales</small></span></label>
   ${progBtn()}
   ${Object.keys(D.no).length?`<button data-act="reno" style="width:100%;margin:8px 0">Repasar descartadas (${Object.keys(D.no).length})</button>`:''}<button class="pri" data-act="close" style="width:100%;margin-top:8px">Listo</button></div>`;$('#dlg').showModal()}
@@ -877,6 +878,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='nog'){D.guia=false;if(!D.heroes.length)D.arq=null;HP=null;D.hpos='';touch();filGo()}
   else if(a==='arq'){if(D.heroes.length&&v!==D.arq)D.guia=false;D.arq=v;touch();const s=$('#m').scrollTop;vArq();$('#m').scrollTop=s}
   else if(a==='fn'){U.fn=v;if(!v)U.cs=[];D.pos='';if($('#dlg').open)$('#dlg').close();render()}
+  else if(a==='sinsyn'){O.syn=false;U.fn='';D.pos='';P=null;keep();$('#stage').innerHTML='';render()}
   else if(a==='todas'){U.fn='';U.cs=[];P=null;$('#stage').innerHTML='';render()}
   else if(a==='renoq'){const n=Object.keys(D.no).length;D.no={};touch();P=null;render();toast(n===1?'1 carta recuperada':`${n} cartas recuperadas`)}
   else if(a==='opts')optsDlg();
