@@ -33,3 +33,11 @@ Minijuego de preguntas de El Libro Rojo, en `acertijos.html`. Empezado el 30 de 
 - Probar en el teléfono con RingsDB de verdad.
 - Al integrarlo: enlace en `index.html`, progreso en la copia de seguridad y en Dropbox, ayuda, historial y número de versión.
 - En iPhone, la app instalada y Safari no comparten datos: lo jugado en la beta desde Safari no pasará a la app.
+
+## Espacio y borrado (para cuando se enlace: no olvidar)
+
+- El minijuego pesa muy poco: `acertijos.html` son unos 75 KB. Reutiliza `cartas-es.json`, `estadisticas.json` y la base de cartas, que la app ya guarda.
+- Lo que ocupa son las **ilustraciones**: se guardan según se ven, en la misma caché que las cartas de los mazos (`lcg-img`). La pestaña Personajes es la que más carga: casi cien al recorrerla entera.
+- «Ajustes → Cuánto ocupa → Borrar imágenes de cartas guardadas» **ya las borra**, porque es la misma caché.
+- Pendiente en el juego: descarga opcional de las ilustraciones para jugar sin conexión (nunca automática) y «Borrar progreso», con confirmación.
+- Pendiente en `index.html` al enlazar: nombrar el minijuego en «Cuánto ocupa» y añadir allí «Borrar datos de Acertijos» (`lcg-acertijos-v1`), sin tocar partidas ni mazos.
