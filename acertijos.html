@@ -569,13 +569,15 @@ const today=()=>{const d=new Date;return Math.floor((d-d.getTimezoneOffset()*6e4
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 
 // ===== Temas y apartados
-const TEMAS={juego:{n:'Juego de cartas',d:'Reglas, héroes, cartas e ilustraciones.',c:{reg:'Reglas',her:'Héroes',car:'Cartas'}},
+const TEMAS={juego:{n:'Juego de cartas',d:'Reglas, héroes, cartas de jugador e ilustraciones.',c:{reg:'Reglas',her:'Héroes',car:'Cartas de jugador',ilu:'Adivina la ilustración'}},
  libros:{n:'Obra de Tolkien',d:'Preguntas sobre las historias de los libros.',c:{h:'El Hobbit',r:'El Señor de los Anillos',s:'El Silmarillion',a:'Apéndices y Cuentos inconclusos'}}};
 const CAT={...TEMAS.juego.c,...TEMAS.libros.c},LV={1:'Fácil',2:'Media',3:'Difícil'};
 const SPN={leadership:'Liderazgo',tactics:'Táctica',spirit:'Espíritu',lore:'Saber'};
 const KEY='lcg-acertijos-v1'; // {p: progreso por pregunta, o: opciones}
 let S={p:{},o:{}};try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const O=S.o={t:['juego','libros'],c:Object.keys(CAT),l:[1,2,3],n:10,s:'todo',y:[],...S.o},P=S.p;
+// Quien ya tenía opciones guardadas estrena activado el apartado de ilustraciones
+if(!O.ilu){O.ilu=1;if(!O.c.includes('ilu'))O.c.push('ilu')}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{say('No se pudo guardar el progreso en este navegador.')}};
 let rdb='wait',tab='play',R=null,HER=[],CAR=[],HALL=[],CALL=[];
 
@@ -653,12 +655,12 @@ const litQ=q=>({id:q.id,t:'libros',c:q.b,l:q.l,mk(){const l=LIB.filter(e=>e.pics
  const b=mix(l.filter(e=>hits(e,q.q)&&!hits(e,opt)))[0],a=mix(l.filter(e=>hits(e,q.o[0])))[0]||b;
  return{q:q.q,o:mix(q.o),a:q.o[0],e:q.e,ref:q.ref,before:b&&{n:b.es,p:mix(b.pics).slice(0,4)},after:a&&a!==b?{n:a.es,p:mix(a.pics).slice(0,4)}:null}}});
 // Reconocer ilustraciones es siempre del juego de cartas. Los héroes ya tienen la suya en heroQ; aquí, aliados y Vinculadas de LIB
-const libArt=e=>({id:e.id,t:'juego',c:'car',l:FAM.has(e.n)?1:2,art:1,mk(){const ty=e.inn[0].t,same=LIB.filter(x=>x!==e&&x.pics.some(p=>p.t===ty)&&x.g===e.g).map(x=>x.n);
+const libArt=e=>({id:e.id,t:'juego',c:'ilu',l:FAM.has(e.n)?1:2,art:1,mk(){const ty=e.inn[0].t,same=LIB.filter(x=>x!==e&&x.pics.some(p=>p.t===ty)&&x.g===e.g).map(x=>x.n);
  return{img:1,q:ty==='attachment'?'¿Qué carta Vinculada es?':'¿Qué aliado es?',o:four(e.n,same,CALL.filter(c=>c.t===ty&&c.name!==e.n).map(c=>c.name)),a:e.n,e:(norm(e.n)===norm(e.es)?'':e.es+'. ')+e.who,ref:CAT[e.b]+' · '+e.ref,before:{n:e.n,p:mix(e.inn).slice(0,4)}}}});
 const rule=q=>({id:q.id,t:'juego',c:'reg',l:q.l,mk:()=>({q:q.q,o:mix(q.o),a:q.o[0],e:q.e,ref:'Glosario: '+q.ref})});
 const heroNames=(h,s)=>HALL.filter(x=>x!==h&&(!s||x.v.some(v=>v.s===s))).map(x=>x.name);
 const heroQ=()=>HER.flatMap(h=>{const out=[],pics=h.v.map(v=>v.p).filter(Boolean),sp=[...new Set(h.all.map(v=>v.s))];
- if(pics.length)out.push({id:'hi-'+h.name,t:'juego',c:'her',l:FAM.has(h.name)?1:2,mk:()=>({img:1,q:'¿Qué héroe es?',o:four(h.name,heroNames(h,sp[0]),heroNames(h)),a:h.name,e:(sp.map(s=>SPN[s]).filter(Boolean).length?'Esfera: '+sp.map(s=>SPN[s]).filter(Boolean).join(', ')+'.':'')+(h.all.length>1?` Tiene ${h.all.length} versiones.`:` Coste de Amenaza: ${h.v[0].th}.`),ref:h.v[0].pack,before:{n:h.name,p:mix(pics)}})});
+ if(pics.length)out.push({id:'hi-'+h.name,t:'juego',c:'ilu',l:FAM.has(h.name)?1:2,mk:()=>({img:1,q:'¿Qué héroe es?',o:four(h.name,heroNames(h,sp[0]),heroNames(h)),a:h.name,e:(sp.map(s=>SPN[s]).filter(Boolean).length?'Esfera: '+sp.map(s=>SPN[s]).filter(Boolean).join(', ')+'.':'')+(h.all.length>1?` Tiene ${h.all.length} versiones.`:` Coste de Amenaza: ${h.v[0].th}.`),ref:h.v[0].pack,before:{n:h.name,p:mix(pics)}})});
  if(sp.length===1&&SPN[sp[0]])out.push({id:'he-'+h.name,t:'juego',c:'her',l:2,mk:()=>({q:`¿De qué esfera es ${h.name}?`,o:Object.values(SPN),a:SPN[sp[0]],e:h.all.length>1?`Sus ${h.all.length} versiones son de esa esfera.`:`Su coste de Amenaza es ${h.v[0].th}.`,ref:h.v[0].pack,before:pics.length?{n:h.name,p:mix(pics)}:null})});
  h.v.forEach(v=>{const i=h.all.indexOf(v);if(v.x.length>30)out.push({id:'ht-'+h.name+(i?'-'+v.s+i:''),t:'juego',c:'her',l:3,mk:()=>({q:'¿Qué héroe tiene esta capacidad?',tx:hide(v.x,h.name,'este héroe'),o:four(h.name,heroNames(h,v.s),heroNames(h)),a:h.name,e:SPN[v.s]?`Es su versión de ${SPN[v.s]}, con ${v.th} de Amenaza.`:`Su coste de Amenaza es ${v.th}.`,ref:v.pack,after:v.p?{n:h.name,p:[v.p]}:null})})});return out});
 const TN={ally:['¿Qué aliado tiene este texto?','este aliado'],attachment:['¿Qué carta Vinculada tiene este texto?','esta carta'],event:['¿Qué Evento tiene este texto?','esta carta']};
@@ -673,7 +675,7 @@ const turn=(groups,n)=>{const g=mix(groups.filter(x=>x.length)),out=[];while(out
 const group=(a,f)=>Object.values(a.reduce((m,x)=>((m[f(x)]??=[]).push(x),m),{}));
 const sorted=a=>mix(a).sort((x,y)=>rank(x)-rank(y));
 const start=miss=>{const l=miss?misses():pool();if(!l.length)return;
- const themes=group(l,q=>q.t).map(a=>turn(group(a,q=>q.c+(q.art||q.id[1]==='i'?'*':'')).map(sorted),O.n));
+ const themes=group(l,q=>q.t).map(a=>turn(group(a,q=>q.c).map(sorted),O.n));
  R={items:mix(turn(themes,O.n)).map(q=>({id:q.id,c:q.c,...q.mk()})),i:0,log:[],pick:null};say('');drawPlay();scrollTo(0,0)};
 const STEP=[0,1,3,7,21];
 const mark=(id,ok)=>{const p=P[id]||{b:0,r:0,w:0},b=ok?Math.min(4,p.b+1):0;P[id]={b,r:p.r+(ok?1:0),w:p.w+(ok?0:1),d:today()+STEP[b]};save()};
