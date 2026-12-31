@@ -48,4 +48,8 @@ Hecho en el juego, pestaña Progreso: «Descargar ilustraciones» (opcional, sol
 
 ## Tercera tanda de preguntas de libros (30/12/2026)
 
-Hay 639 preguntas de libros. Las nuevas se cotejaron buscando su pasaje. Quedan sin pasaje en las ediciones consultadas, y se apoyan en conocimiento general: la muerte de Fëanor a manos de Gothmog y su cuerpo hecho ceniza, la forma de estrella de Númenor y la piedra que mató a Anárion.
+Tras esta tanda había 639 preguntas de libros. Las nuevas se cotejaron buscando su pasaje. Quedan sin pasaje en las ediciones consultadas, y se apoyan en conocimiento general: la muerte de Fëanor a manos de Gothmog y su cuerpo hecho ceniza, la forma de estrella de Númenor y la piedra que mató a Anárion.
+
+## Cuarta tanda (31/12/2026)
+
+322 preguntas más, sobre todo de *El Señor de los Anillos*, que ahora se elige por volúmenes (`r1`, `r2`, `r3`, sacados de la referencia; los ids siguen siendo `r…`). Total de libros: 961.
