@@ -16,15 +16,18 @@ Minijuego de preguntas de El Libro Rojo, en `acertijos.html`. Empezado el 30 de 
 
 - **Reglas** (`REGLAS`): escritas a mano a partir de `GLOSS`, de `index.html`. Si cambia el glosario, revisar.
 - **Héroes** (`heroQ`): se generan con la base de RingsDB: ilustración, esfera y capacidad, con el texto de `cartas-es.json` y el nombre tapado. Sin MotK ni ALeP.
-- **Cartas** (`cardQ`): las 160 más jugadas según `estadisticas.json`, por su texto en español.
+- **Cartas** (`cardQ`, `libArt`): por su texto en español (hasta 400, empezando por las más jugadas según `estadisticas.json`) y por su ilustración.
+- **Cartas que entran** (`inPacks`, `scope`): todo el juego, la colección de El Libro Rojo (`lcg-col`) o ciclos sueltos. Los productos están copiados de `constructor.html`.
 - **Libros** (`BANK`) y **personajes y objetos** (`LIB`): escritos a mano. En `LIB` solo entra lo que aparece en los libros, no lo inventado para el juego.
+  - Son 314 preguntas. Las de la segunda tanda se escribieron buscando antes la prueba de cada una en su capítulo.
   - *El Señor de los Anillos* y sus Apéndices: cotejados con la traducción de Minotauro (30/12/2026). En nombres propios se usan las tildes habituales (Éowyn, Gríma, Sombragrís), que esa edición pone a medias.
   - *El Hobbit*, *El Silmarillion* y *Cuentos inconclusos*: cotejados el 30/12/2026. Al ejemplar de *El Hobbit* le falta el capítulo 14 («Fuego y agua»): la muerte de Smaug solo se comprobó por lo que cuentan los capítulos 15 y 17. Pendiente: la flecha negra (`h9`, `Black Arrow`) y el zorzal que avisa a Bardo (`h10`).
   - Ojo: la espada de Bilbo es **Aguijón** en *El Hobbit* y **Dardo** en *El Señor de los Anillos*.
 
 ## Cómo funciona
 
-- Imágenes: `ringsdb.com` + `imagesrc`, recortadas con CSS para que solo se vea la ilustración (`WIN`: ventana de cada tipo de carta). Los Eventos no llevan imagen.
+- Imágenes: wsrv.nl entrega solo la ventana de la ilustración (`WIN`, `mini()`), unos 25 KB en vez de medio MB. Si falla, se usa la carta entera de RingsDB recortada con CSS. Los Eventos no llevan imagen.
+- `sw.js` las guarda en su propia caché, `lcg-acertijos`, separada de las cartas de los mazos.
 - Progreso en `localStorage['lcg-acertijos-v1']`: `{p: {id: {b, r, w, d}}, o: opciones}`. `b` es el nivel de repaso (0 a 4), `r` y `w` los aciertos y fallos, `d` el día en que vuelve a tocar. **No cambiar los ids de las preguntas:** se perdería su progreso.
 - La ilustración sale antes de responder si solo acompaña, y después si delata la respuesta.
 
@@ -34,10 +37,11 @@ Minijuego de preguntas de El Libro Rojo, en `acertijos.html`. Empezado el 30 de 
 - Al integrarlo: enlace en `index.html`, progreso en la copia de seguridad y en Dropbox, ayuda, historial y número de versión.
 - En iPhone, la app instalada y Safari no comparten datos: lo jugado en la beta desde Safari no pasará a la app.
 
-## Espacio y borrado (para cuando se enlace: no olvidar)
+## Espacio y borrado
 
-- El minijuego pesa muy poco: `acertijos.html` son unos 75 KB. Reutiliza `cartas-es.json`, `estadisticas.json` y la base de cartas, que la app ya guarda.
-- Lo que ocupa son las **ilustraciones**: se guardan según se ven, en la misma caché que las cartas de los mazos (`lcg-img`). La pestaña Personajes es la que más carga: casi cien al recorrerla entera.
-- «Ajustes → Cuánto ocupa → Borrar imágenes de cartas guardadas» **ya las borra**, porque es la misma caché.
-- Pendiente en el juego: descarga opcional de las ilustraciones para jugar sin conexión (nunca automática) y «Borrar progreso», con confirmación.
-- Pendiente en `index.html` al enlazar: nombrar el minijuego en «Cuánto ocupa» y añadir allí «Borrar datos de Acertijos» (`lcg-acertijos-v1`), sin tocar partidas ni mazos.
+Hecho en el juego, pestaña Progreso: «Descargar ilustraciones» (opcional, solo las de la selección de cartas), «Borrar ilustraciones» y «Borrar progreso», las dos últimas con un segundo toque para confirmar.
+
+**Al enlazarlo en `index.html`, no olvidar:**
+
+- En «Ajustes → Cuánto ocupa», nombrar el minijuego y añadir «Borrar datos de Acertijos»: la caché `lcg-acertijos` y `localStorage['lcg-acertijos-v1']`. El botón actual de imágenes solo borra `lcg-img` y no toca las del minijuego.
+- Las notas de privacidad ya mencionan wsrv.nl, pero solo para tarjetas: ampliarlo.
