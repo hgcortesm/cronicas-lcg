@@ -1757,6 +1757,8 @@ const packsOf=c=>(Array.isArray(c.packs)&&c.packs.length?c.packs.map(p=>p.pack_n
 const RDB='https://ringsdb.com';
 // Ventana de la ilustración en cada tipo de carta, en fracciones de ancho y alto: x0, y0, x1, y1
 const WIN={hero:[.305,.013,.985,.545],ally:[.305,.013,.985,.545],attachment:[.2,.105,.885,.475]};
+// Héroes de doble cara cuya imagen en RingsDB trae las dos caras, una encima de otra: solo vale la mitad de arriba (herramientas/ilustraciones.html las busca)
+const DOS=/\/(21072|305145)\./,alto=s=>DOS.test(s)?2:1;
 const TOK={attack:'Ataque',willpower:'Voluntad',defense:'Defensa',threat:'Amenaza',fellowship:'Comunidad',baggins:'Bolsón',...SPN};
 const plain=t=>String(t||'').replace(/<[^>]+>/g,'').replace(/\[([a-z]+)\]/g,(m,k)=>TOK[k]||m).trim();
 const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -1783,14 +1785,14 @@ const loadCards=async()=>{try{
   rdb=HALL.length?'ok':'off';scope()}catch{rdb='off'}
  if(tab==='play'&&!R)drawPlay();if(tab==='prog')drawProg()};
 // wsrv.nl entrega solo la ventana de la ilustración (unos 25 KB en vez de medio MB). sw.js la guarda en la caché lcg-acertijos
-const mini=p=>{const[a,b,c,d]=WIN[p.t],x=Math.round(a*429),y=Math.round(b*600);return`https://wsrv.nl/?url=ringsdb.com${p.s}&w=429&h=600&fit=fill&cx=${x}&cy=${y}&cw=${Math.round((c-a)*429)}&ch=${Math.round((d-b)*600)}&output=webp&q=80`};
+const mini=p=>{const[a,b,c,d]=WIN[p.t],x=Math.round(a*429),y=Math.round(b*600);return`https://wsrv.nl/?url=ringsdb.com${p.s}&w=429&h=${600*alto(p.s)}&fit=fill&cx=${x}&cy=${y}&cw=${Math.round((c-a)*429)}&ch=${Math.round((d-b)*600)}&output=webp&q=80`};
 const scope=()=>{const S=inPacks(),ok=k=>!S||k.some(x=>S.has(x));HER=HALL.map(h=>({...h,v:h.v.filter(v=>ok(v.k)),all:h.v})).filter(h=>h.v.length);CAR=CALL.filter(c=>ok(c.k));ESN=ESCS.filter(e=>!S||S.has(e[3]));for(const e of LIB)e.inn=e.pics.filter(p=>p.k.length&&ok(p.k));ALLN=null};
 const art=(ps,alt)=>{ps=(ps||[]).filter(Boolean);if(!ps.length)return'';const[p,...rest]=ps,[a,b,c,d]=WIN[p.t],w=c-a,h=d-b;
  return`<div class="art" style="aspect-ratio:${(w*429/(h*600)).toFixed(4)}" data-p="${esc(JSON.stringify(p))}" data-alts="${esc(JSON.stringify(rest))}" data-alt="${esc(alt)}"><img crossorigin="anonymous" alt="${esc(alt)}" src="${esc(mini(p))}" style="width:100%;height:100%"></div>`};
 // Si una imagen falta, prueba otra edición; si la pregunta dependía de ella, la salta
 document.addEventListener('error',e=>{const x=e.target.closest?.('.art');if(!x)return;const im=e.target;
  // Sin recorte disponible: la carta entera de RingsDB, recortada aquí
- if(!im.dataset.big){const p=JSON.parse(x.dataset.p),[a,b,c,d]=WIN[p.t],w=c-a,h=d-b;im.dataset.big=1;im.removeAttribute('crossorigin');im.style.cssText=`width:${100/w}%;height:${100/h}%;left:${-a/w*100}%;top:${-b/h*100}%`;im.src=RDB+p.s;return}
+ if(!im.dataset.big){const p=JSON.parse(x.dataset.p),[a,b,c,d]=WIN[p.t],w=c-a,h=d-b;im.dataset.big=1;im.removeAttribute('crossorigin');im.style.cssText=`width:${100/w}%;height:${100/h*alto(p.s)}%;left:${-a/w*100}%;top:${-b/h*100}%`;im.src=RDB+p.s;return}
  const r=JSON.parse(x.dataset.alts);if(r.length){x.outerHTML=art(r,x.dataset.alt);return}
  if(R&&R.pick===null&&tab==='play'&&R.items[R.i]?.img){R.items.splice(R.i,1);if(!R.items.length){R=null;say('No se pudieron cargar las imágenes de RingsDB.')}drawPlay()}else{x.closest('.q')?.classList.remove('pic');(x.nextElementSibling?.matches('.cap')?x.parentElement:x).remove()}},true);
 

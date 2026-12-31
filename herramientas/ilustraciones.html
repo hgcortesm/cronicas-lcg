@@ -1,14 +1,15 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width"><title>Revisión de ilustraciones</title>
-<style>body{font:13px sans-serif;margin:8px;background:#222;color:#eee}#g{display:flex;flex-wrap:wrap;gap:4px}#g div{width:118px;font-size:10px;line-height:1.1;height:142px;overflow:hidden}#g img{width:118px;display:block}</style>
+<style>body{font:13px sans-serif;margin:8px;background:#222;color:#eee}#g{display:flex;flex-wrap:wrap;gap:4px}#g div{width:118px;font-size:10px;line-height:1.1;height:128px;overflow:hidden}#g img{width:118px;display:block}</style>
 <!-- Revisión de los recortes de Acertijos. Sin parámetros: mide todas las imágenes y lista las que no tienen proporción de carta. ?p=N&n=96: hoja N de recortes. ?c=código,código: imágenes enteras -->
 <p id="s">Cargando…</p><pre id="o"></pre><div id="g"></div>
 <script>
 const WIN={hero:[.305,.013,.985,.545],ally:[.305,.013,.985,.545],attachment:[.2,.105,.885,.475]};
+const DOS=/\/(21072|305145)\./;
 const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),u=s=>'https://wsrv.nl/?url=ringsdb.com'+s;
 (async()=>{const all=(await (await fetch('https://ringsdb.com/api/public/cards/')).json()).filter(c=>WIN[c.type_code]&&/^\/bundles\/cards\/[\w.-]+$/.test(c.imagesrc||''));
  const add=(src,t)=>{const d=document.createElement('div'),i=new Image;i.src=src;d.append(i,t);$('g').append(d);return i};
  if(q.has('c')){for(const c of all.filter(c=>q.get('c').split(',').includes(c.code))){const i=add(u(c.imagesrc)+'&w=360&output=webp',c.code+' '+c.name+' '+c.type_code);i.style.width='360px';i.parentElement.style.cssText='width:360px;height:auto'}$('s').textContent='listo';return}
- if(q.has('p')){const n=+q.get('n')||96,p=+q.get('p');let k=0;const l=all.slice(p*n,p*n+n);for(const c of l){const [a,b,x,y]=WIN[c.type_code];const i=add(u(c.imagesrc)+'&w=429&h=600&fit=fill&cx='+Math.round(a*429)+'&cy='+Math.round(b*600)+'&cw='+Math.round((x-a)*429)+'&ch='+Math.round((y-b)*600)+'&output=webp&q=80',c.code+' '+c.name);i.onload=i.onerror=()=>{$('s').textContent=++k===l.length?'listo':k}}return}
+ if(q.has('p')){const n=+q.get('n')||96,p=+q.get('p');let k=0;const l=all.slice(p*n,p*n+n);for(const c of l){const [a,b,x,y]=WIN[c.type_code];const i=add(u(c.imagesrc)+'&w=429&h='+(DOS.test(c.imagesrc)?1200:600)+'&fit=fill&cx='+Math.round(a*429)+'&cy='+Math.round(b*600)+'&cw='+Math.round((x-a)*429)+'&ch='+Math.round((y-b)*600)+'&output=webp&q=80',c.code+' '+c.name);const src=i.src;let t=0;i.onload=()=>{$('s').textContent=++k===l.length?'listo':k};i.onerror=()=>{if(t++<30)setTimeout(()=>{i.src=src+'&_='+t},3000+Math.random()*3000)}}return}
  // wsrv.nl frena si se le pide mucho de golpe: de cuatro en cuatro y con reintentos
  const bad=[],err=[];let n=0,i=0;const med=(c,t=0)=>new Promise(r=>{const m=new Image;m.onload=()=>{const f=m.naturalWidth/m.naturalHeight;if(f<.68||f>.75)bad.push(c.code+' '+c.type_code+' '+f.toFixed(3)+' '+c.name);r()};m.onerror=()=>{if(t<7)setTimeout(()=>med(c,t+1).then(r),4000);else{err.push(c.code);r()}};m.src=u(c.imagesrc)+'&w=100&output=webp'+(t?'&_='+t:'')});
  const w=async()=>{while(i<all.length){await med(all[i++]);$('s').textContent=++n+' / '+all.length}};
