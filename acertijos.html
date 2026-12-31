@@ -39,9 +39,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 nav{display:flex;gap:2px;flex:1}
 nav button{flex:1;border:0;border-radius:10px 10px 0 0;background:rgba(255,255,255,.07);color:#d3dfd0;padding:0 2px;font-size:15px}
 nav button[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:inset 0 3px 0 var(--goldL)}
-.ban{background:#14110d url(temas/cabecera-moria.jpg) center 62%/cover;color:#f7ecd2}
+.ban{background:#0b0f12 url(temas/cabecera-acertijos.jpg) center 100%/cover;color:#f7ecd2}
 .ban{text-shadow:0 1px 3px #000,0 0 14px #000}
-.banw{background:linear-gradient(transparent 20%,rgba(10,8,5,.86))}
+.banw{background:linear-gradient(rgba(5,8,10,.72),transparent 52%);min-height:clamp(250px,46vw,480px)}
 .ban h1{font-size:clamp(27px,7.4vw,40px)}
 .jugando .ban{display:none}
 main{max-width:760px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom,0px))}
@@ -80,7 +80,7 @@ button.dng{border-color:var(--red);color:var(--red)}button:disabled{opacity:.5}
 </head>
 <body>
 <div class="top"><div><a href="./" aria-label="Volver a El Libro Rojo">‹</a><nav id="tabs"><button data-t="play">Jugar</button><button data-t="prog">Progreso</button></nav></div></div>
-<header class="ban"><div class="banw" style="max-width:none;padding:0"><div style="max-width:760px;margin:auto;padding:92px 16px 16px"><h1>Acertijos en las tinieblas</h1><p>Minijuego de El Libro Rojo (beta)</p></div></div></header>
+<header class="ban"><div class="banw"><div style="max-width:760px;margin:auto;padding:16px"><h1>Acertijos en las tinieblas</h1><p>Minijuego de El Libro Rojo (beta)</p></div></div></header>
 <main>
 <p id="msg" role="status" class="card" style="margin-bottom:14px" hidden></p>
 <section id="play"></section>
