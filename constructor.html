@@ -171,7 +171,7 @@ mark{background:light-dark(#ffdf7e,#76580f);color:inherit;border-radius:4px;padd
 <main id="m"><div class="in"><p class="mut">Cargando cartas…</p></div></main>
 <div class="foot" id="f" hidden></div>
 <dialog id="dlg"></dialog>
-<dialog id="big" aria-label="Carta en grande"><div id="bh"><button data-act="gmos" id="bm" hidden></button><button data-act="btxt" id="bx">Texto</button><span id="bp"></span><button data-act="bclose" aria-label="Cerrar">✕</button></div><div id="bg" hidden></div><div id="bs"></div></dialog>
+<dialog id="big" aria-label="Carta en grande"><div id="bh"><button data-act="gmos" id="bm" hidden></button><span id="bp"></span><button data-act="bclose" aria-label="Cerrar">✕</button></div><div id="bg" hidden></div><div id="bs"></div></dialog>
 <div id="toast" role="status"></div>
 <script src="deslizar.js"></script>
 <script>
@@ -510,7 +510,7 @@ let V=null;
 function show(code,list){$('#bm').hidden=true;galVer(false);V={l:list.includes(code)?list:[code]};V.i=V.l.indexOf(code);const b=$('#big');if(!b.open)b.showModal();drawBig()}
 function drawBig(dir=0){if(!dir)$('#bs').innerHTML='';visorPinta($('#bs'),dir);$('#bp').innerHTML=V.g?`${V.i+1} de ${V.l.length}<small>${V.g[V.i].t}${V.g[V.i].h?'':` · ×${V.g[V.i].n}`}</small>`:V.l.length>1?`${V.i+1} de ${V.l.length}`:''}
 /* Galería del mazo tal como está ahora: en mosaico o de una en una, como en Héroes. No cambia cantidades. */
-const galVer=mos=>{$('#bg').hidden=!mos;$('#bs').hidden=!!mos;$('#bx').hidden=!!mos;const b=$('#bm'),t=mos?'Ver de una en una':'Ver en mosaico';b.innerHTML=mos?IUNA:IGRID;b.setAttribute('aria-label',t);b.title=t};
+const galVer=mos=>{$('#bg').hidden=!mos;$('#bs').hidden=!!mos;const b=$('#bm'),t=mos?'Ver de una en una':'Ver en mosaico';b.innerHTML=mos?IUNA:IGRID;b.setAttribute('aria-label',t);b.title=t};
 function galeria(){const I=inDeck(),g=[...heroes().map(c=>({c,n:1,t:'Héroes',h:1})),...TGROUP.flatMap(([k,t])=>I.filter(x=>x.c.type_code===k).sort((a,b)=>(+a.c.cost||0)-(+b.c.cost||0)||byName(a,b)).map(x=>({...x,t}))),...bag(D.side).sort(byName).map(x=>({...x,t:'Banquillo'}))];
   if(!g.length)return;V={g,l:g.map(x=>x.c.code),i:0,mos:O.gal!=='una',y:0};
   $('#bg').innerHTML='<div>'+[...new Set(g.map(x=>x.t))].map(t=>{const L=g.map((x,i)=>[x,i]).filter(([x])=>x.t===t);return `<h3>${t} (${L.reduce((a,[x])=>a+x.n,0)})</h3><div class="mano">${L.map(([x,i])=>`<button data-act="gver" data-v="${i}" aria-label="Ver ${esc(x.c.name)}${x.n>1?`, ${x.n} copias`:''}"><span class="im">${pic(x.c,'tile')}</span>${x.n>1?`<span class="gx">×${x.n}</span>`:''}<span class="gn">${esc(x.c.name)}</span></button>`).join('')}</div>`}).join('')+'<p class="mut" style="text-align:center;margin:14px 0 4px">Toca una carta para verla en grande.</p></div>';
@@ -862,7 +862,7 @@ function optsDlg(){const cnt={};pile().all.forEach(x=>{if(open(x)&&(!U.cs.length
   ${progBtn()}
   ${Object.keys(D.no).length?`<button data-act="reno" style="width:100%;margin:8px 0">Repasar descartadas (${Object.keys(D.no).length})</button>`:''}<button class="pri" data-act="close" style="width:100%;margin-top:8px">Listo</button></div>`;$('#dlg').showModal()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b){if(e.target===$('#dlg'))$('#dlg').close();return}const a=b.dataset.act,v=b.dataset.v,k=b.dataset.c;
-  if(a==='retry')return boot();if(a==='close')return $('#dlg').close();if(a==='bclose')return V?.g&&V.vol?galMos():$('#big').close();if(a==='btxt')return bigText();if(!DB.size)return;
+  if(a==='retry')return boot();if(a==='close')return $('#dlg').close();if(a==='bclose')return V?.g&&V.vol?galMos():$('#big').close();if(!DB.size)return;
   if(a==='go')go(v);
   else if(a==='help')help();
   else if(a==='tipok'){O.tips={...O.tips,[D.view]:1};keep();tip()}
