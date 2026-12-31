@@ -1339,7 +1339,7 @@ const BANK=[
 const RC='La Comunidad del Anillo',RT='Las Dos Torres',RR='El Retorno del Rey';
 const LIB=[
 ['Aragorn','Aragorn','hombre','r',RC+', libro I, cap. 9','Heredero de Isildur y capitán de los Dúnedain del Norte. En Bree lo llaman Trancos.','aragorn|trancos'],
-['Arwen Undómiel','Arwen','elfo','a','Apéndice A','Hija de Elrond, llamada Estrella de la Tarde. Elige la vida mortal por amor a Aragorn.','arwen'],
+['Arwen Undómiel','Arwen','elfo','ap','Apéndice A','Hija de Elrond, llamada Estrella de la Tarde. Elige la vida mortal por amor a Aragorn.','arwen'],
 ['Bilbo Baggins','Bilbo Bolsón','hobbit','h','Capítulo 1','El saqueador contratado por los enanos. Halla el Anillo bajo las Montañas Nubladas.','bilbo'],
 ['Frodo Baggins','Frodo Bolsón','hobbit','r',RC+', libro I, cap. 2','Hereda el Anillo de Bilbo y acepta llevarlo hasta Mordor.','frodo'],
 ['Sam Gamgee','Sam Gamyi','hobbit','r',RC+', libro I, cap. 2','Jardinero de Frodo y Portador del Anillo por poco tiempo. Lo descubren escuchando bajo la ventana.','sam'],
@@ -1351,8 +1351,8 @@ const LIB=[
 ['Gandalf','Gandalf','mago','h','Capítulo 1','El Peregrino Gris, uno de los Istari. Cae en Moria y regresa como Gandalf el Blanco.','gandalf|olorin'],
 ['Saruman','Saruman','mago','r',RC+', libro II, cap. 2','Jefe de los Istari, señor de Isengard. El estudio de las artes del Enemigo lo corrompe.','saruman'],
 ['Radagast','Radagast','mago','r',RC+', libro II, cap. 2','El Pardo, amigo de las aves y las bestias. Su mensaje lleva a Gandalf a Isengard sin saber del engaño.','radagast'],
-['Alatar','Alatar','mago','a','Cuentos inconclusos, Los Istari','Uno de los dos Magos Azules. Viajó al Este y no volvió.','alatar'],
-['Pallando','Pallando','mago','a','Cuentos inconclusos, Los Istari','El otro Mago Azul. Alatar lo llevó consigo como amigo.','pallando'],
+['Alatar','Alatar','mago','cu','Los Istari','Uno de los dos Magos Azules. Viajó al Este y no volvió.','alatar'],
+['Pallando','Pallando','mago','cu','Los Istari','El otro Mago Azul. Alatar lo llevó consigo como amigo.','pallando'],
 ['Boromir','Boromir','hombre','r',RC+', libro II, cap. 2','Primogénito de Denethor. Un sueño lo lleva a Rivendel en busca de respuestas.','boromir'],
 ['Faramir','Faramir','hombre','r',RT+', libro IV, cap. 5','Hermano menor de Boromir y capitán en Ithilien. Se casa con Éowyn.','faramir'],
 ['Denethor','Denethor','hombre','r',RR+', libro V, caps. 1 y 7','Último Senescal regente de Gondor. El palantír lo lleva a la desesperación.','denethor'],
@@ -1710,7 +1710,7 @@ const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 // ===== Temas y apartados
 const TEMAS={juego:{n:'Juego de cartas',d:'Reglas, héroes, cartas, escenarios e ilustraciones.',c:{reg:'Reglas',her:'Héroes',car:'Cartas de jugador',esc:'Escenarios',ilu:'Adivina la ilustración'}},
  libros:{n:'Obra de Tolkien',d:'Preguntas sobre las historias de los libros.',c:{h:'El Hobbit',r1:'La Comunidad del Anillo',r2:'Las Dos Torres',r3:'El Retorno del Rey',ap:'Apéndices de El Señor de los Anillos',s:'El Silmarillion',cu:'Cuentos inconclusos'}}};
-const CAT={...TEMAS.juego.c,...TEMAS.libros.c,r:'El Señor de los Anillos',a:'Apéndices y otros textos'},LV={1:'Fácil',2:'Media',3:'Difícil'};
+const CAT={...TEMAS.juego.c,...TEMAS.libros.c,r:'El Señor de los Anillos'},LV={1:'Fácil',2:'Media',3:'Difícil'};
 const SPN={leadership:'Liderazgo',tactics:'Táctica',spirit:'Espíritu',lore:'Saber'};
 const KEY='lcg-acertijos-v1'; // {p: progreso por pregunta, o: opciones}
 let S={p:{},o:{}};try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
