@@ -1662,7 +1662,9 @@ let SHARE=null;
 const VIS=(()=>{try{return JSON.parse(localStorage.getItem('lcg-visitas')||'{}')}catch(e){return{}}})();let VISF=false;
 function visitsHtml(){return `<div class="vbig">${esc(VIS.n||'')}</div><div><b>visitas a El Libro Rojo</b><div class="sub">¡Gracias por acompañarnos en esta aventura por la Tierra Media!</div></div>`}
 function loadVisits(){const now=Date.now();if(!navigator.onLine||(VISF&&now-VISF<5*60e3))return;VISF=now;
-  fetch('https://librorojo.goatcounter.com/counter/TOTAL.json?t='+Math.floor(now/60e3),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.count)return;VIS.n=String(j.count).replace(/,/g,'.');VIS.at=Date.now();try{localStorage.setItem('lcg-visitas',JSON.stringify(VIS))}catch(e){}
+  const gc=p=>fetch('https://librorojo.goatcounter.com/counter/'+p+'.json?t='+Math.floor(now/60e3),{cache:'no-store'}).then(r=>r.ok?r.json():null);
+  /* solo la página principal: el constructor y los acertijos se cuentan aparte en GoatCounter */
+  gc('%2F').then(j=>j&&j.count?j:gc('TOTAL')).then(j=>{if(!j||!j.count)return;VIS.n=String(j.count).replace(/,/g,'.');VIS.at=Date.now();try{localStorage.setItem('lcg-visitas',JSON.stringify(VIS))}catch(e){}
     const el=$('#visits');if(el){el.innerHTML=visitsHtml();el.hidden=false}}).catch(()=>{})}
 function musicStatus(){const on=PHASES.map((_,i)=>!!M.names[i]),n=on.filter(Boolean).length,lost=Object.keys(MMAP).filter(k=>!M.names[k]).length;
   const chips=`<div class="mchips">${PHASES.map((x,i)=>`<span class="${on[i]?'on':''}">${on[i]?'✓':'·'} ${x}</span>`).join('')}</div>`;
