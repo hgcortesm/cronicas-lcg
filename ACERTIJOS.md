@@ -59,3 +59,7 @@ Tras esta tanda había 639 preguntas de libros. Las nuevas se cotejaron buscando
 271 preguntas de nivel 3 sobre linajes, fechas, lugares y nombres antiguos. Total de libros: 1232. Los nombres siguen la traducción de las ediciones consultadas (Pico Afilado, Dwimor, Multicolor).
 
 Los Apéndices (`ap`) y *Cuentos inconclusos* (`cu`) son apartados distintos, sacados de la referencia; los ids siguen siendo `a…`.
+
+## Imagen que acompaña a las preguntas de libros
+
+Se busca por nombre en `LIB`. Antes de añadir una pregunta, cuidado con los tocayos (Denethor de los Nandor, Mablung de Doriath, Boromir hijo de Denethor I, Thorin III…): se excluyen en la expresión de cada ficha o en `TOCAYOS`, que vale para *El Silmarillion*. Tras responder solo cambia la imagen si la respuesta es ese personaje (`isIt`), no si lo menciona. Lleva un pie con el nombre de lo que se ve, y se prefieren cartas oficiales a las de ALeP.

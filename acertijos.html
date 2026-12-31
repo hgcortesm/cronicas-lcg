@@ -68,6 +68,7 @@ section{display:grid;gap:18px}
 .opts .no{border-color:var(--red);color:var(--red);text-decoration:line-through}
 .opts :disabled{opacity:1}.opts :disabled:not(.ok,.no){color:var(--mut)}
 .why{margin-top:16px;display:grid;gap:8px}
+.cap{margin-top:6px;text-align:center;font-size:.85rem;color:var(--mut,#4a5a50)}
 .art{position:relative;overflow:hidden;border-radius:12px;background:var(--soft);width:100%}
 .art img{position:absolute;max-width:none}
 .score{font:700 56px/1 Cinzel,Georgia,serif;color:var(--gold)}
@@ -1334,7 +1335,7 @@ const BANK=[
 // El Señor de los Anillos va en tres volúmenes más los Apéndices, y Cuentos inconclusos aparte, según lo que dice la referencia
 ].map(([id,b,l,ref,q,o,e])=>({id,b:b==='a'?(ref.startsWith('Cuentos')?'cu':ref.includes('prólogo')?'r1':'ap'):b!=='r'?b:ref.startsWith('La Com')?'r1':ref.startsWith('Las Dos')?'r2':'r3',l,ref,q,o,e}));
 
-// ---------- Personajes y objetos: [nombre en RingsDB, nombre en español, grupo, libro, referencia, quién o qué es, palabras que lo identifican]
+// ---------- Personajes y objetos: [nombre en RingsDB, nombre en español, grupo, libro, referencia, quién o qué es, expresión que lo identifica en un texto ya normalizado]
 // Solo figuran los que aparecen en los libros; el juego de cartas inventa otros.
 const RC='La Comunidad del Anillo',RT='Las Dos Torres',RR='El Retorno del Rey';
 const LIB=[
@@ -1345,7 +1346,7 @@ const LIB=[
 ['Sam Gamgee','Sam Gamyi','hobbit','r',RC+', libro I, cap. 2','Jardinero de Frodo y Portador del Anillo por poco tiempo. Lo descubren escuchando bajo la ventana.','sam'],
 ['Merry','Merry Brandigamo','hobbit','r',RR+', libro V, cap. 6','Escudero de Théoden. Ayuda a Éowyn a derribar al Rey Brujo.','merry'],
 ['Pippin','Pippin Tuk','hobbit','r',RR+', libro V, cap. 1','El más joven de la Comunidad. Jura servicio a Denethor en Minas Tirith.','pippin'],
-['Fatty Bolger','Gordo Bolger','hobbit','r',RC+', libro I, cap. 11','Fredegar se queda en Cricava para fingir que Frodo sigue allí, y huye al llegar los Jinetes.','bolger'],
+['Fatty Bolger','Gordo Bolger','hobbit','r',RC+', libro I, cap. 11','Fredegar se queda en Cricava para fingir que Frodo sigue allí, y huye al llegar los Jinetes.','fredegar bolger|gordo bolger'],
 ['Farmer Maggot','El granjero Maggot','hobbit','r',RC+', libro I, cap. 4','Le hace frente a un Jinete Negro y lleva a los hobbits en su carro hasta Balsadera.','maggot'],
 ['Lobelia Sackville-Baggins','Lobelia Sacovilla-Bolsón','hobbit','r',RR+', libro VI, caps. 8 y 9','Codició Bolsón Cerrado toda la vida. Encarcelada por enfrentar a los rufianes, sale aclamada.','lobelia'],
 ['Gandalf','Gandalf','mago','h','Capítulo 1','El Peregrino Gris, uno de los Istari. Cae en Moria y regresa como Gandalf el Blanco.','gandalf|olorin'],
@@ -1353,9 +1354,9 @@ const LIB=[
 ['Radagast','Radagast','mago','r',RC+', libro II, cap. 2','El Pardo, amigo de las aves y las bestias. Su mensaje lleva a Gandalf a Isengard sin saber del engaño.','radagast'],
 ['Alatar','Alatar','mago','cu','Los Istari','Uno de los dos Magos Azules. Viajó al Este y no volvió.','alatar'],
 ['Pallando','Pallando','mago','cu','Los Istari','El otro Mago Azul. Alatar lo llevó consigo como amigo.','pallando'],
-['Boromir','Boromir','hombre','r',RC+', libro II, cap. 2','Primogénito de Denethor. Un sueño lo lleva a Rivendel en busca de respuestas.','boromir'],
+['Boromir','Boromir','hombre','r',RC+', libro II, cap. 2','Primogénito de Denethor. Un sueño lo lleva a Rivendel en busca de respuestas.','boromir(?! hijo de denethor i )'],
 ['Faramir','Faramir','hombre','r',RT+', libro IV, cap. 5','Hermano menor de Boromir y capitán en Ithilien. Se casa con Éowyn.','faramir'],
-['Denethor','Denethor','hombre','r',RR+', libro V, caps. 1 y 7','Último Senescal regente de Gondor. El palantír lo lleva a la desesperación.','denethor'],
+['Denethor','Denethor','hombre','r',RR+', libro V, caps. 1 y 7','Último Senescal regente de Gondor. El palantír lo lleva a la desesperación.','denethor(?! i )'],
 ['Prince Imrahil','El príncipe Imrahil','hombre','r',RR+', libro V, caps. 1 y 6','Señor de Dol Amroth. Nota que Éowyn, dada por muerta, todavía respira.','imrahil'],
 ['Beregond','Beregond','hombre','r',RR+', libro V, caps. 1 y 7','Guardia de la Ciudadela. Abandona su puesto para salvar a Faramir de la hoguera.','beregond'],
 ['Mablung','Mablung','hombre','r',RT+', libro IV, cap. 4','Montaraz de Ithilien que vigila a Frodo y Sam junto a Damrod.','mablung'],
@@ -1373,7 +1374,7 @@ const LIB=[
 ['Elfhelm','Elfhelm','hombre','r',RR+', libro V, cap. 5','Mariscal que finge no ver a Merry entre sus jinetes.','elfhelm'],
 ['Gamling','Gamelin','hombre','r',RT+', libro III, cap. 7','Veterano que defiende la Empalizada en el Abismo de Helm.','gamelin'],
 ['Legolas','Legolas','elfo','r',RC+', libro II, cap. 2','Hijo del rey Thranduil del Bosque Negro. Representa a los elfos en la Comunidad.','legolas'],
-['Thranduil','Thranduil','elfo','h','Capítulo 9','El Rey de los Elfos del Bosque Negro. En «El Hobbit» no se da su nombre.','thranduil|rey de los elfos'],
+['Thranduil','Thranduil','elfo','h','Capítulo 9','El Rey de los Elfos del Bosque Negro. En «El Hobbit» no se da su nombre.','thranduil|rey de los elfos(?! verdes)'],
 ['Elrond','Elrond','elfo','h','Capítulo 3','Señor de Rivendel, medio elfo, hijo de Eärendil. Guarda el anillo Vilya.','elrond'],
 ['Elladan','Elladan','elfo','r',RR+', libro V, cap. 2','Hijo de Elrond, idéntico a su gemelo Elrohir. Recorre con Aragorn los Senderos de los Muertos.','elladan'],
 ['Elrohir','Elrohir','elfo','r',RR+', libro V, cap. 2','Hijo de Elrond y gemelo de Elladan. Recuerda a Aragorn el consejo de los Senderos de los Muertos.','elrohir'],
@@ -1385,7 +1386,7 @@ const LIB=[
 ['Gildor Inglorion','Gildor','elfo','r',RC+', libro I, cap. 3','Encuentra a los hobbits en la Comarca y su canto ahuyenta a un Jinete Negro.','gildor'],
 ['Círdan the Shipwright','Círdan','elfo','r',RR+', libro VI, cap. 9','El carpintero de barcos. Recibe en los Puertos Grises a los Portadores del Anillo.','cirdan'],
 ['Gimli','Gimli','enano','r',RC+', libro II, cap. 2','Hijo de Glóin. Traba con Legolas una amistad insólita entre sus pueblos.','gimli'],
-['Thorin Oakenshield','Thorin Escudo de Roble','enano','h','Capítulo 1','Nieto de Thrór y jefe de la expedición a Erebor.','thorin'],
+['Thorin Oakenshield','Thorin Escudo de Roble','enano','h','Capítulo 1','Nieto de Thrór y jefe de la expedición a Erebor.','thorin(?! iii)'],
 ['Dáin Ironfoot','Dáin Pie de Hierro','enano','h','Capítulos 17 y 18','Primo de Thorin. Queda como Rey bajo la Montaña.','dain'],
 ['Balin','Balin','enano','h','Capítulos 1 y 11','El vigía de la compañía y buen amigo de Bilbo. Más tarde intenta recuperar Moria.','balin'],
 ['Dwalin','Dwalin','enano','h','Capítulo 1','El primero de los enanos en llamar a la puerta de Bilbo.','dwalin'],
@@ -1398,17 +1399,17 @@ const LIB=[
 ['Bombur','Bombur','enano','h','Capítulo 8','Cae en el arroyo encantado del Bosque Negro y duerme durante días.','bombur'],
 ['Beorn','Beorn','otro','h','Capítulo 7','El cambiapieles que toma forma de oso y ayuda a los enanos.','beorn'],
 ['Bard the Bowman','Bardo','hombre','h','Capítulo 14','El arquero que mata a Smaug. Es descendiente de Girion, señor de Valle.','bardo'],
-['Treebeard','Bárbol','otro','r',RT+', libro III, cap. 4','Fangorn, el más viejo de los Ents. Encabeza la marcha contra Isengard.','barbol|ents'],
+['Treebeard','Bárbol','otro','r',RT+', libro III, cap. 4','Fangorn, el más viejo de los Ents. Encabeza la marcha contra Isengard.','barbol|ents(?! mujeres)'],
 ['Quickbeam','Bregalad, o Ramaviva','otro','r',RT+', libro III, cap. 4','Un Ent joven y apresurado para los suyos. Aloja a Merry y Pippin mientras los Ents deliberan.','bregalad|ramaviva'],
-['Tom Bombadil','Tom Bombadil','otro','r',RC+', libro I, caps. 6 a 8','Señor de la madera, el agua y las colinas. El Anillo no lo afecta.','bombadil'],
+['Tom Bombadil','Tom Bombadil','otro','r',RC+', libro I, caps. 6 a 8','Señor de la madera, el agua y las colinas. El Anillo no lo afecta.','tom bombadil|bombadil'],
 ['Goldberry','Baya de Oro','otro','r',RC+', libro I, cap. 7','La hija del Río, compañera de Tom Bombadil.','baya de oro'],
 ['Sméagol','Gollum','otro','h','Capítulo 5','Antes fue Sméagol. Perdió el Anillo bajo las Montañas Nubladas y nunca dejó de buscarlo.','gollum|smeagol'],
 ['Barliman Butterbur','Cebadilla Mantecona','hombre','r',RC+', libro I, cap. 9','Posadero de El Poney Pisador. Olvidó enviar la carta de Gandalf.','cebadilla|poney pisador'],
 ['Ghân-buri-Ghân','Ghân-buri-Ghân','otro','r',RR+', libro V, cap. 5','Jefe de los Hombres Salvajes. Guía a los Rohirrim por un camino olvidado.','ghan buri ghan'],
 ['King of the Dead','El Rey de los Muertos','otro','r',RR+', libro V, cap. 2','Rompió su juramento a Isildur. Aragorn lo llama a cumplirlo en la Piedra de Erech.','rey de los muertos'],
-['Gwaihir','Gwaihir','animal','r',RC+', libro II, cap. 2','Señor de los Vientos, la más veloz de las Grandes Águilas. Rescata a Gandalf de Orthanc.','gwaihir|aguilas'],
+['Gwaihir','Gwaihir','animal','r',RC+', libro II, cap. 2','Señor de los Vientos, la más veloz de las Grandes Águilas. Rescata a Gandalf de Orthanc.','gwaihir'],
 ['Landroval','Landroval','animal','r',RR+', libro VI, cap. 4','Hermano de Gwaihir. Ayuda a rescatar a Frodo y Sam del Monte del Destino.','landroval'],
-['Bill the Pony','Bill, el poney','animal','r',RC+', libro I, cap. 11','Comprado en Bree a Bill Helechal. Sam se despide de él a las puertas de Moria.','bill'],
+['Bill the Pony','Bill, el poney','animal','r',RC+', libro I, cap. 11','Comprado en Bree a Bill Helechal. Sam se despide de él a las puertas de Moria.','poney bill'],
 ['Shadowfax','Sombragrís','animal','r',RT+', libro III, cap. 5','El señor de los caballos, de la raza de los Mearas. Solo se deja montar por Gandalf.','sombragris'],
 ['Asfaloth','Asfaloth','animal','r',RC+', libro I, cap. 12','El caballo blanco de Glorfindel, que lleva a Frodo por el Vado.','asfaloth'],
 ['Snowmane','Crinblanca','animal','r',RR+', libro V, cap. 6','El caballo de Théoden. Cae sobre su jinete en el Pelennor.','crinblanca'],
@@ -1423,12 +1424,12 @@ const LIB=[
 ['Narya','Narya','objeto','r',RR+', libro VI, cap. 9','El Anillo del Fuego, de piedra roja. Lo llevó Círdan y después Gandalf.','narya'],
 ['Nenya','Nenya','objeto','r',RC+', libro II, cap. 7','El Anillo de Diamante que lleva Galadriel.','nenya'],
 ['Vilya','Vilya','objeto','r',RR+', libro VI, cap. 9','El de la piedra azul, el más poderoso de los Tres. Lo guarda Elrond.','vilya'],
-['The One Ring','El Anillo Único','objeto','r',RC+', libro I, cap. 2','Forjado por Sauron en el Monte del Destino para dominar a los demás.','anillo unico|el anillo'],
+['The One Ring','El Anillo Único','objeto','r',RC+', libro I, cap. 2','Forjado por Sauron en el Monte del Destino para dominar a los demás.','anillo unico|el anillo(?! (?:de|del|narya|nenya|vilya) )'],
 ['The Arkenstone','La Piedra del Arca','objeto','h','Capítulo 13','El Corazón de la Montaña, el tesoro que Thorin valoraba por encima de todo.','piedra del arca'],
 ['Phial of Galadriel','El frasco de Galadriel','objeto','r',RC+', libro II, cap. 8','Guarda la luz de la estrella de Eärendil para los lugares oscuros.','frasco de galadriel'],
 ['Mirror of Galadriel','El Espejo de Galadriel','objeto','r',RC+', libro II, cap. 7','Un cuenco de plata con agua donde Frodo y Sam ven cosas pasadas y posibles.','espejo de galadriel'],
 ['Horn of Gondor','El cuerno de Boromir','objeto','r',RT+', libro III, cap. 1, y '+RR+', libro V, cap. 1','Lo toca en Amon Hen para pedir ayuda. Denethor recibe después las dos mitades.','cuerno de boromir'],
-['Palantir','Un palantír','objeto','r',RT+', libro III, cap. 11','Piedra vidente del tesoro de Elendil. Saruman tenía la de Orthanc.','palantir'],
+['Palantir','Un palantír','objeto','r',RT+', libro III, cap. 11','Piedra vidente del tesoro de Elendil. Saruman tenía la de Orthanc.','(?<!tar )palantir'],
 ['Mithril Shirt','La cota de mithril','objeto','h','Capítulo 13','Regalo de Thorin a Bilbo, que después salva la vida de Frodo en Moria.','cota de mithril'],
 ['Black Arrow','La Flecha Negra','objeto','h','Capítulo 14','La última flecha de Bardo, con la que derriba a Smaug.','flecha negra'],
 ["Thrór's Map",'El mapa de Thrór','objeto','h','Capítulos 1 y 3','Muestra la Montaña Solitaria y oculta un mensaje en letras lunares.','mapa de thror'],
@@ -1436,7 +1437,7 @@ const LIB=[
 ['Red Book of Westmarch','El Libro Rojo','objeto','r',RR+', libro VI, cap. 9','La crónica escrita por Bilbo y Frodo, que Sam recibe para terminarla.','libro rojo'],
 ['The Red Arrow','La Flecha Roja','objeto','r',RR+', libro V, cap. 3','Con ella pide Gondor la ayuda de Rohan. La lleva el mensajero Hirgon.','flecha roja'],
 ['Ring of Barahir','El anillo de Barahir','objeto','s','Quenta Silmarillion, caps. 18 y 19','Se lo dio Finrod a Barahir en prenda de su juramento. Miles de años después lo tiene Aragorn.','anillo de barahir']
-].map(([n,es,g,b,ref,who,m])=>({id:'c-'+n,n,es,g,b,ref,who,m:m.split('|'),pics:[]}));
+].map(([n,es,g,b,ref,who,m])=>({id:'c-'+n,n,es,g,b,ref,who,m:new RegExp(' (?:'+m+')(?= )'),pics:[]}));
 
 // ===== Juego de cartas
 // Preguntas de reglas, redactadas a partir del glosario de index.html: [id, nivel, término del glosario, pregunta, [correcta, 3 incorrectas], explicación]
@@ -1791,16 +1792,20 @@ document.addEventListener('error',e=>{const x=e.target.closest?.('.art');if(!x)r
  // Sin recorte disponible: la carta entera de RingsDB, recortada aquí
  if(!im.dataset.big){const p=JSON.parse(x.dataset.p),[a,b,c,d]=WIN[p.t],w=c-a,h=d-b;im.dataset.big=1;im.removeAttribute('crossorigin');im.style.cssText=`width:${100/w}%;height:${100/h}%;left:${-a/w*100}%;top:${-b/h*100}%`;im.src=RDB+p.s;return}
  const r=JSON.parse(x.dataset.alts);if(r.length){x.outerHTML=art(r,x.dataset.alt);return}
- if(R&&R.pick===null&&tab==='play'&&R.items[R.i]?.img){R.items.splice(R.i,1);if(!R.items.length){R=null;say('No se pudieron cargar las imágenes de RingsDB.')}drawPlay()}else{x.closest('.q')?.classList.remove('pic');x.remove()}},true);
+ if(R&&R.pick===null&&tab==='play'&&R.items[R.i]?.img){R.items.splice(R.i,1);if(!R.items.length){R=null;say('No se pudieron cargar las imágenes de RingsDB.')}drawPlay()}else{x.closest('.q')?.classList.remove('pic');(x.nextElementSibling?.matches('.cap')?x.parentElement:x).remove()}},true);
 
 // ===== Preguntas. Cada candidata: id, tema t, apartado c, nivel l y mk(), que la monta al empezar la ronda
-const hits=(e,text)=>{const t=' '+norm(text)+' ';return e.m.some(m=>t.includes(' '+m+' '))};
+const hits=(e,text)=>e.m.test(' '+norm(text)+' ');
+// La respuesta es ese personaje u objeto, no solo lo menciona («Balin» sí; «la tumba de Balin» no)
+const isIt=(e,text)=>norm(text).split(/ y (?=a |al |la |el |[a-z])/).some(x=>[x,x.replace(/^(?:(?:a|al|de|del|con|por|que|sobre|la|el|un|una|su|dice|granjero|principe) )+/,'')].some(y=>(' '+y+' ').search(e.m)===0));
+// Tocayos: en El Silmarillion estos nombres son de otros, y sus cartas no sirven
+const TOCAYOS=new Set(['Denethor','Mablung','Boromir','Bard the Bowman','Thranduil','Celeborn','The One Ring','Palantir']);
 const four=(ok,near,far)=>{const o=[ok];for(const x of [...mix(near),...mix(far)])if(o.length<4&&!o.includes(x))o.push(x);return mix(o)};
 const FAM=new Set('Aragorn|Arwen Undómiel|Bilbo Baggins|Frodo Baggins|Sam Gamgee|Merry|Pippin|Gandalf|Saruman|Boromir|Faramir|Denethor|Théoden|Éowyn|Éomer|Legolas|Elrond|Galadriel|Gimli|Thorin Oakenshield|Beorn|Bard the Bowman|Treebeard|Sméagol|Tom Bombadil|Shadowfax|The One Ring|Sting'.split('|'));
-const litQ=q=>({id:q.id,t:'libros',c:q.b,l:q.l,mk(){const l=LIB.filter(e=>e.pics.length),opt=q.o.join(' | ');
+const litQ=q=>({id:q.id,t:'libros',c:q.b,l:q.l,mk(){const l=LIB.filter(e=>e.pics.length&&!(q.b==='s'&&TOCAYOS.has(e.n))),opt=q.o.join(' | ');
  // La ilustración sale antes si solo acompaña, y después si delata la respuesta
- const b=mix(l.filter(e=>hits(e,q.q)&&!hits(e,opt)))[0],a=mix(l.filter(e=>hits(e,q.o[0])))[0]||b;
- return{q:q.q,o:mix(q.o),a:q.o[0],e:q.e,ref:q.ref,before:b&&{n:b.es,p:mix(b.pics).slice(0,4)},after:a&&a!==b?{n:a.es,p:mix(a.pics).slice(0,4)}:null}}});
+ const b=mix(l.filter(e=>hits(e,q.q)&&!hits(e,opt)))[0],a=mix(l.filter(e=>isIt(e,q.o[0])))[0]||b,ofi=e=>{const o=e.pics.filter(p=>p.k.length);return mix(o.length?o:e.pics).slice(0,4)};
+ return{q:q.q,o:mix(q.o),a:q.o[0],e:q.e,ref:q.ref,before:b&&{n:b.es,cap:1,p:ofi(b)},after:a&&a!==b?{n:a.es,p:ofi(a)}:null}}});
 // Reconocer ilustraciones es siempre del juego de cartas. Los héroes ya tienen la suya en heroQ; aquí, aliados y Vinculadas de LIB
 const libArt=e=>({id:e.id,t:'juego',c:'ilu',l:FAM.has(e.n)?1:2,art:1,mk(){const ty=e.inn[0].t,same=LIB.filter(x=>x!==e&&x.pics.some(p=>p.t===ty)&&x.g===e.g).map(x=>x.n);
  return{img:1,q:ty==='attachment'?'¿Qué carta Vinculada es?':'¿Qué aliado es?',o:four(e.n,same,CALL.filter(c=>c.t===ty&&c.name!==e.n).map(c=>c.name)),a:e.n,e:(norm(e.n)===norm(e.es)?'':e.es+'. ')+e.who,ref:CAT[e.b]+' · '+e.ref,before:{n:e.n,p:mix(e.inn).slice(0,4)}}}});
@@ -1855,7 +1860,7 @@ const drawPlay=()=>{const el=$('play');document.body.classList.toggle('jugando',
  const {items,i,log,pick}=R;
  if(i>=items.length){const ok=log.filter(x=>x.ok).length,bad=log.filter(x=>!x.ok);
   el.innerHTML=`<div><p class="score">${ok} de ${items.length}</p><h2 style="margin-top:8px">${bad.length?ok>=bad.length?'Buen camino':'La próxima irá mejor':'Ronda perfecta'}</h2></div><div class="go"><button class="pri" id="go">Otra ronda</button><button id="out" style="min-height:52px">Cambiar opciones</button></div>${bad.length?`<div><h3 style="margin-bottom:10px">Para repasar</h3><ul class="li">${bad.map(({q})=>`<li>${esc(q.q)}<br><b>${esc(q.a)}</b><br>${esc(q.e)}<br><span class="mut">${esc(CAT[q.c])} · ${esc(q.ref)}</span></li>`).join('')}</ul></div>`:''}`;return}
- const q=items[i],done=pick!==null,c=done?q.after||q.before:q.before,pic=c?art(c.p,done?c.n:'Ilustración de la pregunta'):'';
+ const q=items[i],done=pick!==null,c=done?q.after||q.before:q.before,im=c?art(c.p,done||c.cap?c.n:'Ilustración de la pregunta'):'',pic=im&&(done||c.cap)?`<div>${im}<p class="cap">${esc(c.n)}</p></div>`:im;
  el.innerHTML=`<div><div class="st"><span class="mut">Pregunta ${i+1} de ${items.length}</span><button id="out">Salir</button></div><div class="bar" style="margin-top:8px"><i style="width:${(i+(done?1:0))/items.length*100}%"></i></div></div>
  <div class="q ${pic?'pic':''}">${pic}<div><p class="k">${esc(CAT[q.c])}</p><h2>${esc(q.q)}</h2>${q.tx?`<p class="tx">${esc(q.tx)}</p>`:''}<div class="opts">${q.o.map((o,j)=>`<button data-o="${j}" ${done?'disabled':''} class="${done?o===q.a?'ok':j===pick?'no':'':''}">${esc(o)}</button>`).join('')}</div>
  ${done?`<div class="why" role="status"><h3>${q.o[pick]===q.a?'Correcto':'Era '+esc(q.a)}</h3><p>${esc(q.e)}</p><p class="mut">${esc(q.ref)}</p><button class="pri" id="next">${i+1<items.length?'Siguiente':'Ver resultado'}</button></div>`:''}</div></div>`;
