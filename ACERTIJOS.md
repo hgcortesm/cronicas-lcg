@@ -28,7 +28,7 @@ Minijuego de preguntas de El Libro Rojo, en `acertijos.html`. Empezado el 30 de 
 
 - Imágenes: wsrv.nl entrega solo la ventana de la ilustración (`WIN`, `mini()`), unos 25 KB en vez de medio MB. Si falla, se usa la carta entera de RingsDB recortada con CSS. Los Eventos no llevan imagen.
 - `sw.js` las guarda en su propia caché, `lcg-acertijos`, separada de las cartas de los mazos.
-- Progreso en `localStorage['lcg-acertijos-v1']`: `{p: {id: {b, r, w, d}}, o: opciones}`. `b` es el nivel de repaso (0 a 4), `r` y `w` los aciertos y fallos, `d` el día en que vuelve a tocar. **No cambiar los ids de las preguntas:** se perdería su progreso.
+- Progreso en `localStorage['lcg-acertijos-v1']`: `{p: {id: {b, r, w, d}}, o: opciones}`. `b` es el nivel de repaso (0 a 4), `r` y `w` los aciertos y fallos, `d` el día en que vuelve a tocar. En Progreso cuenta como acertada desde el primer acierto (`b` mayor que 0); si se falla, vuelve a 0. **No cambiar los ids de las preguntas:** se perdería su progreso.
 - La ilustración sale antes de responder si solo acompaña, y después si delata la respuesta.
 
 ## Pendiente
