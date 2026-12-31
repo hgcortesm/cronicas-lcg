@@ -1830,7 +1830,7 @@ const heroX=()=>HER.flatMap(h=>h.v.flatMap(v=>{const i=h.all.indexOf(v),k=h.name
 // Cartas: además del texto, su esfera, su coste y la pregunta al revés
 const KIND={ally:'el aliado',attachment:'la Vinculada',event:'el Evento'};
 const cardX=c=>{const b={t:'juego',c:'car'},af=c.p?{n:c.name,p:[c.p]}:null,out=[],tx=x=>hide(x.x,x.name,TN[x.t][1]),short=x=>x.x.length>25&&x.x.length<171;
- if(c.us&&SPN[c.s])out.push({...b,id:'cs-'+c.code,l:2,mk:()=>({q:`¿De qué esfera es ${KIND[c.t]} ${c.name}?`,o:Object.values(SPN),a:SPN[c.s],e:c.x,ref:c.pack,before:af})});
+ if(c.us&&SPN[c.s])out.push({...b,id:'cs-'+c.code,l:2,mk:()=>({q:`¿De qué esfera es ${KIND[c.t]} ${c.name}?`,o:Object.values(SPN),a:SPN[c.s],e:c.x,ref:c.pack,[c.t==='ally'?'after':'before']:af})}); // en los aliados asoma el símbolo de la esfera: se enseña al contestar
  if(c.co!==null)out.push({...b,id:'cc-'+c.code,l:3,mk:()=>({q:`¿Cuánto cuesta ${KIND[c.t]} ${c.name}?`,o:nums(c.co),a:String(c.co),e:c.x,ref:c.pack,before:af})});
  if(short(c))out.push({...b,id:'cq-'+c.code,l:c.top<80?2:3,mk:()=>{const o=CALL.filter(x=>x!==c&&x.t===c.t&&x.name!==c.name&&short(x));return{q:`¿Qué hace ${KIND[c.t]} ${c.name}?`,o:four(tx(c),o.filter(x=>x.s===c.s).map(tx),o.map(tx)),a:tx(c),e:SPN[c.s]?`Es de ${SPN[c.s]}.`:'',ref:c.pack,before:af}}});
  return out};

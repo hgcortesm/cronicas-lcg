@@ -41,6 +41,10 @@ Hecho en el juego, pestaña Progreso: «Descargar ilustraciones» (opcional, sol
 
 También en la app: Ajustes → Cuánto ocupa (`aceClear` en `index.html`).
 
+## Revisión de las ilustraciones
+
+`herramientas/ilustraciones.html` (sin enlazar): sin parámetros mide todas las imágenes de RingsDB y lista las que no tienen proporción de carta; `?p=0&n=105` enseña los recortes por hojas; `?c=21072` la imagen entera. Sméagol (21072) y Osbera (305145) traen las dos caras en una imagen: están en `DOS`. En los aliados asoma el símbolo de la esfera, por eso «¿De qué esfera es…?» enseña su ilustración al contestar.
+
 ## Copia de seguridad y Dropbox
 
 - `localStorage['lcg-acertijos-v1']` = `{p,o,z}`. `p[id]={b,r,w,d,t}`, con `t` = hora de la última respuesta (los registros anteriores a la 4.2 no la tienen); `z` = hora del último borrado; `o` = opciones, que son de cada dispositivo y no se copian.
