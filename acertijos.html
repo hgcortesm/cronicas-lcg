@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Acertijos en las tinieblas (beta) · El Libro Rojo</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Minijuego de preguntas sobre El Señor de los Anillos: El Juego de Cartas y la obra de Tolkien.">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#06120c">
+<script>try{const t=localStorage.getItem('lcg-th'),m=localStorage.getItem('lcg-mode');if(t&&t!=='bosque')document.documentElement.dataset.th=t;if(m&&m!=='auto')document.documentElement.dataset.theme=m}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Bloque de temas copiado de index.html: si cambia allí, cópialo aquí */
+:root{color-scheme:light dark;--bg:light-dark(#e7ece3,#0b1610);--ink:light-dark(#13201a,#e8eee4);--card:light-dark(#fbfcf9,#132219);--deep:#10281c;--moss:light-dark(#3f6b3a,#9cc48a);--ember:#b8322a;--gold:light-dark(#7f5709,#f0b35a);--line:light-dark(#cbd5c4,#26402f);--mut:light-dark(#4f6256,#a3b6a8);--soft:light-dark(#dde6d6,#1c3326)}
+:root{--deep2:#24503a;--goldL:#f0b35a;--hdr:#06120c;--red:light-dark(#b8321f,#f08572)}
+:root[data-th=rivendel]{--bg:light-dark(#e6ecf2,#0a121c);--ink:light-dark(#132030,#e6eef6);--card:light-dark(#fbfdff,#122030);--deep:#14283e;--deep2:#24456a;--moss:light-dark(#3a5f86,#8fb6dc);--gold:light-dark(#41648f,#c9d8ea);--goldL:#c9d8ea;--line:light-dark(#c8d3df,#243a52);--mut:light-dark(#4f6070,#a3b4c6);--soft:light-dark(#dbe4ee,#1c2e42);--hdr:#08111c}
+:root[data-th=bolson]{--bg:light-dark(#efe5cf,#19150d);--ink:light-dark(#2e2414,#efe5cf);--card:light-dark(#fbf5e6,#231d12);--deep:#2e2514;--deep2:#4a3c22;--moss:light-dark(#6b5a2e,#cdb57a);--gold:light-dark(#795509,#e8c060);--goldL:#e8c060;--line:light-dark(#d9caa6,#3d3420);--mut:light-dark(#6b5d42,#bfae88);--soft:light-dark(#e9dcbf,#2c2516);--hdr:#140f07}
+:root[data-th=moria]{--bg:light-dark(#e5e7ea,#0e1013);--ink:light-dark(#171b20,#e7e9ec);--card:light-dark(#fafbfc,#191c21);--deep:#1f242b;--deep2:#353d49;--moss:light-dark(#5f7489,#b9c7d6);--gold:light-dark(#7c5508,#f2b84b);--goldL:#f2b84b;--line:light-dark(#cdd2d8,#2f353e);--mut:light-dark(#545d68,#a6adb6);--soft:light-dark(#dde1e6,#23282f);--hdr:#0a0c0f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:22px}h3{font-size:18px}p{margin:0}
+button,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:700}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+.pri{background:linear-gradient(180deg,#c93a2e,#9e2a22);border-color:#86221b;color:#fff}
+.pri:disabled{opacity:.45}
+.mut{color:var(--mut);font-size:15px}
+[hidden]{display:none!important}
+.top{background:var(--hdr);color:#eef3ea;padding-top:env(safe-area-inset-top,0px);position:sticky;top:0;z-index:2}
+.top>div{display:flex;max-width:760px;margin:0 auto;padding:4px 8px 0}
+.top a{color:#eef3ea;text-decoration:none;width:40px;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1;padding-bottom:4px}
+nav{display:flex;gap:2px;flex:1}
+nav button{flex:1;border:0;border-radius:10px 10px 0 0;background:rgba(255,255,255,.07);color:#d3dfd0;padding:0 2px;font-size:15px}
+nav button[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:inset 0 3px 0 var(--goldL)}
+.ban{background:#14110d url(temas/cabecera-moria.jpg) center 62%/cover;color:#f7ecd2}
+.ban{text-shadow:0 1px 3px #000,0 0 14px #000}
+.banw{background:linear-gradient(transparent 20%,rgba(10,8,5,.86))}
+.ban h1{font-size:clamp(27px,7.4vw,40px)}
+.jugando .ban{display:none}
+main{max-width:760px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+section{display:grid;gap:18px}
+.tm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.tm button{text-align:left;padding:14px;border-width:2px;border-radius:14px;display:grid;gap:4px;align-content:start;font-weight:400;line-height:1.3}
+.tm b{font:700 18px/1.15 Cinzel,Georgia,serif}.tm span{color:var(--mut);font-size:15px}
+.tm button[aria-pressed=true]{border-color:var(--gold);background:var(--soft)}
+.tm i{font-style:normal;font-weight:700;font-size:15px;color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border-radius:999px;padding:0 13px;font-size:15px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--deep2);border-color:var(--deep2);color:#fff;font-weight:700}
+.go{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.go .pri{flex:1 1 200px;min-height:52px;font-size:18px}
+.st{display:flex;justify-content:space-between;align-items:center}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.q{display:grid;gap:18px}.q.pic{grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:start}
+.q h2{font-size:clamp(20px,5vw,25px)}
+.k{color:var(--gold);font-weight:700;font-size:15px;margin-bottom:4px}
+.tx{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;white-space:pre-line}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opts button{text-align:left;min-height:52px;padding:8px 14px;font-size:17px;font-weight:500;line-height:1.25}
+.opts .ok{background:var(--deep2);border-color:var(--gold);color:#fff;font-weight:700}
+.opts .no{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opts :disabled:not(.ok,.no){color:var(--mut)}
+.why{margin-top:16px;display:grid;gap:8px}
+.art{position:relative;overflow:hidden;border-radius:12px;background:var(--soft);width:100%}
+.art img{position:absolute;max-width:none}
+.score{font:700 56px/1 Cinzel,Georgia,serif;color:var(--gold)}
+.li{display:grid;padding:0;margin:0;list-style:none}.li li{border-top:1px solid var(--line);padding:12px 0}
+.srch{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+figure{margin:0;display:grid;gap:8px;align-content:start}figcaption{display:grid;gap:3px;font-size:16px;line-height:1.35}
+.stat{display:grid;gap:6px}.stat div:first-child{display:flex;justify-content:space-between;gap:12px}
+@media(max-width:620px){.q.pic{grid-template-columns:minmax(0,1fr)}.q .art{max-width:270px;margin-inline:auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><div><a href="./" aria-label="Volver a El Libro Rojo">‹</a><nav id="tabs"><button data-t="play">Jugar</button><button data-t="who">Personajes</button><button data-t="prog">Progreso</button></nav></div></div>
+<header class="ban"><div class="banw" style="max-width:none;padding:0"><div style="max-width:760px;margin:auto;padding:92px 16px 16px"><h1>Acertijos en las tinieblas</h1><p>Minijuego de El Libro Rojo (beta)</p></div></div></header>
+<main>
+<p id="msg" role="status" class="card" style="margin-bottom:14px" hidden></p>
+<section id="play"></section>
+<section id="who" hidden><div><h2>Personajes y objetos</h2><p class="mut" id="wn" role="status"></p></div><div><label for="ws">Buscar</label><input id="ws" class="srch" type="search" autocomplete="off"></div><div id="wl" class="grid"></div></section>
+<section id="prog" hidden></section>
+</main>
+<script>
+{
+// ===== Literatura: [id, libro, nivel, referencia, pregunta, [correcta, 3 incorrectas], explicación]
+const BANK=[
+['h1','h',1,'Capítulo 1','¿Cuántos enanos se presentan en casa de Bilbo?',['Trece','Doce','Nueve','Catorce'],'Con Bilbo la expedición sumaba catorce, y así evitaban el número de la mala suerte.'],
+['h2','h',1,'Capítulo 2','¿Qué convierte en piedra a los tres trolls?',['La luz del amanecer','Un conjuro de Gandalf','El filo de Glamdring','Una runa de los enanos'],'Gandalf imita sus voces para que sigan discutiendo hasta que sale el sol.'],
+['h3','h',1,'Capítulo 5','¿Con qué pregunta gana Bilbo el juego de acertijos?',['Qué tiene en el bolsillo','Cuál es su nombre','Dónde está la salida','Qué come el tiempo'],'No era un acertijo de verdad, y Bilbo lo sabía. Gollum pidió tres intentos y falló.'],
+['h4','h',2,'Capítulo 3','¿Quién descubre las letras lunares en el mapa de Thrór?',['Elrond','Gandalf','Thorin','Balin'],'Solo se leen con la luna en la misma fase y estación en que fueron escritas. Elrond las ve en Rivendel.'],
+['h5','h',2,'Capítulo 3','¿Dónde se forjaron las espadas Orcrist y Glamdring?',['En Gondolin','En Rivendel','En Moria','En Erebor'],'Elrond las reconoce como hojas de los Altos Elfos, hechas para las guerras contra los trasgos.'],
+['h6','h',1,'Capítulo 7','¿En qué animal se transforma Beorn?',['En un oso','En un lobo','En un águila','En un jabalí'],'Es un cambiapieles: a veces hombre enorme de barba negra, a veces gran oso negro.'],
+['h7','h',2,'Capítulo 8','¿Tras qué hazaña le pone Bilbo nombre a su espada, Dardo?',['Matar a una araña gigante','Escapar de Gollum','Enfrentar a los trolls','Robarle una copa al dragón'],'Vencer solo y a oscuras a la araña del Bosque Negro lo hace sentirse otra persona.'],
+['h8','h',1,'Capítulo 9','¿Cómo escapan los enanos del palacio del Rey de los Elfos?',['Dentro de barriles','Por un túnel secreto','Montados en águilas','Disfrazados de guardias'],'Los barriles vacíos se arrojaban al río y volvían flotando hacia la Ciudad del Lago.'],
+['h9','h',1,'Capítulo 14','¿Quién mata a Smaug?',['Bardo','Thorin','Beorn','Dáin'],'Bardo, descendiente de Girion de Valle, usa la flecha negra que heredó de su familia.'],
+['h10','h',2,'Capítulo 14','¿Quién le revela al arquero el punto débil de Smaug?',['Un viejo zorzal','Un cuervo de la Montaña','Una de las águilas','Un mensajero de los elfos'],'El pájaro oyó a Bilbo contarlo. Bardo podía entenderlo por ser de la estirpe de Valle.'],
+['h11','h',1,'Capítulos 13 y 16','¿Qué tesoro le oculta Bilbo a Thorin?',['La Piedra del Arca','El collar de Girion','La corona de Thrór','La llave de la puerta'],'Luego la entrega a Bardo y al Rey de los Elfos como prenda para negociar la paz.'],
+['h12','h',3,'Capítulo 15','¿Quién es Roäc?',['El jefe de los grandes cuervos','El señor de las águilas','El capitán de los trasgos','El gobernador del Lago'],'Es hijo de Carc y muy anciano. Trae a Thorin la noticia de la muerte de Smaug.'],
+['h13','h',2,'Capítulo 17','¿Cuál de estos pueblos no se cuenta entre los Cinco Ejércitos?',['Las águilas','Los hombres','Los lobos','Los trasgos'],'Los cinco son trasgos y lobos contra elfos, hombres y enanos. Las águilas llegan después.'],
+['h14','h',2,'Capítulo 18','¿Quiénes mueren defendiendo a Thorin en la batalla?',['Fíli y Kíli','Balin y Dwalin','Óin y Glóin','Bifur y Bofur'],'Eran sus sobrinos, hijos de su hermana, y lo protegieron con escudo y cuerpo.'],
+['h15','h',2,'Capítulos 15 y 17','¿Desde dónde acude Dáin en ayuda de Thorin?',['Las Colinas de Hierro','Las Montañas Azules','Las Montañas Nubladas','Las Montañas Grises'],'Dáin llega con más de quinientos enanos y termina como Rey bajo la Montaña.'],
+['h16','h',3,'Capítulo 1','¿De quién recibió Gandalf el mapa y la llave de Erebor?',['De Thráin, padre de Thorin','De Thrór, abuelo de Thorin','De Balin, amigo de Thorin','De Dáin, primo de Thorin'],'Lo encontró prisionero en las mazmorras del Nigromante, ya sin recordar su propio nombre.'],
+
+['r1','r',1,'La Comunidad del Anillo, libro I, cap. 1','¿Cuántos años cumple Bilbo en la fiesta del comienzo?',['Ciento once','Noventa y nueve','Ciento treinta','Ciento uno'],'Frodo cumple treinta y tres el mismo día, la mayoría de edad de los hobbits.'],
+['r2','r',1,'La Comunidad del Anillo, libro I, cap. 2','¿En qué lengua está escrita la inscripción del Anillo Único?',['La Lengua Negra de Mordor','El quenya de los Altos Elfos','El khuzdul de los enanos','El sindarin de los grises'],'Las letras son élficas, pero la lengua es la de Mordor. Aparecen al calentarlo en el fuego.'],
+['r3','r',2,'La Comunidad del Anillo, libro I, cap. 7','¿Qué le ocurre a Tom Bombadil al ponerse el Anillo?',['Nada, sigue siendo visible','Se vuelve invisible','Cae en un sueño profundo','Oye la voz de Sauron'],'Además ve a Frodo cuando este lo lleva puesto. El Anillo no tiene poder sobre él.'],
+['r4','r',1,'La Comunidad del Anillo, libro I, cap. 9','¿Cómo se llama la posada de Bree?',['El Poney Pisador','El Dragón Verde','La Perca Dorada','La Mata de Hiedra'],'La atiende Cebadilla Mantecona. Las otras tres quedan en la Comarca.'],
+['r5','r',2,'La Comunidad del Anillo, libro I, cap. 9','¿Qué apellido falso usa Frodo en Bree?',['Sotomonte','Brandigamo','Ganapié','Bolgovado'],'Gandalf se lo aconsejó antes de partir, para no usar el nombre Bolsón.'],
+['r6','r',2,'La Comunidad del Anillo, libro I, cap. 12','En el libro, ¿qué elfo le presta su caballo a Frodo para huir hacia el Vado?',['Glorfindel','Legolas','Elrohir','Gildor'],'El caballo es Asfaloth. Frodo cruza el Vado solo, montado en él.'],
+['r7','r',1,'La Comunidad del Anillo, libro II, cap. 3','¿Cuántos integran la Comunidad del Anillo?',['Nueve','Siete','Ocho','Diez'],'Elrond elige ese número para oponer Nueve Caminantes a los Nueve Jinetes.'],
+['r8','r',1,'La Comunidad del Anillo, libro II, cap. 4','¿Qué palabra abre las Puertas de Durin?',['Mellon','Elbereth','Khazâd','Annon'],'Significa «amigo» en sindarin. La respuesta estaba escrita en la propia puerta.'],
+['r9','r',1,'La Comunidad del Anillo, libro II, caps. 4 y 5','¿De quién es la tumba que hallan en la Cámara de Mazarbul?',['De Balin','De Durin','De Thráin','De Glóin'],'Balin, compañero de Bilbo, intentó recuperar Moria y se proclamó su señor.'],
+['r10','r',2,'La Comunidad del Anillo, libro II, cap. 7','¿Qué anillo lleva Galadriel?',['Nenya','Vilya','Narya','Barahir'],'Nenya es el Anillo de Diamante. Vilya lo guarda Elrond y Narya, Gandalf.'],
+['r11','r',2,'La Comunidad del Anillo, libro II, cap. 8','¿Qué pide Gimli como regalo al dejar Lothlórien?',['Un cabello de Galadriel','Un hacha de los elfos','Una hoja de mallorn','Una gema de Lórien'],'Pide uno solo, y Galadriel le da tres.'],
+['r12','r',1,'Las Dos Torres, libro III, cap. 1','¿Quién muere tratando de defender a Merry y Pippin?',['Boromir','Haldir','Halbarad','Háma'],'Antes de morir confiesa a Aragorn que intentó quitarle el Anillo a Frodo.'],
+['r13','r',2,'Las Dos Torres, libro III, cap. 4','¿A quiénes perdieron los Ents hace mucho tiempo?',['A las Ent-mujeres','A los Hombres Púkel','A los Ucornos','A los elfos verdes'],'Ellas preferían los huertos y jardines. Bárbol pregunta a los hobbits si las han visto en su tierra.'],
+['r14','r',1,'Las Dos Torres, libro III, cap. 6','¿Quién es el consejero que debilita a Théoden?',['Gríma, Lengua de Serpiente','Háma, guardián de la puerta','Gamelin, señor del Oeste','Erkenbrand, capitán del Folde'],'Servía en secreto a Saruman y convencía al rey de su vejez e impotencia.'],
+['r15','r',3,'Las Dos Torres, libro III, cap. 6','¿Cómo se llama la espada de Théoden?',['Herugrim','Gúthwinë','Aranrúth','Ringil'],'Gríma la tenía guardada. Gúthwinë es la espada de Éomer.'],
+['r16','r',2,'Las Dos Torres, libro III, cap. 10','¿Quién arroja el palantír desde Orthanc?',['Lengua de Serpiente','Saruman','Un orco de Isengard','Pippin'],'Lo lanza por rabia, sin saber su valor, y Pippin lo recoge al pie de la torre.'],
+['r17','r',2,'Las Dos Torres, libro IV, cap. 5','¿Qué hace Faramir en el libro al enterarse de que Frodo lleva el Anillo?',['Renuncia a tomarlo','Lo lleva a Osgiliath','Se lo pide prestado','Lo envía a su padre'],'Ya había dicho que no lo tomaría ni aunque lo hallara en el camino, y mantiene su palabra.'],
+['r18','r',1,'Las Dos Torres, libro IV, caps. 9 y 10','¿Qué objeto ayuda a rechazar a Ella-Laraña?',['El frasco de Galadriel','El cuerno de Boromir','La capa de Lórien','El báculo de Gandalf'],'Contiene la luz de la estrella de Eärendil, que procede de un Silmaril.'],
+['r19','r',1,'El Retorno del Rey, libro V, cap. 6','¿Quiénes derriban al Rey Brujo de Angmar?',['Éowyn y Merry','Aragorn y Éomer','Gandalf y Pippin','Théoden y Faramir'],'Merry lo hiere por detrás con un puñal de los Túmulos, y Éowyn da el golpe final.'],
+['r20','r',2,'El Retorno del Rey, libro V, cap. 3','¿Con qué nombre cabalga Éowyn hacia la guerra?',['Dernhelm','Elfhelm','Grimbold','Widfara'],'Disfrazada de jinete, lleva a Merry escondido bajo su capa.'],
+['r21','r',2,'El Retorno del Rey, libro V, cap. 8','¿Qué planta usa Aragorn en las Casas de Curación?',['Athelas','Elanor','Niphredil','Simbelmynë'],'También llamada hoja de reyes. Según el dicho, las manos del rey son manos que curan.'],
+['r22','r',1,'El Retorno del Rey, libro VI, cap. 3','¿Cómo termina destruido el Anillo?',['Gollum cae con él al fuego','Frodo lo arroja al fuego','Sam lo arroja al fuego','Gandalf lo funde en el fuego'],'Frodo se niega a destruirlo. Gollum le arranca el dedo de un mordisco y resbala.'],
+['r23','r',2,'El Retorno del Rey, libro VI, cap. 8','En el libro, ¿dónde muere Saruman?',['En la Comarca','En Orthanc','En Bree','En Edoras'],'Gríma lo degüella frente a Bolsón Cerrado, tras el Saneamiento de la Comarca.'],
+['r24','r',3,'El Retorno del Rey, libro VI, cap. 9','¿Quién lleva Narya, el Anillo de Fuego, en los Puertos Grises?',['Gandalf','Elrond','Círdan','Galadriel'],'Se revela allí, al partir. Círdan se lo había entregado cuando llegó a la Tierra Media.'],
+['r25','r',3,'El Retorno del Rey, libro VI, cap. 5','¿Dónde encuentra Aragorn el retoño del Árbol Blanco?',['En las laderas del Mindolluin','En los jardines de Ithilien','En el bosque de Lothlórien','En las ruinas de Osgiliath'],'Gandalf lo lleva allí de noche. Es la señal que Aragorn esperaba.'],
+['r26','r',2,'La Comunidad del Anillo, libro II, cap. 2','¿Quién le lleva a Gandalf, de buena fe, el mensaje que lo atrae a Isengard?',['Radagast','Gwaihir','Glorfindel','Gildor'],'Saruman lo engaña. Pero Radagast también envía a las águilas, y así Gandalf logra escapar.'],
+['r27','r',2,'El Retorno del Rey, libro V, cap. 6','¿Quién llega a los Campos del Pelennor en las naves negras?',['Aragorn','Imrahil','Erkenbrand','Beregond'],'Despliega el estandarte tejido por Arwen, con el Árbol Blanco y las siete estrellas.'],
+
+['s1','s',1,'Ainulindalë','¿Qué nombre recibe el creador de todo cuanto existe?',['Eru Ilúvatar','Manwë Súlimo','Aulë Mahal','Oromë Aldaron'],'Los Ainur nacen de su pensamiento y cantan ante él la Música.'],
+['s2','s',1,'Ainulindalë','¿Quién introduce la discordancia en la Música de los Ainur?',['Melkor','Sauron','Ulmo','Ossë'],'Quería engrandecer su propia parte. Más tarde será llamado Morgoth.'],
+['s3','s',1,'Quenta Silmarillion, cap. 1','¿Cómo se llaman los Dos Árboles de Valinor?',['Telperion y Laurelin','Nimloth y Galathilion','Illuin y Ormal','Isil y Anar'],'Telperion daba luz de plata y Laurelin, de oro. Illuin y Ormal fueron las Lámparas anteriores.'],
+['s4','s',1,'Quenta Silmarillion, cap. 2','¿Qué Vala hizo a los enanos?',['Aulë','Oromë','Tulkas','Mandos'],'Los hizo por impaciencia de tener discípulos. Ilúvatar les dio vida propia, pero debieron esperar a los elfos.'],
+['s5','s',1,'Quenta Silmarillion, cap. 7','¿Quién crea los Silmarils?',['Fëanor','Celebrimbor','Fingolfin','Aulë'],'Guardó en ellos la luz de los Dos Árboles antes de que fueran destruidos.'],
+['s6','s',2,'Quenta Silmarillion, cap. 8','¿Quién ayuda a Melkor a destruir los Dos Árboles?',['Ungoliant','Gothmog','Glaurung','Thuringwethil'],'La gran araña bebe su savia. Después exigirá también los Silmarils.'],
+['s7','s',2,'Quenta Silmarillion, cap. 5','¿Cuántos hijos tuvo Fëanor?',['Siete','Cinco','Tres','Nueve'],'Maedhros, Maglor, Celegorm, Caranthir, Curufin, Amrod y Amras.'],
+['s8','s',2,'Quenta Silmarillion, cap. 11','¿De qué se hizo el Sol?',['Del último fruto de Laurelin','De la última flor de Telperion','De la chispa de un Silmaril','Del fuego de la forja de Aulë'],'La Luna nació de la última flor de Telperion. Arien guía el Sol y Tilion, la Luna.'],
+['s9','s',2,'Quenta Silmarillion, cap. 18','¿Qué rey elfo reta a Morgoth a combate singular?',['Fingolfin','Fingon','Turgon','Finrod'],'Lo hiere siete veces con su espada Ringil. Morgoth cojeó desde entonces.'],
+['s10','s',2,'Quenta Silmarillion, cap. 19','¿Quién le arranca la mano a Beren?',['Carcharoth','Draugluin','Sauron','Glaurung'],'Beren sostenía el Silmaril. La gema quemó por dentro al lobo y lo enloqueció.'],
+['s11','s',1,'Quenta Silmarillion, cap. 19','¿Qué exige Thingol a Beren por la mano de Lúthien?',['Un Silmaril de Morgoth','La cabeza de un dragón','La corona de Nargothrond','El anillo de Finrod'],'Lo pide creyendo que es imposible, y así ata el destino de Doriath al Juramento.'],
+['s12','s',3,'Quenta Silmarillion, cap. 19','¿Cuántas veces le fue concedido hablar al perro Huan?',['Tres','Una','Dos','Siete'],'La última es para despedirse de Beren, tras matar a Carcharoth y morir él mismo.'],
+['s13','s',1,'Quenta Silmarillion, cap. 21','¿Quién mata al dragón Glaurung?',['Túrin','Tuor','Húrin','Beren'],'Lo hiere desde abajo mientras el dragón cruza una garganta sobre el río.'],
+['s14','s',3,'Quenta Silmarillion, cap. 21','¿Cómo se llamaba la espada Gurthang antes de ser reforjada?',['Anglachel','Anguirel','Angrist','Aeglos'],'La hizo Eöl con hierro de un meteorito. Anguirel era su gemela.'],
+['s15','s',2,'Quenta Silmarillion, cap. 23','¿Quién revela a Morgoth la ubicación de Gondolin?',['Maeglin','Salgant','Eöl','Curufin'],'Capturado y amenazado, habla a cambio de Idril y del señorío de la ciudad.'],
+['s16','s',3,'Quenta Silmarillion, cap. 16','¿Quiénes son los padres de Maeglin?',['Eöl y Aredhel','Turgon y Elenwë','Thingol y Melian','Angrod y Eldalótë'],'Aredhel era hermana de Turgon. Eöl, el Elfo Oscuro, vivía en Nan Elmoth.'],
+['s17','s',2,'Quenta Silmarillion, cap. 24','¿Cómo se llama el barco de Eärendil?',['Vingilot','Alqualondë','Eärrámë','Númerrámar'],'Significa Flor de Espuma. Eärrámë era el de su padre, Tuor.'],
+['s18','s',3,'Quenta Silmarillion, cap. 24','¿Quién derriba a Ancalagon el Negro?',['Eärendil','Gil-galad','Fingolfin','Eönwë'],'Al caer sobre las torres de Thangorodrim, el dragón las destruye.'],
+['s19','s',2,'Akallabêth','¿Qué rey lleva la flota de Númenor contra Valinor?',['Ar-Pharazôn','Tar-Palantir','Ar-Gimilzôr','Tar-Minastir'],'Sauron lo había convencido de que así ganaría la vida eterna. Númenor se hundió.'],
+['s20','s',3,'Quenta Silmarillion, cap. 13','¿Quién rescata a Maedhros de Thangorodrim?',['Fingon','Maglor','Finrod','Turgon'],'Con la ayuda de Thorondor. Tuvo que cortarle la mano para liberarlo.'],
+['s21','s',2,'Quenta Silmarillion, cap. 19','¿Quién muere por salvar a Beren en las mazmorras de Sauron?',['Finrod Felagund','Beleg Arcofirme','Barahir de Dorthonion','Gwindor de Nargothrond'],'Cumple el juramento hecho a Barahir y mata al licántropo con las manos y los dientes.'],
+
+['a1','a',3,'El Señor de los Anillos, apéndices A y B','¿A qué edad muere Aragorn?',['Doscientos diez años','Ciento cincuenta años','Ciento ochenta años','Trescientos años'],'Nació en 2931 de la Tercera Edad y reinó ciento veinte años. Entregó la vida por voluntad propia.'],
+['a2','a',2,'El Señor de los Anillos, apéndice A','¿Quién fue el primer rey de Rohan?',['Eorl el Joven','Brego','Helm','Folcwine'],'Recibió Calenardhon del Senescal Cirion por acudir en auxilio de Gondor.'],
+['a3','a',3,'El Señor de los Anillos, apéndice A','¿Quién mata al orco Azog en la batalla de Azanulbizar?',['Dáin Pie de Hierro','Thorin Escudo de Roble','Thráin','Náin'],'Azog acababa de matar a su padre, Náin. Dáin era entonces muy joven.'],
+['a4','a',3,'El Señor de los Anillos, apéndice B','¿Cuántas veces fue elegido Sam alcalde de la Comarca?',['Siete','Tres','Cinco','Nueve'],'Según la tradición, ya viudo, partió después a los Puertos Grises.'],
+['a5','a',1,'Cuentos inconclusos, Los Istari','¿Cuántos magos llegaron como jefes de la orden de los Istari?',['Cinco','Tres','Siete','Nueve'],'Saruman, Gandalf, Radagast y los dos Magos Azules, que se fueron al Este.'],
+['a6','a',2,'Cuentos inconclusos, Los Istari','¿Cuál era el nombre de Gandalf en el Oeste?',['Olórin','Curumo','Aiwendil','Alatar'],'Curumo es Saruman, Aiwendil es Radagast y Alatar, uno de los Azules.'],
+['a7','a',2,'Cuentos inconclusos, La búsqueda de Erebor','¿Qué temía Gandalf al impulsar la expedición a Erebor?',['Que Sauron usara a Smaug','Que Saruman robara el oro','Que los elfos fueran a la guerra','Que Gollum saliera de su cueva'],'Con el dragón de su lado, Sauron podía causar estragos en el Norte.'],
+['a8','a',2,'Cuentos inconclusos, El desastre de los Campos Gladios','¿Cómo muere Isildur?',['Por flechas de orcos','A manos de Sauron','En un naufragio','Envenenado en Rivendel'],'El Anillo se le desliza del dedo en el río y queda a la vista de los orcos.'],
+['a9','a',3,'Cuentos inconclusos, Historia de Galadriel y Celeborn','¿A quién negó Galadriel tres veces un cabello?',['A Fëanor','A Celeborn','A Celebrimbor','A Fingolfin'],'Eso hace aún más notable su regalo a Gimli.'],
+['a10','a',3,'Cuentos inconclusos, Cirion y Eorl','¿Dónde juran su alianza Cirion y Eorl?',['Junto a la tumba de Elendil','Ante el trono de Gondor','En los Campos del Pelennor','Al pie de la torre de Orthanc'],'La tumba estaba oculta en la colina de Halifirien. Cirion la revela para hacer sagrado el juramento.'],
+['a11','a',3,'Cuentos inconclusos, Aldarion y Erendis','¿Qué separa a Aldarion de su esposa Erendis?',['Su pasión por el mar','Su ambición por el trono','Su alianza con Sauron','Su amor por una elfa'],'Es uno de los pocos relatos extensos ambientados en Númenor.'],
+['a12','a',3,'El Señor de los Anillos, apéndice A','¿Cómo mata el rey Helm a Freca?',['De un puñetazo','Con una lanza','En un duelo a espada','Arrojándolo de un muro'],'Freca pretendía casar a su hijo Wulf con la hija del rey. De ahí viene el apodo de Helm.'],
+['a13','a',2,'El Señor de los Anillos, apéndice B','¿Quién entrega el anillo Narya a Gandalf cuando llega a la Tierra Media?',['Círdan','Elrond','Galadriel','Gil-galad'],'Lo recibe en los Puertos y le dice que servirá para reavivar los corazones.']
+].map(([id,b,l,ref,q,o,e])=>({id,b,l,ref,q,o,e}));
+
+// ---------- Personajes y objetos: [nombre en RingsDB, nombre en español, grupo, libro, referencia, quién o qué es, palabras que lo identifican]
+// Solo figuran los que aparecen en los libros; el juego de cartas inventa otros.
+const RC='La Comunidad del Anillo',RT='Las Dos Torres',RR='El Retorno del Rey';
+const LIB=[
+['Aragorn','Aragorn','hombre','r',RC+', libro I, cap. 9','Heredero de Isildur y capitán de los Dúnedain del Norte. En Bree lo llaman Trancos.','aragorn|trancos'],
+['Arwen Undómiel','Arwen','elfo','a','Apéndice A','Hija de Elrond, llamada Estrella de la Tarde. Elige la vida mortal por amor a Aragorn.','arwen'],
+['Bilbo Baggins','Bilbo Bolsón','hobbit','h','Capítulo 1','El saqueador contratado por los enanos. Halla el Anillo bajo las Montañas Nubladas.','bilbo'],
+['Frodo Baggins','Frodo Bolsón','hobbit','r',RC+', libro I, cap. 2','Hereda el Anillo de Bilbo y acepta llevarlo hasta Mordor.','frodo'],
+['Sam Gamgee','Sam Gamyi','hobbit','r',RC+', libro I, cap. 2','Jardinero de Frodo y Portador del Anillo por poco tiempo. Lo descubren escuchando bajo la ventana.','sam'],
+['Merry','Merry Brandigamo','hobbit','r',RR+', libro V, cap. 6','Escudero de Théoden. Ayuda a Éowyn a derribar al Rey Brujo.','merry'],
+['Pippin','Pippin Tuk','hobbit','r',RR+', libro V, cap. 1','El más joven de la Comunidad. Jura servicio a Denethor en Minas Tirith.','pippin'],
+['Fatty Bolger','Gordo Bolger','hobbit','r',RC+', libro I, cap. 11','Fredegar se queda en Cricava para fingir que Frodo sigue allí, y huye al llegar los Jinetes.','bolger'],
+['Farmer Maggot','El granjero Maggot','hobbit','r',RC+', libro I, cap. 4','Le hace frente a un Jinete Negro y lleva a los hobbits en su carro hasta Balsadera.','maggot'],
+['Lobelia Sackville-Baggins','Lobelia Sacovilla-Bolsón','hobbit','r',RR+', libro VI, cap. 8','Codició Bolsón Cerrado toda la vida. Encarcelada por enfrentar a los rufianes, sale aclamada.','lobelia'],
+['Gandalf','Gandalf','mago','h','Capítulo 1','El Peregrino Gris, uno de los Istari. Cae en Moria y regresa como Gandalf el Blanco.','gandalf|olorin'],
+['Saruman','Saruman','mago','r',RC+', libro II, cap. 2','Jefe de los Istari, señor de Isengard. El estudio de las artes del Enemigo lo corrompe.','saruman'],
+['Radagast','Radagast','mago','r',RC+', libro II, cap. 2','El Pardo, amigo de las aves y las bestias. Su mensaje lleva a Gandalf a Isengard sin saber del engaño.','radagast'],
+['Alatar','Alatar','mago','a','Cuentos inconclusos, Los Istari','Uno de los dos Magos Azules. Viajó al Este y no volvió.','alatar'],
+['Pallando','Pallando','mago','a','Cuentos inconclusos, Los Istari','El otro Mago Azul. Alatar lo llevó consigo como amigo.','pallando'],
+['Boromir','Boromir','hombre','r',RC+', libro II, cap. 2','Primogénito de Denethor. Un sueño lo lleva a Rivendel en busca de respuestas.','boromir'],
+['Faramir','Faramir','hombre','r',RT+', libro IV, cap. 5','Hermano menor de Boromir y capitán en Ithilien. Se casa con Éowyn.','faramir'],
+['Denethor','Denethor','hombre','r',RR+', libro V, caps. 1 y 7','Último Senescal regente de Gondor. El palantír lo lleva a la desesperación.','denethor'],
+['Prince Imrahil','El príncipe Imrahil','hombre','r',RR+', libro V, caps. 1 y 8','Señor de Dol Amroth. Nota que Éowyn, dada por muerta, todavía respira.','imrahil'],
+['Beregond','Beregond','hombre','r',RR+', libro V, caps. 1 y 7','Guardia de la Ciudadela. Abandona su puesto para salvar a Faramir de la hoguera.','beregond'],
+['Mablung','Mablung','hombre','r',RT+', libro IV, cap. 4','Montaraz de Ithilien que vigila a Frodo y Sam junto a Damrod.','mablung'],
+['Damrod','Damrod','hombre','r',RT+', libro IV, cap. 4','Montaraz de Faramir. Custodia a los hobbits durante la emboscada a los haradrim.','damrod'],
+['Forlong','Forlong el Gordo','hombre','r',RR+', libro V, cap. 1','Señor de Lossarnach. Acude a Minas Tirith con solo doscientos hombres.','forlong'],
+['Ioreth','Ioreth','hombre','r',RR+', libro V, cap. 8','La mujer más anciana de las Casas de Curación. Recuerda el dicho sobre las manos del rey.','ioreth'],
+['Halbarad','Halbarad','hombre','r',RR+', libro V, cap. 2','Montaraz que trae a Aragorn el estandarte de Arwen. Muere en el Pelennor.','halbarad'],
+['Théoden','Théoden','hombre','r',RT+', libro III, cap. 6','Rey de Rohan. Despierta del engaño de Gríma y muere en los Campos del Pelennor.','theoden'],
+['Théodred','Théodred','hombre','r',RT+', libro III, cap. 6','Hijo único de Théoden, caído en los Vados del Isen.','theodred'],
+['Éowyn','Éowyn','hombre','r',RR+', libro V, cap. 6','Sobrina de Théoden. Va a la guerra disfrazada y mata al Rey Brujo.','eowyn|dernhelm'],
+['Éomer','Éomer','hombre','r',RT+', libro III, cap. 2','Mariscal de la Marca y hermano de Éowyn. Sucede a Théoden como rey.','eomer'],
+['Háma','Háma','hombre','r',RT+', libro III, cap. 6','Guardián de la puerta de Meduseld. Deja a Gandalf entrar con su vara.','hama'],
+['Gríma','Gríma, Lengua de Serpiente','hombre','r',RT+', libro III, cap. 6','Consejero de Théoden y espía de Saruman, a quien termina matando.','grima|lengua de serpiente'],
+['Erkenbrand','Erkenbrand','hombre','r',RT+', libro III, cap. 7','Señor del Folde Oeste. Llega con Gandalf al amanecer y decide la batalla de Cuernavilla.','erkenbrand'],
+['Elfhelm','Elfhelm','hombre','r',RR+', libro V, cap. 5','Mariscal que finge no ver a Merry entre sus jinetes.','elfhelm'],
+['Gamling','Gamelin','hombre','r',RT+', libro III, cap. 7','Veterano que defiende la Empalizada en el Abismo de Helm.','gamelin'],
+['Legolas','Legolas','elfo','r',RC+', libro II, cap. 2','Hijo del rey Thranduil del Bosque Negro. Representa a los elfos en la Comunidad.','legolas'],
+['Thranduil','Thranduil','elfo','h','Capítulo 9','El Rey de los Elfos del Bosque Negro. En «El Hobbit» no se da su nombre.','thranduil|rey de los elfos'],
+['Elrond','Elrond','elfo','h','Capítulo 3','Señor de Rivendel, medio elfo, hijo de Eärendil. Guarda el anillo Vilya.','elrond'],
+['Elladan','Elladan','elfo','r',RR+', libro V, cap. 2','Hijo de Elrond, idéntico a su gemelo Elrohir. Recorre con Aragorn los Senderos de los Muertos.','elladan'],
+['Elrohir','Elrohir','elfo','r',RR+', libro V, cap. 2','Hijo de Elrond y gemelo de Elladan. Recuerda a Aragorn el consejo de los Senderos de los Muertos.','elrohir'],
+['Glorfindel','Glorfindel','elfo','r',RC+', libro I, cap. 12','Señor elfo de Rivendel. Sale a buscar a Frodo y le cede su caballo.','glorfindel'],
+['Erestor','Erestor','elfo','r',RC+', libro II, cap. 2','Principal consejero de Elrond. Propone confiar el Anillo a Bombadil.','erestor'],
+['Galadriel','Galadriel','elfo','r',RC+', libro II, cap. 7','Dama de Lothlórien. Rechaza el Anillo cuando Frodo se lo ofrece.','galadriel'],
+['Celeborn','Celeborn','elfo','r',RC+', libro II, cap. 7','Señor de Lothlórien y esposo de Galadriel.','celeborn'],
+['Haldir of Lórien','Haldir','elfo','r',RC+', libro II, cap. 6','Guardián de la frontera de Lórien. Guía a la Comunidad hasta Caras Galadhon.','haldir'],
+['Gildor Inglorion','Gildor','elfo','r',RC+', libro I, cap. 3','Encuentra a los hobbits en la Comarca y su canto ahuyenta a un Jinete Negro.','gildor'],
+['Círdan the Shipwright','Círdan','elfo','r',RR+', libro VI, cap. 9','El Carpintero de Barcos, señor de los Puertos Grises.','cirdan'],
+['Gimli','Gimli','enano','r',RC+', libro II, cap. 2','Hijo de Glóin. Traba con Legolas una amistad insólita entre sus pueblos.','gimli'],
+['Thorin Oakenshield','Thorin Escudo de Roble','enano','h','Capítulo 1','Nieto de Thrór y jefe de la expedición a Erebor.','thorin'],
+['Dáin Ironfoot','Dáin Pie de Hierro','enano','h','Capítulos 17 y 18','Primo de Thorin. Queda como Rey bajo la Montaña.','dain'],
+['Balin','Balin','enano','h','Capítulo 1','El vigía de la compañía y buen amigo de Bilbo. Más tarde intenta recuperar Moria.','balin'],
+['Dwalin','Dwalin','enano','h','Capítulo 1','El primero de los enanos en llamar a la puerta de Bilbo.','dwalin'],
+['Fili','Fíli','enano','h','Capítulo 18','Sobrino de Thorin. Muere defendiéndolo.','fili'],
+['Kili','Kíli','enano','h','Capítulo 18','Sobrino de Thorin y hermano de Fíli, con quien cae en la batalla.','kili'],
+['Glóin','Glóin','enano','h','Capítulo 1','Padre de Gimli. Décadas después asiste al Concilio de Elrond.','gloin'],
+['Óin','Óin','enano','r',RC+', libro II, cap. 5','Hermano de Glóin. En Moria se lo lleva el Guardián del Agua.','oin'],
+['Ori','Ori','enano','r',RC+', libro II, cap. 5','Escribe las últimas páginas del Libro de Mazarbul, con letra élfica.','ori'],
+['Dori','Dori','enano','h','Capítulos 4 y 6','Le toca cargar a Bilbo a la espalda en la huida de los trasgos.','dori'],
+['Bombur','Bombur','enano','h','Capítulo 8','Cae en el arroyo encantado del Bosque Negro y duerme durante días.','bombur'],
+['Beorn','Beorn','otro','h','Capítulo 7','El cambiapieles que toma forma de oso y ayuda a los enanos.','beorn'],
+['Bard the Bowman','Bardo','hombre','h','Capítulo 14','El arquero que mata a Smaug. Es descendiente de Girion, señor de Valle.','bardo'],
+['Treebeard','Bárbol','otro','r',RT+', libro III, cap. 4','Fangorn, el más viejo de los Ents. Encabeza la marcha contra Isengard.','barbol|ents'],
+['Quickbeam','Bregalad','otro','r',RT+', libro III, cap. 4','Un Ent joven y apresurado para los suyos. Aloja a Merry y Pippin durante la Cámara.','bregalad'],
+['Tom Bombadil','Tom Bombadil','otro','r',RC+', libro I, caps. 6 a 8','Señor del bosque, el agua y la colina. El Anillo no lo afecta.','bombadil'],
+['Goldberry','Baya de Oro','otro','r',RC+', libro I, cap. 7','La hija del Río, compañera de Tom Bombadil.','baya de oro'],
+['Sméagol','Gollum','otro','h','Capítulo 5','Antes fue Sméagol. Perdió el Anillo bajo las Montañas Nubladas y nunca dejó de buscarlo.','gollum|smeagol'],
+['Barliman Butterbur','Cebadilla Mantecona','hombre','r',RC+', libro I, cap. 9','Posadero de El Poney Pisador. Olvidó enviar la carta de Gandalf.','cebadilla|poney pisador'],
+['Ghân-buri-Ghân','Ghân-buri-Ghân','otro','r',RR+', libro V, cap. 5','Jefe de los Hombres Salvajes. Guía a los Rohirrim por un camino olvidado.','ghan buri ghan'],
+['King of the Dead','El Rey de los Muertos','otro','r',RR+', libro V, cap. 2','Rompió su juramento a Isildur. Aragorn lo llama a cumplirlo en la Piedra de Erech.','rey de los muertos'],
+['Gwaihir','Gwaihir','animal','r',RC+', libro II, cap. 2','Señor de los Vientos, la más veloz de las Grandes Águilas. Rescata a Gandalf de Orthanc.','gwaihir|aguilas'],
+['Landroval','Landroval','animal','r',RR+', libro VI, cap. 4','Hermano de Gwaihir. Ayuda a rescatar a Frodo y Sam del Monte del Destino.','landroval'],
+['Bill the Pony','Bill, el poney','animal','r',RC+', libro I, cap. 11','Comprado en Bree a Bill Helechal. Sam se despide de él a las puertas de Moria.','bill'],
+['Shadowfax','Sombragrís','animal','r',RT+', libro III, cap. 5','El señor de los caballos, de la raza de los Mearas. Solo se deja montar por Gandalf.','sombragris'],
+['Asfaloth','Asfaloth','animal','r',RC+', libro I, cap. 12','El caballo blanco de Glorfindel, que lleva a Frodo por el Vado.','asfaloth'],
+['Snowmane','Crinblanca','animal','r',RR+', libro V, cap. 6','El caballo de Théoden. Cae sobre su jinete en el Pelennor.','crinblanca'],
+['Arod','Arod','animal','r',RT+', libro III, cap. 2','El caballo de Rohan que monta Legolas, con Gimli detrás.','arod'],
+['Andúril','Andúril','objeto','r',RC+', libro II, cap. 3','La Llama del Oeste, reforjada en Rivendel con los fragmentos de Narsil.','anduril'],
+['Sword that was Broken','Narsil, la Espada Quebrada','objeto','r',RC+', libro II, cap. 2','Se rompió bajo Elendil. Con el trozo de la empuñadura, Isildur cortó el Anillo de la mano de Sauron.','narsil'],
+['Glamdring','Glamdring','objeto','h','Capítulos 2 y 3','La espada de Gandalf, hallada en la guarida de los trolls. Perteneció al rey de Gondolin.','glamdring'],
+['Orcrist','Orcrist','objeto','h','Capítulos 3 y 18','La espada de Thorin, temida por los trasgos. Reposa sobre su tumba.','orcrist'],
+['Sting','Dardo','objeto','h','Capítulos 2 y 8','La daga élfica de Bilbo, que brilla si hay trasgos cerca. Luego la hereda Frodo.','dardo'],
+['Herugrim','Herugrim','objeto','r',RT+', libro III, cap. 6','La espada de Théoden, que Gríma mantenía bajo llave.','herugrim'],
+['Gúthwinë','Gúthwinë','objeto','r',RT+', libro III, cap. 7','La espada de Éomer, desenvainada junto a Andúril en Cuernavilla.','guthwine'],
+['Narya','Narya','objeto','r',RR+', libro VI, cap. 9','El Anillo de Fuego, con un rubí. Lo llevó Círdan y después Gandalf.','narya'],
+['Nenya','Nenya','objeto','r',RC+', libro II, cap. 7','El Anillo de Diamante que lleva Galadriel.','nenya'],
+['Vilya','Vilya','objeto','r',RR+', libro VI, cap. 9','El Anillo de Zafiro, el más poderoso de los Tres. Lo guarda Elrond.','vilya'],
+['The One Ring','El Anillo Único','objeto','r',RC+', libro I, cap. 2','Forjado por Sauron en el Monte del Destino para dominar a los demás.','anillo unico|el anillo'],
+['The Arkenstone','La Piedra del Arca','objeto','h','Capítulo 13','El Corazón de la Montaña, el tesoro que Thorin valoraba por encima de todo.','piedra del arca'],
+['Phial of Galadriel','El frasco de Galadriel','objeto','r',RC+', libro II, cap. 8','Guarda la luz de la estrella de Eärendil para los lugares oscuros.','frasco de galadriel'],
+['Mirror of Galadriel','El Espejo de Galadriel','objeto','r',RC+', libro II, cap. 7','Un cuenco de plata con agua donde Frodo y Sam ven cosas pasadas y posibles.','espejo de galadriel'],
+['Horn of Gondor','El cuerno de Boromir','objeto','r',RT+', libro III, cap. 1','Herencia de los Senescales. Aparece partido en dos tras la muerte de Boromir.','cuerno de boromir'],
+['Palantir','Un palantír','objeto','r',RT+', libro III, cap. 11','Piedra vidente traída de Númenor por Elendil.','palantir'],
+['Mithril Shirt','La cota de mithril','objeto','h','Capítulo 13','Regalo de Thorin a Bilbo, que después salva la vida de Frodo en Moria.','cota de mithril'],
+['Black Arrow','La Flecha Negra','objeto','h','Capítulo 14','La última flecha de Bardo, con la que derriba a Smaug.','flecha negra'],
+["Thrór's Map",'El mapa de Thrór','objeto','h','Capítulos 1 y 3','Muestra la Montaña Solitaria y oculta un mensaje en letras lunares.','mapa de thror'],
+["Thrór's Key",'La llave de Thrór','objeto','h','Capítulos 1 y 11','Abre la puerta lateral de Erebor la última luz del Día de Durin.','llave de thror|llave de erebor'],
+['Red Book of Westmarch','El Libro Rojo','objeto','r',RR+', libro VI, cap. 9','La crónica escrita por Bilbo y Frodo, que Sam recibe para terminarla.','libro rojo'],
+['The Red Arrow','La Flecha Roja','objeto','r',RR+', libro V, cap. 3','Con ella pide Gondor la ayuda de Rohan. La lleva el mensajero Hirgon.','flecha roja'],
+['Ring of Barahir','El anillo de Barahir','objeto','s','Quenta Silmarillion, caps. 18 y 19','Se lo dio Finrod a Barahir en prenda de su juramento. Miles de años después lo tiene Aragorn.','anillo de barahir']
+].map(([n,es,g,b,ref,who,m])=>({id:'c-'+n,n,es,g,b,ref,who,m:m.split('|'),pics:[]}));
+
+// ===== Juego de cartas
+// Preguntas de reglas, redactadas a partir del glosario de index.html: [id, nivel, término del glosario, pregunta, [correcta, 3 incorrectas], explicación]
+const REGLAS=[
+['g1',1,'Nivel de eliminación por Amenaza','¿Con cuánta Amenaza queda eliminado un jugador?',['50','40','60','99'],'Quedas eliminado en cuanto llegas a 50. También si mueren todos tus héroes.'],
+['g2',1,'Construcción de mazos','¿Cuántas cartas de Jugador debe tener un mazo como mínimo?',['50','40','60','45'],'No hay máximo. Los héroes no cuentan para ese mínimo.'],
+['g3',1,'Construcción de mazos','¿Cuántas copias de una misma carta puedes llevar en el mazo?',['3','2','4','1'],'Se cuentan por título: dos cartas con el mismo título son copias aunque el resto sea distinto.'],
+['g4',1,'Construcción de mazos','¿Con cuántos héroes puedes empezar una partida?',['De 1 a 3','Siempre 3','De 2 a 4','De 1 a 4'],'Menos héroes significa menos Amenaza inicial, pero también menos recursos.'],
+['g5',1,'Fases de la ronda','¿Cuál es el orden correcto de las primeras fases de la ronda?',['Recursos, Planificación, Misión','Recursos, Misión, Planificación','Planificación, Recursos, Misión','Planificación, Misión, Recursos'],'La ronda completa es Recursos, Planificación, Misión, Viaje, Encuentros, Combate y Recuperación.'],
+['g6',1,'Fases de la ronda','¿Qué fase va justo después de la Misión?',['Viaje','Encuentros','Combate','Recuperación'],'Viajar antes de Encuentros permite sacar un Lugar del área de preparación.'],
+['g7',1,'Fuerza de Voluntad','¿Qué valor se compara con la Amenaza del área de preparación en la Misión?',['La Voluntad','El Ataque','La Defensa','Los puntos de impacto'],'Se suma la Voluntad de los personajes asignados. Batalla y Asedio cambian ese valor.'],
+['g8',1,'Preparada / Preparar','¿En qué fase se preparan todas las cartas agotadas?',['Recuperación','Recursos','Planificación','Viaje'],'En esa misma fase sube en 1 la Amenaza de cada jugador.'],
+['g9',1,'Agotada / Agotar','¿Cómo se marca que una carta está agotada?',['Se gira 90 grados','Se pone boca abajo','Se le pone una ficha','Se aparta del juego'],'Agotada no puede volver a agotarse, pero sus capacidades siguen activas.'],
+['g10',1,'Centinela','¿Qué permite la palabra clave Centinela?',['Defender ataques contra otros jugadores','Atacar a enemigos de otros jugadores','Defender sin agotarse','Ver la carta de Sombra antes de defender'],'Solo si el jugador atacado no ha declarado defensor.'],
+['g11',1,'A distancia','¿Qué permite la palabra clave A distancia?',['Atacar a enemigos enfrentados con otros','Defender ataques contra otros jugadores','Atacar durante la fase de Misión','Atacar dos veces por ronda'],'También permite unirse al ataque de otro jugador.'],
+['g12',1,'Lugar activo','¿Cuántos Lugares activos puede haber a la vez?',['Uno','Dos','Uno por jugador','Los que quepan'],'El Lugar activo recibe el progreso antes que la misión y ya no suma Amenaza.'],
+['g13',1,'Carta de Héroe','¿Cuántos recursos genera cada héroe en la fase de Recursos?',['1','2','3','Tantos como su coste'],'Son de su esfera. Los aliados no generan recursos.'],
+['g14',1,'Cartas neutrales','¿Con qué recursos se paga una carta neutral?',['Con los de cualquier héroe','Solo con los de héroes neutrales','Solo con los de una misma esfera','No cuesta recursos'],'Se pueden mezclar esferas y no hace falta correspondencia.'],
+['g15',2,'Oleada','¿Qué hace la palabra clave Oleada?',['Revela otra carta de encuentro','Sube la Amenaza de todos','Da otra carta de Sombra','Devuelve enemigos al mazo'],'Cada copia de Oleada revela una carta más.'],
+['g16',2,'Maldito X','¿Qué provoca Maldito 2 al revelarse la carta?',['Cada jugador sube su Amenaza en 2','Cada jugador descarta 2 cartas','Se revelan 2 cartas más','Cada héroe recibe 2 de daño'],'Se aplica a todos los jugadores, no solo a quien la revela.'],
+['g17',2,'Ataque sin defensa','Si nadie defiende un ataque, ¿quién recibe el daño?',['Un solo héroe del jugador atacado','Un aliado a su elección','Todos sus personajes, repartido','El jugador, como Amenaza'],'Y la Defensa de ese héroe no cuenta.'],
+['g18',2,'Restringido','¿Cuántas Vinculadas restringidas puede llevar un personaje?',['2','1','3','Las que quiera'],'Si recibe una tercera, hay que descartar una de ellas.'],
+['g19',2,'Fichas de Progreso','¿Qué pasa con el progreso que sobra al completar una etapa de misión?',['Se pierde','Pasa a la siguiente etapa','Pasa al Lugar activo','Reduce la Amenaza'],'En cambio, el que sobra al explorar el Lugar activo sí pasa a la misión.'],
+['g20',2,'Comprobación de enfrentamiento','En una comprobación, ¿qué enemigo se te enfrenta?',['El de mayor coste que no supere tu Amenaza','El de menor coste de enfrentamiento','El que tenga más Ataque','El primero que se reveló'],'Se compara tu Amenaza con el coste de enfrentamiento de cada enemigo.'],
+['g21',2,'Enfrentado','¿Suma Amenaza al área de preparación un enemigo ya enfrentado?',['No, deja de sumarla','Sí, toda su Amenaza','Sí, pero solo la mitad','Solo si está agotado'],'Por eso enfrentarse a un enemigo a propósito puede ayudar en la Misión.'],
+['g22',2,'En secreto X','¿Con qué Amenaza funciona la palabra clave En secreto?',['20 o menos','25 o menos','30 o menos','15 o menos'],'Reduce el coste en X, y solo al jugar la carta desde la mano.'],
+['g23',2,'Batalla','En una misión con Batalla, ¿qué valor cuentan los personajes asignados?',['El Ataque','La Defensa','La Voluntad','La Amenaza'],'Con Asedio se cuenta la Defensa.'],
+['g24',2,'Asedio','En una misión con Asedio, ¿qué valor cuentan los personajes asignados?',['La Defensa','El Ataque','La Voluntad','Los puntos de impacto'],'Con Batalla se cuenta el Ataque.'],
+['g25',2,'Tiro con arco X','¿Cuándo se reparte el daño de Tiro con arco?',['Al empezar el Combate','Al revelar la carta','Al final de la ronda','Al asignar personajes'],'Los jugadores lo reparten entre sus personajes como quieran. Varias cartas se suman.'],
+['g26',2,'Robar una nueva mano inicial','¿Cuántas cartas forman la mano inicial?',['6','5','7','8'],'Puedes devolverlas una vez, barajar y robar otras 6. Te quedas con la segunda mano.'],
+['g27',2,'Robar cartas','¿Cuál es el tamaño máximo de la mano?',['No hay máximo','8 cartas','10 cartas','12 cartas'],'Tampoco hay límite de robo.'],
+['g28',2,'Correspondencia de recursos','¿Necesitas un héroe de la esfera para jugar una carta que cuesta 0?',['Sí, salvo que sea neutral','No, por no costar nada','Solo si es un aliado','Solo si es única'],'Hace falta correspondencia aunque no se gaste ningún recurso.'],
+['g29',2,'Puntuación','¿Qué puntuación es mejor al ganar una partida?',['La más baja','La más alta','La más cercana a 100','La que tenga más rondas'],'Suma Amenaza, héroes muertos, daño y 10 por ronda, y resta los puntos de victoria.'],
+['g30',2,'Daño directo','¿Reduce la Defensa el daño directo?',['No, nunca','Sí, siempre','Solo la de un héroe','Solo si defiende agotado'],'La Defensa solo cuenta frente al daño de un ataque.'],
+['g31',3,'Regla nefasta','Si no encontráis en las reglas cómo resolver un conflicto, ¿qué hacéis?',['Lo peor para superar el escenario','Lo mejor para los jugadores','Lo que decida la mayoría','Lo que salga al azar'],'Es la regla nefasta. La de oro dice que la carta manda sobre las reglas.'],
+['g32',3,'Modificadores','¿Cómo se redondean los decimales al calcular un valor?',['Hacia arriba','Hacia abajo','Al más cercano','No se redondean'],'Primero se suma y se resta, y luego se multiplica o divide.'],
+['g33',3,'Orden de resolución','Con la misma condición de activación, ¿qué se resuelve antes?',['Las capacidades obligadas','Las respuestas','Las acciones','Lo que elija cada jugador'],'Van antes las constantes, luego las obligadas y por último las respuestas.'],
+['g34',3,'Destruir','Un efecto pide destruir un enemigo. ¿Se cumple si lo descartas?',['No, son cosas distintas','Sí, es lo mismo','Solo si tenía daño','Solo si da victoria'],'Destruido va a la pila de descartes, pero descartar no cuenta como destruir.'],
+['g35',3,'Quedarse sin cartas','¿Qué pasa si se acaba tu mazo?',['Sigues jugando sin robar','Quedas eliminado','Barajas tus descartes','Sube tu Amenaza en 10'],'El de Encuentros es distinto: si se acaba durante la Misión, se barajan sus descartes.'],
+['g36',3,'Eliminación de jugadores','¿Adónde van los enemigos de un jugador eliminado?',['Al área de preparación','A la pila de descartes','Al siguiente jugador','Al mazo de Encuentros'],'Conservan su daño y sus cartas vinculadas.'],
+['g37',3,'Efectos duraderos','¿A qué afectan los efectos duraderos de las cartas de Jugador?',['Solo a lo que ya estaba en juego','También a lo que entre después','Solo a los héroes','Solo a quien los jugó'],'Los de cartas de Encuentro sí alcanzan a lo que entra después.'],
+['g38',3,'Héroes caídos','En modo campaña, ¿qué cuesta sustituir a un héroe caído?',['+1 permanente a la Amenaza inicial','Perder una ayuda','Empezar con 5 cartas','Repetir el escenario'],'El héroe caído no puede volver a usarse en esa campaña.'],
+['g39',3,'Devoto','¿Cuándo no necesita un aliado Devoto recursos de su esfera?',['Si todos tus héroes comparten un rasgo con él','Si tu Amenaza es 20 o menos','Si controlas otro aliado Devoto','Si es el primer aliado que juegas'],'Basta con un rasgo en común con cada héroe.'],
+['g40',3,'Espectral','¿Con qué valor se ataca a un enemigo Espectral?',['Con la Voluntad','Con la Defensa','Con el doble del Ataque','Con la Amenaza'],'La Voluntad sustituye al Ataque.']
+].map(([id,l,ref,q,o,e])=>({id,l,ref,q,o,e}));
+// ===== Utilidades
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>{const d=new Date;return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+
+// ===== Temas y apartados
+const TEMAS={juego:{n:'Juego de cartas',d:'Reglas, héroes y cartas de Jugador.',c:{reg:'Reglas',her:'Héroes',car:'Cartas'}},
+ libros:{n:'Obra de Tolkien',d:'Los libros, sus personajes y objetos.',c:{h:'El Hobbit',r:'El Señor de los Anillos',s:'El Silmarillion',a:'Apéndices y Cuentos inconclusos'}}};
+const CAT={...TEMAS.juego.c,...TEMAS.libros.c},LV={1:'Fácil',2:'Media',3:'Difícil'};
+const SPN={leadership:'Liderazgo',tactics:'Táctica',spirit:'Espíritu',lore:'Saber'};
+const KEY='lcg-acertijos-v1'; // {p: progreso por pregunta, o: opciones}
+let S={p:{},o:{}};try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const O=S.o={t:['juego','libros'],c:Object.keys(CAT),l:[1,2,3],n:10,...S.o},P=S.p;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{say('No se pudo guardar el progreso en este navegador.')}};
+let rdb='wait',tab='play',R=null,HER=[],CAR=[];
+
+// ===== Cartas de RingsDB (el service worker de la app guarda la base y las imágenes)
+const RDB='https://ringsdb.com';
+// Ventana de la ilustración en cada tipo de carta, en fracciones de ancho y alto: x0, y0, x1, y1
+const WIN={hero:[.305,.013,.985,.545],ally:[.305,.013,.985,.545],attachment:[.2,.105,.885,.475]};
+const TOK={attack:'Ataque',willpower:'Voluntad',defense:'Defensa',threat:'Amenaza',fellowship:'Comunidad',baggins:'Bolsón',...SPN};
+const plain=t=>String(t||'').replace(/<[^>]+>/g,'').replace(/\[([a-z]+)\]/g,(m,k)=>TOK[k]||m).trim();
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+// Tapa el nombre propio para que el texto no delate la respuesta
+const hide=(t,name,who)=>{const l=who==='este héroe'||who==='este aliado'?[name,name.split(' ')[0]]:[name];
+ for(const n of l)if(n.length>2)t=t.replace(new RegExp('(?<![\\p{L}])'+rx(n)+'(?![\\p{L}])','gu'),who);
+ return t.replace(/(^|[.:]\s+|\n)(est[ea])/g,(m,a,b)=>a+b[0].toUpperCase()+b.slice(1))};
+const json=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+const loadCards=async()=>{try{
+  const [all,es,est]=await Promise.all([json(RDB+'/api/public/cards/'),json('cartas-es.json').catch(()=>({})),json('estadisticas.json').catch(()=>null)]);
+  const by={},off=c=>!/^\(MotK\)/.test(c.name)&&!/ALeP|MotK/.test(c.pack_name||''),img=c=>/^\/bundles\/cards\/[\w.-]+$/.test(c.imagesrc||'')&&WIN[c.type_code]?{s:c.imagesrc,t:c.type_code}:null;
+  for(const c of all){const p=img(c);if(p)(by[norm(c.name)]??=[]).push(p)}
+  for(const e of LIB)e.pics=by[norm(e.n)]||[];
+  // Héroes: una ficha por nombre, con sus versiones
+  const H={};for(const c of all)if(c.type_code==='hero'&&off(c)){const h=H[c.name]??={name:c.name,v:[]};const t=plain(es[c.code]?.[1]);if(!h.v.some(x=>x.s===c.sphere_code&&x.x===t))h.v.push({s:c.sphere_code,x:t,th:c.threat,pack:c.pack_name,p:img(c)})}
+  HER=Object.values(H);
+  // Cartas: las más jugadas en los mazos publicados, según estadisticas.json
+  const use={};if(est)for(const [,m] of Object.values(est.h))for(const k in m)use[k]=(use[k]||0)+m[k];
+  const seen=new Set;CAR=all.filter(c=>['ally','attachment','event'].includes(c.type_code)&&off(c)&&es[c.code]&&use[c.code]).sort((a,b)=>use[b.code]-use[a.code])
+   .filter(c=>!seen.has(c.name)&&seen.add(c.name)).slice(0,160).map(c=>({code:c.code,name:c.name,t:c.type_code,s:c.sphere_code,x:plain(es[c.code][1]),pack:c.pack_name,p:img(c)}));
+  rdb=HER.length?'ok':'off'}catch{rdb='off'}
+ if(tab==='who')drawWho();if(tab==='play'&&!R)drawPlay();if(tab==='prog')drawProg()};
+const art=(ps,alt)=>{ps=(ps||[]).filter(Boolean);if(!ps.length)return'';const[p,...rest]=ps,[a,b,c,d]=WIN[p.t],w=c-a,h=d-b;
+ return`<div class="art" style="aspect-ratio:${(w*429/(h*600)).toFixed(4)}" data-alts="${esc(JSON.stringify(rest))}" data-alt="${esc(alt)}"><img loading="lazy" alt="${esc(alt)}" src="${RDB+esc(p.s)}" style="width:${100/w}%;height:${100/h}%;left:${-a/w*100}%;top:${-b/h*100}%"></div>`};
+// Si una imagen falta, prueba otra edición; si la pregunta dependía de ella, la salta
+document.addEventListener('error',e=>{const x=e.target.closest?.('.art');if(!x)return;const r=JSON.parse(x.dataset.alts);if(r.length){x.outerHTML=art(r,x.dataset.alt);return}
+ if(R&&R.pick===null&&tab==='play'&&R.items[R.i]?.img){R.items.splice(R.i,1);if(!R.items.length){R=null;say('No se pudieron cargar las imágenes de RingsDB.')}drawPlay()}else{x.closest('.q')?.classList.remove('pic');x.remove()}},true);
+
+// ===== Preguntas. Cada candidata: id, tema t, apartado c, nivel l y mk(), que la monta al empezar la ronda
+const hits=(e,text)=>{const t=' '+norm(text)+' ';return e.m.some(m=>t.includes(' '+m+' '))};
+const four=(ok,near,far)=>{const o=[ok];for(const x of [...mix(near),...mix(far)])if(o.length<4&&!o.includes(x))o.push(x);return mix(o)};
+const FAM=new Set('Aragorn|Arwen Undómiel|Bilbo Baggins|Frodo Baggins|Sam Gamgee|Merry|Pippin|Gandalf|Saruman|Boromir|Faramir|Denethor|Théoden|Éowyn|Éomer|Legolas|Elrond|Galadriel|Gimli|Thorin Oakenshield|Beorn|Bard the Bowman|Treebeard|Sméagol|Tom Bombadil|Shadowfax|The One Ring|Sting'.split('|'));
+const litQ=q=>({id:q.id,t:'libros',c:q.b,l:q.l,mk(){const l=LIB.filter(e=>e.pics.length),opt=q.o.join(' | ');
+ // La ilustración sale antes si solo acompaña, y después si delata la respuesta
+ const b=mix(l.filter(e=>hits(e,q.q)&&!hits(e,opt)))[0],a=mix(l.filter(e=>hits(e,q.o[0])))[0]||b;
+ return{q:q.q,o:mix(q.o),a:q.o[0],e:q.e,ref:q.ref,before:b&&{n:b.es,p:mix(b.pics).slice(0,4)},after:a&&a!==b?{n:a.es,p:mix(a.pics).slice(0,4)}:null}}});
+const litArt=e=>({id:e.id,t:'libros',c:e.b,l:FAM.has(e.n)?1:2,art:1,mk(){const ob=e.g==='objeto';
+ return{img:1,q:ob?'¿Qué objeto es este?':'¿Quién es?',o:four(e.es,LIB.filter(x=>x!==e&&x.g===e.g).map(x=>x.es),LIB.filter(x=>x!==e&&(x.g==='objeto')===ob).map(x=>x.es)),a:e.es,e:e.who,ref:e.ref,before:{n:e.es,p:mix(e.pics).slice(0,4)}}}});
+const rule=q=>({id:q.id,t:'juego',c:'reg',l:q.l,mk:()=>({q:q.q,o:mix(q.o),a:q.o[0],e:q.e,ref:'Glosario: '+q.ref})});
+const heroNames=(h,s)=>HER.filter(x=>x!==h&&(!s||x.v.some(v=>v.s===s))).map(x=>x.name);
+const heroQ=()=>HER.flatMap(h=>{const out=[],pics=h.v.map(v=>v.p).filter(Boolean),sp=[...new Set(h.v.map(v=>v.s))];
+ if(pics.length)out.push({id:'hi-'+h.name,t:'juego',c:'her',l:FAM.has(h.name)?1:2,mk:()=>({img:1,q:'¿Qué héroe es?',o:four(h.name,heroNames(h,sp[0]),heroNames(h)),a:h.name,e:(sp.map(s=>SPN[s]).filter(Boolean).length?'Esfera: '+sp.map(s=>SPN[s]).filter(Boolean).join(', ')+'.':'')+(h.v.length>1?` Tiene ${h.v.length} versiones.`:` Coste de Amenaza: ${h.v[0].th}.`),ref:h.v[0].pack,before:{n:h.name,p:mix(pics)}})});
+ if(sp.length===1&&SPN[sp[0]])out.push({id:'he-'+h.name,t:'juego',c:'her',l:2,mk:()=>({q:`¿De qué esfera es ${h.name}?`,o:Object.values(SPN),a:SPN[sp[0]],e:h.v.length>1?`Sus ${h.v.length} versiones son de esa esfera.`:`Su coste de Amenaza es ${h.v[0].th}.`,ref:h.v[0].pack,before:pics.length?{n:h.name,p:mix(pics)}:null})});
+ h.v.forEach((v,i)=>{if(v.x.length>30)out.push({id:'ht-'+h.name+(i?'-'+v.s+i:''),t:'juego',c:'her',l:3,mk:()=>({q:'¿Qué héroe tiene esta capacidad?',tx:hide(v.x,h.name,'este héroe'),o:four(h.name,heroNames(h,v.s),heroNames(h)),a:h.name,e:SPN[v.s]?`Es su versión de ${SPN[v.s]}, con ${v.th} de Amenaza.`:`Su coste de Amenaza es ${v.th}.`,ref:v.pack,after:v.p?{n:h.name,p:[v.p]}:null})})});return out});
+const TN={ally:['¿Qué aliado tiene este texto?','este aliado'],attachment:['¿Qué carta Vinculada tiene este texto?','esta carta'],event:['¿Qué Evento tiene este texto?','esta carta']};
+const cardQ=c=>({id:'ct-'+c.code,t:'juego',c:'car',l:CAR.indexOf(c)<60?2:3,mk:()=>({q:TN[c.t][0],tx:hide(c.x,c.name,TN[c.t][1]),o:four(c.name,CAR.filter(x=>x!==c&&x.t===c.t&&x.s===c.s).map(x=>x.name),CAR.filter(x=>x!==c&&x.t===c.t).map(x=>x.name)),a:c.name,e:SPN[c.s]?`Es de ${SPN[c.s]} y está entre las más jugadas en los mazos de RingsDB.`:'Está entre las más jugadas en los mazos de RingsDB.',ref:c.pack,after:c.p?{n:c.name,p:[c.p]}:null})});
+let ALLN=0,ALLC=[];const every=()=>{const k=rdb+HER.length;if(ALLN!==k){ALLN=k;ALLC=[...BANK.map(litQ),...LIB.filter(e=>e.pics.length).map(litArt),...REGLAS.map(rule),...heroQ(),...CAR.filter(c=>c.x.length>25).map(cardQ)]}return ALLC};
+const pool=(o=O)=>every().filter(q=>o.t.includes(q.t)&&o.c.includes(q.c)&&o.l.includes(q.l));
+const misses=()=>every().filter(q=>P[q.id]?.b===0);
+
+// ===== Ronda: falladas primero, luego nuevas, y reparto parejo entre temas y apartados
+const rank=q=>{const p=P[q.id];return !p?1:p.b===0?0:p.d<=today()?1:2+p.b};
+const turn=(groups,n)=>{const g=mix(groups.filter(x=>x.length)),out=[];while(out.length<n&&g.some(x=>x.length))for(const x of g)if(x.length&&out.length<n)out.push(x.shift());return out};
+const group=(a,f)=>Object.values(a.reduce((m,x)=>((m[f(x)]??=[]).push(x),m),{}));
+const sorted=a=>mix(a).sort((x,y)=>rank(x)-rank(y));
+const start=miss=>{const l=miss?misses():pool();if(!l.length)return;
+ const themes=group(l,q=>q.t).map(a=>turn(group(a,q=>q.c+(q.art||q.id[1]==='i'?'*':'')).map(sorted),O.n));
+ R={items:mix(turn(themes,O.n)).map(q=>({id:q.id,c:q.c,...q.mk()})),i:0,log:[],pick:null};say('');drawPlay();scrollTo(0,0)};
+const STEP=[0,1,3,7,21];
+const mark=(id,ok)=>{const p=P[id]||{b:0,r:0,w:0},b=ok?Math.min(4,p.b+1):0;P[id]={b,r:p.r+(ok?1:0),w:p.w+(ok?0:1),d:today()+STEP[b]};save()};
+
+// ===== Jugar
+const chip=(k,v,t,on)=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
+const drawPlay=()=>{const el=$('play');document.body.classList.toggle('jugando',tab==='play'&&!!R);
+ if(!R){const n=pool().length,m=misses().length,cn=t=>pool({...O,t:[t]}).length;
+  el.innerHTML=`<div><h2>¿De qué va la ronda?</h2><div class="tm">${Object.entries(TEMAS).map(([k,t])=>`<button data-k="t" data-v="${k}" aria-pressed="${O.t.includes(k)}"><b>${t.n}</b><span>${t.d}</span><i>${O.t.includes(k)?cn(k)+' preguntas':'No entra'}</i></button>`).join('')}</div>${rdb==='ok'?'':`<p class="mut" style="margin-top:8px">${rdb==='wait'?'Cargando cartas de RingsDB…':'RingsDB no responde. Puedes jugar con las reglas y los libros, sin ilustraciones.'}</p>`}</div>
+  <div class="go"><button class="pri" id="go" ${n?'':'disabled'}>Empezar</button>${m?`<button id="gm" style="min-height:52px">Repasar falladas (${m})</button>`:''}${n?'':`<span class="mut">No hay preguntas con esa combinación. Activa algún tema, apartado o dificultad.</span>`}</div>
+  <div class="card">${O.t.map(k=>`<div><h3>${TEMAS[k].n}</h3><div class="chips">${Object.entries(TEMAS[k].c).map(([v,t])=>chip('c',v,t,O.c.includes(v))).join('')}</div></div>`).join('')}<div><h3>Dificultad</h3><div class="chips">${Object.entries(LV).map(([v,t])=>chip('l',v,t,O.l.includes(+v))).join('')}</div></div><div><h3>Preguntas por ronda</h3><div class="chips">${[5,10,20].map(v=>chip('n',v,v,O.n===v)).join('')}</div></div></div>`;return}
+ const {items,i,log,pick}=R;
+ if(i>=items.length){const ok=log.filter(x=>x.ok).length,bad=log.filter(x=>!x.ok);
+  el.innerHTML=`<div><p class="score">${ok} de ${items.length}</p><h2 style="margin-top:8px">${bad.length?ok>=bad.length?'Buen camino':'La próxima irá mejor':'Ronda perfecta'}</h2></div><div class="go"><button class="pri" id="go">Otra ronda</button><button id="out" style="min-height:52px">Cambiar opciones</button></div>${bad.length?`<div><h3 style="margin-bottom:10px">Para repasar</h3><ul class="li">${bad.map(({q})=>`<li>${esc(q.q)}<br><b>${esc(q.a)}</b><br>${esc(q.e)}<br><span class="mut">${esc(CAT[q.c])} · ${esc(q.ref)}</span></li>`).join('')}</ul></div>`:''}`;return}
+ const q=items[i],done=pick!==null,c=done?q.after||q.before:q.before,pic=c?art(c.p,done?c.n:'Ilustración de la pregunta'):'';
+ el.innerHTML=`<div><div class="st"><span class="mut">Pregunta ${i+1} de ${items.length}</span><button id="out">Salir</button></div><div class="bar" style="margin-top:8px"><i style="width:${(i+(done?1:0))/items.length*100}%"></i></div></div>
+ <div class="q ${pic?'pic':''}">${pic}<div><p class="k">${esc(CAT[q.c])}</p><h2>${esc(q.q)}</h2>${q.tx?`<p class="tx">${esc(q.tx)}</p>`:''}<div class="opts">${q.o.map((o,j)=>`<button data-o="${j}" ${done?'disabled':''} class="${done?o===q.a?'ok':j===pick?'no':'':''}">${esc(o)}</button>`).join('')}</div>
+ ${done?`<div class="why" role="status"><h3>${q.o[pick]===q.a?'Correcto':'Era '+esc(q.a)}</h3><p>${esc(q.e)}</p><p class="mut">${esc(q.ref)}</p><button class="pri" id="next">${i+1<items.length?'Siguiente':'Ver resultado'}</button></div>`:''}</div></div>`;
+ if(done)$('next').focus({preventScroll:true})};
+$('play').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{k,v,o}=b.dataset;
+ if(k){if(k==='n')O.n=+v;else{const x=k==='l'?+v:v;O[k]=O[k].includes(x)?O[k].filter(y=>y!==x):[...O[k],x];if(k==='t')O.t=Object.keys(TEMAS).filter(t=>O.t.includes(t))}save();drawPlay();$('play').querySelector(`[data-k="${k}"][data-v="${v}"]`)?.focus();return}
+ if(o!=null&&R.pick===null){const q=R.items[R.i],ok=q.o[+o]===q.a;R.pick=+o;R.log.push({q,ok});mark(q.id,ok);drawPlay();$('next').scrollIntoView({block:'nearest'});return}
+ if(b.id==='next'){R.i++;R.pick=null;drawPlay();scrollTo(0,0)}
+ if(b.id==='out'){R=null;drawPlay();scrollTo(0,0)}if(b.id==='go')start();if(b.id==='gm')start(true)};
+
+// ===== Personajes
+const drawWho=()=>{$('wn').textContent=rdb==='wait'?'Cargando cartas de RingsDB…':rdb==='off'?'RingsDB no responde: faltan las ilustraciones.':'Solo los que aparecen en los libros. Ilustraciones de las cartas, de RingsDB.';
+ const s=norm($('ws').value),l=LIB.filter(e=>norm(e.es+' '+e.n+' '+e.m.join(' ')).includes(s)).sort((a,b)=>a.es.localeCompare(b.es,'es'));
+ $('wl').innerHTML=l.map(e=>`<figure>${art(e.pics.slice(0,4),e.es)}<figcaption><h3>${esc(e.es)}</h3><span>${esc(e.who)}</span><span class="mut">${esc(CAT[e.b])} · ${esc(e.ref)}</span></figcaption></figure>`).join('')||'<p class="mut">Nada coincide con esa búsqueda.</p>'};
+$('ws').oninput=drawWho;
+
+// ===== Progreso
+const drawProg=()=>{const v=Object.values(P),r=v.reduce((a,p)=>a+p.r,0),w=v.reduce((a,p)=>a+p.w,0),all=every();
+ $('prog').innerHTML=`<div><p class="score">${r+w?Math.round(r/(r+w)*100)+' %':'0'}</p><h2 style="margin-top:8px">${r+w?`de aciertos en ${r+w} respuestas`:'respuestas todavía'}</h2><p class="mut" style="margin-top:6px">Una pregunta queda dominada tras tres aciertos seguidos. Las falladas vuelven primero. El progreso se guarda en este navegador.</p></div>${Object.values(TEMAS).map(t=>`<div class="card"><h2>${t.n}</h2>${Object.entries(t.c).map(([k,n])=>{const l=all.filter(q=>q.c===k),m=l.filter(q=>P[q.id]?.b>=3).length;return`<div class="stat"><div><b>${n}</b><span class="mut">${l.length?`${m} de ${l.length}`:'Sin cartas cargadas'}</span></div><div class="bar"><i style="width:${l.length?m/l.length*100:0}%"></i></div></div>`}).join('')}</div>`).join('')}`};
+
+// ===== Arranque
+const draw=()=>{for(const b of $('tabs').children){const on=b.dataset.t===tab;on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');$(b.dataset.t).hidden=!on}drawPlay();if(tab==='who')drawWho();if(tab==='prog')drawProg()};
+$('tabs').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;say('');draw();scrollTo(0,0)}};
+draw();loadCards();
+}
+</script>
+</body>
+</html>
