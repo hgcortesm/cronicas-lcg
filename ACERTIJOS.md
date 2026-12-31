@@ -53,3 +53,7 @@ Tras esta tanda había 639 preguntas de libros. Las nuevas se cotejaron buscando
 ## Cuarta tanda (31/12/2026)
 
 322 preguntas más, sobre todo de *El Señor de los Anillos*, que ahora se elige por volúmenes (`r1`, `r2`, `r3`, sacados de la referencia; los ids siguen siendo `r…`). Total de libros: 961.
+
+## Quinta tanda: difícil (31/12/2026)
+
+271 preguntas de nivel 3 sobre linajes, fechas, lugares y nombres antiguos. Total de libros: 1232. Los nombres siguen la traducción de las ediciones consultadas (Pico Afilado, Dwimor, Multicolor).
