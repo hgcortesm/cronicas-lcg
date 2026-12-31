@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Acertijos en las tinieblas (beta) · El Libro Rojo</title>
+<title>Acertijos en las tinieblas · El Libro Rojo</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Minijuego de preguntas sobre El Señor de los Anillos: El Juego de Cartas y la obra de Tolkien.">
 <link rel="icon" href="icon-192.png">
@@ -81,7 +81,7 @@ button.dng{border-color:var(--red);color:var(--red)}button:disabled{opacity:.5}
 </head>
 <body>
 <div class="top"><div><a href="./" aria-label="Volver a El Libro Rojo">‹</a><nav id="tabs"><button data-t="play">Jugar</button><button data-t="prog">Progreso</button></nav></div></div>
-<header class="ban"><div class="banw"><div style="max-width:760px;margin:auto;padding:16px"><h1>Acertijos en las tinieblas</h1><p>Minijuego de El Libro Rojo (beta)</p></div></div></header>
+<header class="ban"><div class="banw"><div style="max-width:760px;margin:auto;padding:16px"><h1>Acertijos en las tinieblas</h1><p>Minijuego de El Libro Rojo</p></div></div></header>
 <main>
 <p id="msg" role="status" class="card" style="margin-bottom:14px" hidden></p>
 <section id="play"></section>
@@ -1713,7 +1713,7 @@ const TEMAS={juego:{n:'Juego de cartas',d:'Reglas, héroes, cartas, escenarios e
  libros:{n:'Obra de Tolkien',d:'Preguntas sobre las historias de los libros.',c:{h:'El Hobbit',r1:'La Comunidad del Anillo',r2:'Las Dos Torres',r3:'El Retorno del Rey',ap:'Apéndices de El Señor de los Anillos',s:'El Silmarillion',cu:'Cuentos inconclusos'}}};
 const CAT={...TEMAS.juego.c,...TEMAS.libros.c,r:'El Señor de los Anillos'},LV={1:'Fácil',2:'Media',3:'Difícil'};
 const SPN={leadership:'Liderazgo',tactics:'Táctica',spirit:'Espíritu',lore:'Saber'};
-const KEY='lcg-acertijos-v1'; // {p: progreso por pregunta, o: opciones}
+const KEY='lcg-acertijos-v1'; // {p: progreso por pregunta, o: opciones, z: último borrado del progreso}. index.html lo copia y lo sincroniza (aceMerge)
 let S={p:{},o:{}};try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const O=S.o={t:['juego','libros'],c:Object.keys(CAT),l:[1,2,3],n:10,s:'todo',y:[],...S.o},P=S.p;
 // Quien ya tenía opciones guardadas estrena activado el apartado de ilustraciones
@@ -1848,7 +1848,7 @@ const start=miss=>{const l=miss?misses():pool();if(!l.length)return;
  const themes=group(l,q=>q.t).map(a=>turn(group(a,q=>q.c).map(sorted),O.n));
  R={items:mix(turn(themes,O.n)).map(q=>({id:q.id,c:q.c,...q.mk()})),i:0,log:[],pick:null};say('');drawPlay();scrollTo(0,0)};
 const STEP=[0,1,3,7,21];
-const mark=(id,ok)=>{const p=P[id]||{b:0,r:0,w:0},b=ok?Math.min(4,p.b+1):0;P[id]={b,r:p.r+(ok?1:0),w:p.w+(ok?0:1),d:today()+STEP[b]};save()};
+const mark=(id,ok)=>{const p=P[id]||{b:0,r:0,w:0},b=ok?Math.min(4,p.b+1):0;P[id]={b,r:p.r+(ok?1:0),w:p.w+(ok?0:1),d:today()+STEP[b],t:Date.now()};save()};
 
 // ===== Jugar
 const chip=(k,v,t,on)=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
@@ -1873,7 +1873,7 @@ $('play').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{k,v,
 
 // ===== Progreso
 const drawProg=()=>{const v=Object.values(P),r=v.reduce((a,p)=>a+p.r,0),w=v.reduce((a,p)=>a+p.w,0),all=every();
- $('prog').innerHTML=`<div><p class="score">${r+w?Math.round(r/(r+w)*100)+' %':'0'}</p><h2 style="margin-top:8px">${r+w?`de aciertos en ${r+w} respuestas`:'respuestas todavía'}</h2><p class="mut" style="margin-top:6px">Cada pregunta cuenta en cuanto la aciertas. Si la fallas, se descuenta y vuelve en las próximas rondas. El progreso se guarda en este dispositivo.</p></div>${Object.values(TEMAS).map(t=>`<div class="card"><h2>${t.n}</h2>${Object.entries(t.c).map(([k,n])=>{const l=all.filter(q=>q.c===k),m=l.filter(q=>P[q.id]?.b>0).length;return`<div class="stat"><div><b>${n}</b><span class="mut">${l.length?`${m} de ${l.length}`:'Sin cartas cargadas'}</span></div><div class="bar"><i style="width:${l.length?m/l.length*100:0}%"></i></div></div>`}).join('')}</div>`).join('')}
+ $('prog').innerHTML=`<div><p class="score">${r+w?Math.round(r/(r+w)*100)+' %':'0'}</p><h2 style="margin-top:8px">${r+w?`de aciertos en ${r+w} respuestas`:'respuestas todavía'}</h2><p class="mut" style="margin-top:6px">Cada pregunta cuenta en cuanto la aciertas. Si la fallas, se descuenta y vuelve en las próximas rondas. El progreso se guarda en este dispositivo y va en la copia de seguridad de El Libro Rojo (y en Dropbox, si lo usas).</p></div>${Object.values(TEMAS).map(t=>`<div class="card"><h2>${t.n}</h2>${Object.entries(t.c).map(([k,n])=>{const l=all.filter(q=>q.c===k),m=l.filter(q=>P[q.id]?.b>0).length;return`<div class="stat"><div><b>${n}</b><span class="mut">${l.length?`${m} de ${l.length}`:'Sin cartas cargadas'}</span></div><div class="bar"><i style="width:${l.length?m/l.length*100:0}%"></i></div></div>`}).join('')}</div>`).join('')}
  <div class="card"><h2>Ilustraciones sin conexión</h2><p class="mut" id="dst">Se guardan solas a medida que juegas.</p><div class="bar" id="dbar" hidden><i></i></div><div class="go"><button id="dl" ${rdb==='ok'?'':'disabled'}>Descargar ilustraciones</button><button id="dx">Borrar ilustraciones</button></div></div>
  <div class="card"><h2>Borrar progreso</h2><p class="mut">Borra tus aciertos, fallos y repasos. No toca partidas, campañas ni mazos.</p><div class="go"><button id="px" class="dng" ${v.length?'':'disabled'}>Borrar progreso</button></div></div>`;dState()};
 // Descarga opcional: las ilustraciones de las cartas que entran ahora mismo, y las de los libros
@@ -1892,7 +1892,7 @@ const twice=(b,t)=>{if(b.dataset.ok)return true;b.dataset.ok=1;b.classList.add('
 $('prog').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='dl'){if(DL)DL.stop=1;else down()}
  if(b.id==='dx'&&twice(b,'Sí, borrar ilustraciones')){if(DL)DL.stop=1;await caches.delete(ICA);drawProg();say('Ilustraciones borradas. Se volverán a cargar al jugar con conexión.')}
- if(b.id==='px'&&twice(b,'Sí, borrar progreso')){for(const k in P)delete P[k];save();R=null;drawProg();say('Progreso borrado.')}};
+ if(b.id==='px'&&twice(b,'Sí, borrar progreso')){for(const k in P)delete P[k];S.z=Date.now();save();R=null;drawProg();say('Progreso borrado.')}};
 
 if(O.s==='col'&&!COL.length)O.s='todo';
 // ===== Arranque

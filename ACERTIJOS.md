@@ -1,4 +1,4 @@
-# Acertijos en las tinieblas (beta)
+# Acertijos en las tinieblas
 
 Minijuego de preguntas de El Libro Rojo, en `acertijos.html`. Empezado el 30 de diciembre de 2026.
 
@@ -6,8 +6,8 @@ Minijuego de preguntas de El Libro Rojo, en `acertijos.html`. Empezado el 30 de 
 
 ## Estado
 
-- **Beta sin enlazar.** Está en librorojo.quest/acertijos.html con `noindex`. No se ha tocado `index.html`.
-- **Nombre provisional:** «Acertijos en las tinieblas», como el capítulo 5 de *El Hobbit*. Pendiente de confirmar.
+- **Enlazado desde la 4.2** (31/12/2026) en la cabecera de `index.html` (`#acer`), aparte de las pestañas porque no es parte del compañero de juego. `render()` lo esconde solo en Jugar con una partida en curso (`T.started`).
+- **Nombre confirmado:** «Acertijos en las tinieblas», como el capítulo 5 de *El Hobbit*.
 - Dos temas que se activan por separado o juntos (si están los dos, la ronda se reparte a medias):
   - **Juego de cartas:** cinco apartados: Reglas (136, del Glosario y de las aclaraciones de `faq-es.json`), Héroes (esfera, capacidad, coste de Amenaza, valores y rasgos), Cartas de jugador (texto, qué hace, esfera y coste), Escenarios (por su resumen y su ciclo; `ESCS`, generado desde `SCN` y `ESD` de `index.html`) y Adivina la ilustración. Salvo Reglas, se generan solas a partir de los datos: una carta nueva en RingsDB trae sus preguntas.
   - **Obra de Tolkien:** solo los libros. Las ilustraciones acompañan, pero nunca se pregunta por ellas: son del juego, no canónicas (decisión 30/12/2026).
@@ -33,18 +33,19 @@ Minijuego de preguntas de El Libro Rojo, en `acertijos.html`. Empezado el 30 de 
 
 ## Pendiente
 
-- Probar en el teléfono con RingsDB de verdad.
-- Al integrarlo: enlace en `index.html`, progreso en la copia de seguridad y en Dropbox, ayuda, historial y número de versión.
 - En iPhone, la app instalada y Safari no comparten datos: lo jugado en la beta desde Safari no pasará a la app.
 
 ## Espacio y borrado
 
 Hecho en el juego, pestaña Progreso: «Descargar ilustraciones» (opcional, solo las de la selección de cartas), «Borrar ilustraciones» y «Borrar progreso», las dos últimas con un segundo toque para confirmar.
 
-**Al enlazarlo en `index.html`, no olvidar:**
+También en la app: Ajustes → Cuánto ocupa (`aceClear` en `index.html`).
 
-- En «Ajustes → Cuánto ocupa», nombrar el minijuego y añadir «Borrar datos de Acertijos»: la caché `lcg-acertijos` y `localStorage['lcg-acertijos-v1']`. El botón actual de imágenes solo borra `lcg-img` y no toca las del minijuego.
-- Las notas de privacidad ya mencionan wsrv.nl, pero solo para tarjetas: ampliarlo.
+## Copia de seguridad y Dropbox
+
+- `localStorage['lcg-acertijos-v1']` = `{p,o,z}`. `p[id]={b,r,w,d,t}`, con `t` = hora de la última respuesta (los registros anteriores a la 4.2 no la tienen); `z` = hora del último borrado; `o` = opciones, que son de cada dispositivo y no se copian.
+- La copia y Dropbox llevan el campo `ace:{p,z}`. `aceMerge` se queda, pregunta a pregunta, con la respuesta más reciente y descarta lo anterior a `z`. Las copias sin `ace` no tocan el progreso.
+- `acertijos.html` no sincroniza: lo hace la app al volver a ella.
 
 ## Tercera tanda de preguntas de libros (30/12/2026)
 
