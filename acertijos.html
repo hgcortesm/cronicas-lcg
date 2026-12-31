@@ -331,8 +331,8 @@ const today=()=>{const d=new Date;return Math.floor((d-d.getTimezoneOffset()*6e4
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 
 // ===== Temas y apartados
-const TEMAS={juego:{n:'Juego de cartas',d:'Reglas, héroes y cartas de Jugador.',c:{reg:'Reglas',her:'Héroes',car:'Cartas'}},
- libros:{n:'Obra de Tolkien',d:'Los libros, sus personajes y objetos.',c:{h:'El Hobbit',r:'El Señor de los Anillos',s:'El Silmarillion',a:'Apéndices y Cuentos inconclusos'}}};
+const TEMAS={juego:{n:'Juego de cartas',d:'Reglas, héroes, cartas e ilustraciones.',c:{reg:'Reglas',her:'Héroes',car:'Cartas'}},
+ libros:{n:'Obra de Tolkien',d:'Preguntas sobre las historias de los libros.',c:{h:'El Hobbit',r:'El Señor de los Anillos',s:'El Silmarillion',a:'Apéndices y Cuentos inconclusos'}}};
 const CAT={...TEMAS.juego.c,...TEMAS.libros.c},LV={1:'Fácil',2:'Media',3:'Difícil'};
 const SPN={leadership:'Liderazgo',tactics:'Táctica',spirit:'Espíritu',lore:'Saber'};
 const KEY='lcg-acertijos-v1'; // {p: progreso por pregunta, o: opciones}
@@ -381,8 +381,9 @@ const litQ=q=>({id:q.id,t:'libros',c:q.b,l:q.l,mk(){const l=LIB.filter(e=>e.pics
  // La ilustración sale antes si solo acompaña, y después si delata la respuesta
  const b=mix(l.filter(e=>hits(e,q.q)&&!hits(e,opt)))[0],a=mix(l.filter(e=>hits(e,q.o[0])))[0]||b;
  return{q:q.q,o:mix(q.o),a:q.o[0],e:q.e,ref:q.ref,before:b&&{n:b.es,p:mix(b.pics).slice(0,4)},after:a&&a!==b?{n:a.es,p:mix(a.pics).slice(0,4)}:null}}});
-const litArt=e=>({id:e.id,t:'libros',c:e.b,l:FAM.has(e.n)?1:2,art:1,mk(){const ob=e.g==='objeto';
- return{img:1,q:ob?'¿Qué objeto es este?':'¿Quién es?',o:four(e.es,LIB.filter(x=>x!==e&&x.g===e.g).map(x=>x.es),LIB.filter(x=>x!==e&&(x.g==='objeto')===ob).map(x=>x.es)),a:e.es,e:e.who,ref:e.ref,before:{n:e.es,p:mix(e.pics).slice(0,4)}}}});
+// Reconocer ilustraciones es siempre del juego de cartas. Los héroes ya tienen la suya en heroQ; aquí, aliados y Vinculadas de LIB
+const libArt=e=>({id:e.id,t:'juego',c:'car',l:FAM.has(e.n)?1:2,art:1,mk(){const ty=e.pics[0].t,same=LIB.filter(x=>x!==e&&x.pics.some(p=>p.t===ty)&&x.g===e.g).map(x=>x.n);
+ return{img:1,q:ty==='attachment'?'¿Qué carta Vinculada es?':'¿Qué aliado es?',o:four(e.n,same,CAR.filter(c=>c.t===ty&&c.name!==e.n).map(c=>c.name)),a:e.n,e:(norm(e.n)===norm(e.es)?'':e.es+'. ')+e.who,ref:CAT[e.b]+' · '+e.ref,before:{n:e.n,p:mix(e.pics).slice(0,4)}}}});
 const rule=q=>({id:q.id,t:'juego',c:'reg',l:q.l,mk:()=>({q:q.q,o:mix(q.o),a:q.o[0],e:q.e,ref:'Glosario: '+q.ref})});
 const heroNames=(h,s)=>HER.filter(x=>x!==h&&(!s||x.v.some(v=>v.s===s))).map(x=>x.name);
 const heroQ=()=>HER.flatMap(h=>{const out=[],pics=h.v.map(v=>v.p).filter(Boolean),sp=[...new Set(h.v.map(v=>v.s))];
@@ -391,7 +392,7 @@ const heroQ=()=>HER.flatMap(h=>{const out=[],pics=h.v.map(v=>v.p).filter(Boolean
  h.v.forEach((v,i)=>{if(v.x.length>30)out.push({id:'ht-'+h.name+(i?'-'+v.s+i:''),t:'juego',c:'her',l:3,mk:()=>({q:'¿Qué héroe tiene esta capacidad?',tx:hide(v.x,h.name,'este héroe'),o:four(h.name,heroNames(h,v.s),heroNames(h)),a:h.name,e:SPN[v.s]?`Es su versión de ${SPN[v.s]}, con ${v.th} de Amenaza.`:`Su coste de Amenaza es ${v.th}.`,ref:v.pack,after:v.p?{n:h.name,p:[v.p]}:null})})});return out});
 const TN={ally:['¿Qué aliado tiene este texto?','este aliado'],attachment:['¿Qué carta Vinculada tiene este texto?','esta carta'],event:['¿Qué Evento tiene este texto?','esta carta']};
 const cardQ=c=>({id:'ct-'+c.code,t:'juego',c:'car',l:CAR.indexOf(c)<60?2:3,mk:()=>({q:TN[c.t][0],tx:hide(c.x,c.name,TN[c.t][1]),o:four(c.name,CAR.filter(x=>x!==c&&x.t===c.t&&x.s===c.s).map(x=>x.name),CAR.filter(x=>x!==c&&x.t===c.t).map(x=>x.name)),a:c.name,e:SPN[c.s]?`Es de ${SPN[c.s]} y está entre las más jugadas en los mazos de RingsDB.`:'Está entre las más jugadas en los mazos de RingsDB.',ref:c.pack,after:c.p?{n:c.name,p:[c.p]}:null})});
-let ALLN=0,ALLC=[];const every=()=>{const k=rdb+HER.length;if(ALLN!==k){ALLN=k;ALLC=[...BANK.map(litQ),...LIB.filter(e=>e.pics.length).map(litArt),...REGLAS.map(rule),...heroQ(),...CAR.filter(c=>c.x.length>25).map(cardQ)]}return ALLC};
+let ALLN=0,ALLC=[];const every=()=>{const k=rdb+HER.length;if(ALLN!==k){ALLN=k;ALLC=[...BANK.map(litQ),...LIB.filter(e=>e.pics.length&&!HER.some(h=>h.name===e.n)).map(libArt),...REGLAS.map(rule),...heroQ(),...CAR.filter(c=>c.x.length>25).map(cardQ)]}return ALLC};
 const pool=(o=O)=>every().filter(q=>o.t.includes(q.t)&&o.c.includes(q.c)&&o.l.includes(q.l));
 const misses=()=>every().filter(q=>P[q.id]?.b===0);
 

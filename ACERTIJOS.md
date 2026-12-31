@@ -9,8 +9,8 @@ Minijuego de preguntas de El Libro Rojo, en `acertijos.html`. Empezado el 30 de 
 - **Beta sin enlazar.** Está en librorojo.quest/acertijos.html con `noindex`. No se ha tocado `index.html`.
 - **Nombre provisional:** «Acertijos en las tinieblas», como el capítulo 5 de *El Hobbit*. Pendiente de confirmar.
 - Dos temas que se activan por separado o juntos (si están los dos, la ronda se reparte a medias):
-  - **Juego de cartas:** reglas, héroes y cartas de Jugador.
-  - **Obra de Tolkien:** los libros, y personajes y objetos por su ilustración.
+  - **Juego de cartas:** reglas, héroes, cartas y reconocer ilustraciones.
+  - **Obra de Tolkien:** solo los libros. Las ilustraciones acompañan, pero nunca se pregunta por ellas: son del juego, no canónicas (decisión 30/12/2026).
 
 ## De dónde salen las preguntas
 
