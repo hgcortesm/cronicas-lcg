@@ -17,7 +17,9 @@ Minijuego de preguntas de El Libro Rojo, en `acertijos.html`. Empezado el 30 de 
 - **Reglas** (`REGLAS`): escritas a mano a partir de `GLOSS`, de `index.html`. Si cambia el glosario, revisar.
 - **Héroes** (`heroQ`): se generan con la base de RingsDB: ilustración, esfera y capacidad, con el texto de `cartas-es.json` y el nombre tapado. Sin MotK ni ALeP.
 - **Cartas** (`cardQ`): las 160 más jugadas según `estadisticas.json`, por su texto en español.
-- **Libros** (`BANK`) y **personajes y objetos** (`LIB`): escritos a mano y **sin cotejar con los libros**. Hay que revisar datos, capítulos y nombres (traducción de Minotauro). En `LIB` solo entra lo que aparece en los libros, no lo inventado para el juego.
+- **Libros** (`BANK`) y **personajes y objetos** (`LIB`): escritos a mano. En `LIB` solo entra lo que aparece en los libros, no lo inventado para el juego.
+  - *El Señor de los Anillos* y sus Apéndices: cotejados con la traducción de Minotauro (30/12/2026). En nombres propios se usan las tildes habituales (Éowyn, Gríma, Sombragrís), que esa edición pone a medias.
+  - *El Hobbit*, *El Silmarillion* y *Cuentos inconclusos*: **sin cotejar todavía**.
 
 ## Cómo funciona
 
