@@ -19,7 +19,8 @@ Minijuego de preguntas de El Libro Rojo, en `acertijos.html`. Empezado el 30 de 
 - **Cartas** (`cardQ`): las 160 más jugadas según `estadisticas.json`, por su texto en español.
 - **Libros** (`BANK`) y **personajes y objetos** (`LIB`): escritos a mano. En `LIB` solo entra lo que aparece en los libros, no lo inventado para el juego.
   - *El Señor de los Anillos* y sus Apéndices: cotejados con la traducción de Minotauro (30/12/2026). En nombres propios se usan las tildes habituales (Éowyn, Gríma, Sombragrís), que esa edición pone a medias.
-  - *El Hobbit*, *El Silmarillion* y *Cuentos inconclusos*: **sin cotejar todavía**.
+  - *El Hobbit*, *El Silmarillion* y *Cuentos inconclusos*: cotejados el 30/12/2026. Al ejemplar de *El Hobbit* le falta el capítulo 14 («Fuego y agua»): la muerte de Smaug solo se comprobó por lo que cuentan los capítulos 15 y 17. Pendiente: la flecha negra (`h9`, `Black Arrow`) y el zorzal que avisa a Bardo (`h10`).
+  - Ojo: la espada de Bilbo es **Aguijón** en *El Hobbit* y **Dardo** en *El Señor de los Anillos*.
 
 ## Cómo funciona
 
@@ -30,6 +31,5 @@ Minijuego de preguntas de El Libro Rojo, en `acertijos.html`. Empezado el 30 de 
 ## Pendiente
 
 - Probar en el teléfono con RingsDB de verdad.
-- Revisar los textos con los libros en la mano.
 - Al integrarlo: enlace en `index.html`, progreso en la copia de seguridad y en Dropbox, ayuda, historial y número de versión.
 - En iPhone, la app instalada y Safari no comparten datos: lo jugado en la beta desde Safari no pasará a la app.
