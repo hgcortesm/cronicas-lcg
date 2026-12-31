@@ -1331,8 +1331,8 @@ const BANK=[
 ["a230","a",3,"Cuentos inconclusos, Las palantíri","¿Dónde estaba la mayor de las palantíri del Norte?",["En Amon Sûl","En Annúminas","En Elostirion","En Fornost"],"Se perdió con la de Annúminas cuando naufragó Arvedui."],
 ["a231","a",3,"Cuentos inconclusos, Los Drúedain","¿Qué nombre se daban a sí mismos los Drúedain?",["Drughu","Oghor-hai","Woses","Púkel"],"Los elfos lo adaptaron como Drû."],
 ["a232","a",3,"Cuentos inconclusos, Narn i Hîn Húrin","¿Qué hombre de Brethil perdió el valor y abandonó a Túrin antes de llegar a Glaurung?",["Dorlas","Hunthor","Brandir","Handir"],"Brandir lo mató después."]
-// El Señor de los Anillos va en tres apartados, según el volumen que dice la referencia
-].map(([id,b,l,ref,q,o,e])=>({id,b:b!=='r'?b:ref.startsWith('La Com')?'r1':ref.startsWith('Las Dos')?'r2':'r3',l,ref,q,o,e}));
+// El Señor de los Anillos va en tres volúmenes más los Apéndices, y Cuentos inconclusos aparte, según lo que dice la referencia
+].map(([id,b,l,ref,q,o,e])=>({id,b:b==='a'?(ref.startsWith('Cuentos')?'cu':ref.includes('prólogo')?'r1':'ap'):b!=='r'?b:ref.startsWith('La Com')?'r1':ref.startsWith('Las Dos')?'r2':'r3',l,ref,q,o,e}));
 
 // ---------- Personajes y objetos: [nombre en RingsDB, nombre en español, grupo, libro, referencia, quién o qué es, palabras que lo identifican]
 // Solo figuran los que aparecen en los libros; el juego de cartas inventa otros.
@@ -1709,8 +1709,8 @@ const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 
 // ===== Temas y apartados
 const TEMAS={juego:{n:'Juego de cartas',d:'Reglas, héroes, cartas, escenarios e ilustraciones.',c:{reg:'Reglas',her:'Héroes',car:'Cartas de jugador',esc:'Escenarios',ilu:'Adivina la ilustración'}},
- libros:{n:'Obra de Tolkien',d:'Preguntas sobre las historias de los libros.',c:{h:'El Hobbit',r1:'La Comunidad del Anillo',r2:'Las Dos Torres',r3:'El Retorno del Rey',s:'El Silmarillion',a:'Apéndices y Cuentos inconclusos'}}};
-const CAT={...TEMAS.juego.c,...TEMAS.libros.c,r:'El Señor de los Anillos'},LV={1:'Fácil',2:'Media',3:'Difícil'};
+ libros:{n:'Obra de Tolkien',d:'Preguntas sobre las historias de los libros.',c:{h:'El Hobbit',r1:'La Comunidad del Anillo',r2:'Las Dos Torres',r3:'El Retorno del Rey',ap:'Apéndices de El Señor de los Anillos',s:'El Silmarillion',cu:'Cuentos inconclusos'}}};
+const CAT={...TEMAS.juego.c,...TEMAS.libros.c,r:'El Señor de los Anillos',a:'Apéndices y otros textos'},LV={1:'Fácil',2:'Media',3:'Difícil'};
 const SPN={leadership:'Liderazgo',tactics:'Táctica',spirit:'Espíritu',lore:'Saber'};
 const KEY='lcg-acertijos-v1'; // {p: progreso por pregunta, o: opciones}
 let S={p:{},o:{}};try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
@@ -1719,6 +1719,8 @@ const O=S.o={t:['juego','libros'],c:Object.keys(CAT),l:[1,2,3],n:10,s:'todo',y:[
 if(!O.ilu){O.ilu=1;if(!O.c.includes('ilu'))O.c.push('ilu')}
 // El antiguo apartado único de El Señor de los Anillos pasa a ser tres
 if(!O.v3){O.v3=1;const i=O.c.indexOf('r');if(i>=0)O.c.splice(i,1,'r1','r2','r3')}
+// Apéndices y Cuentos inconclusos eran un solo apartado
+if(!O.v4){O.v4=1;const i=O.c.indexOf('a');if(i>=0)O.c.splice(i,1,'ap','cu')}
 if(!O.esc){O.esc=1;if(!O.c.includes('esc'))O.c.push('esc')}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{say('No se pudo guardar el progreso en este navegador.')}};
 let rdb='wait',tab='play',R=null,HER=[],CAR=[],HALL=[],CALL=[],ESN=ESCS;

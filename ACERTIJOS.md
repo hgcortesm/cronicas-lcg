@@ -57,3 +57,5 @@ Tras esta tanda había 639 preguntas de libros. Las nuevas se cotejaron buscando
 ## Quinta tanda: difícil (31/12/2026)
 
 271 preguntas de nivel 3 sobre linajes, fechas, lugares y nombres antiguos. Total de libros: 1232. Los nombres siguen la traducción de las ediciones consultadas (Pico Afilado, Dwimor, Multicolor).
+
+Los Apéndices (`ap`) y *Cuentos inconclusos* (`cu`) son apartados distintos, sacados de la referencia; los ids siguen siendo `a…`.
