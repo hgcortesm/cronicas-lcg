@@ -76,6 +76,7 @@ section{display:grid;gap:18px}
 .li{display:grid;padding:0;margin:0;list-style:none}.li li{border-top:1px solid var(--line);padding:12px 0}
 button.dng{border-color:var(--red);color:var(--red)}button:disabled{opacity:.5}
 .stat{display:grid;gap:6px}.stat div:first-child{display:flex;justify-content:space-between;gap:12px}.stat .mut{white-space:nowrap}
+.stat span{flex:none;white-space:nowrap}.stat .rep{display:block;font-size:14px;margin-top:3px}
 @media(max-width:620px){.q.pic{grid-template-columns:minmax(0,1fr)}.q .art{max-width:270px;margin-inline:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -1467,7 +1468,7 @@ const REGLAS=[
 ['g22',2,'En secreto X','¿Con qué Amenaza funciona la palabra clave En secreto?',['20 o menos','25 o menos','30 o menos','15 o menos'],'Reduce el coste en X, y solo al jugar la carta desde la mano.'],
 ['g23',2,'Batalla','En una misión con Batalla, ¿qué valor cuentan los personajes asignados?',['El Ataque','La Defensa','La Voluntad','La Amenaza'],'Con Asedio se cuenta la Defensa.'],
 ['g24',2,'Asedio','En una misión con Asedio, ¿qué valor cuentan los personajes asignados?',['La Defensa','El Ataque','La Voluntad','Los puntos de impacto'],'Con Batalla se cuenta el Ataque.'],
-['g25',2,'Tiro con arco X','¿Cuándo se reparte el daño de Tiro con arco?',['Al empezar el Combate','Al revelar la carta','Al final de la ronda','Al asignar personajes'],'Los jugadores lo reparten entre sus personajes como quieran. Varias cartas se suman.'],
+['g25',2,'Tiro con arco X','¿Cuándo se reparte el daño de Tiro con arco?',['Al empezar el Combate','Al revelar la carta','Al final de la ronda','Al asignar personajes'],'Es una palabra clave de las cartas de encuentro (Archery), no de tus personajes. Los jugadores lo reparten entre sus personajes como quieran. Varias cartas se suman.'],
 ['g26',2,'Robar una nueva mano inicial','¿Cuántas cartas forman la mano inicial?',['6','5','7','8'],'Puedes devolverlas una vez, barajar y robar otras 6. Te quedas con la segunda mano.'],
 ['g27',2,'Robar cartas','¿Cuál es el tamaño máximo de la mano?',['No hay máximo','8 cartas','10 cartas','12 cartas'],'Tampoco hay límite de robo.'],
 ['g28',2,'Correspondencia de recursos','¿Necesitas un héroe de la esfera para jugar una carta que cuesta 0?',['Sí, salvo que sea neutral','No, por no costar nada','Solo si es un aliado','Solo si es única'],'Hace falta correspondencia aunque no se gaste ningún recurso.'],
@@ -1527,7 +1528,7 @@ const REGLAS=[
 ["g81",2,"Rasgos","¿Qué hace por sí solo un rasgo como Enano o Gondor?",["Nada, solo lo usan otras cartas","Da 1 de Ataque","Da recursos de su esfera","Reduce el coste"],"Aparecen en negrita y cursiva encima del texto."],
 ["g82",2,"Buscar","¿Qué haces con tu mazo después de buscar en él?",["Barajarlo","Dejarlo en el mismo orden","Darle la vuelta","Descartar la primera carta"],"Una pila de descartes, en cambio, no se baraja ni se reordena."],
 ["g83",2,"Varios defensores","Si dos personajes defienden el mismo ataque, ¿quién recibe el daño?",["Uno solo de ellos, todo","La mitad cada uno","El que tenga más Defensa","El héroe siempre"],"Sus Defensas sí se suman."],
-["g84",2,"Tiro con arco","Hay dos cartas con Tiro con arco 2 en juego. ¿Cuánto daño repartís?",["4","2","1","8"],"Los valores de varias cartas se suman."],
+["g84",2,"Tiro con arco","Hay dos cartas con Tiro con arco 2 en juego. ¿Cuánto daño repartís?",["4","2","1","8"],"Es una palabra clave de las cartas de encuentro (Archery). Los valores de varias cartas se suman."],
 ["g85",2,"Fichas de Progreso","Vuestra Voluntad es 9 y la Amenaza del área es 6. ¿Cuánto progreso ponéis?",["3","9","6","15"],"Se pone la diferencia, primero en el Lugar activo."],
 ["g86",2,"Fuerza de Voluntad","Vuestra Voluntad es 5 y la Amenaza del área es 8. ¿Qué pasa?",["Cada jugador sube 3 su Amenaza","Se retiran 3 de progreso","No pasa nada","Se revelan 3 cartas"],"Al fracasar, cada jugador sube la diferencia completa."],
 ["g87",2,"Fuerza de Voluntad","¿Qué ocurre si la Voluntad y la Amenaza empatan?",["Ni progreso ni subida de Amenaza","Ganáis 1 de progreso","Sube 1 la Amenaza","Se repite la fase"],"No cuenta como éxito, porque hay que superar la Amenaza."],
@@ -1876,7 +1877,7 @@ $('play').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{k,v,
 
 // ===== Progreso
 const drawProg=()=>{const v=Object.values(P),r=v.reduce((a,p)=>a+p.r,0),w=v.reduce((a,p)=>a+p.w,0),all=every();
- $('prog').innerHTML=`<div><p class="score">${r+w?Math.round(r/(r+w)*100)+' %':'0'}</p><h2 style="margin-top:8px">${r+w?`de aciertos en ${r+w} respuestas`:'respuestas todavía'}</h2><p class="mut" style="margin-top:6px">Cada pregunta cuenta en cuanto la aciertas. Si la fallas, se descuenta y vuelve en las próximas rondas. El progreso se guarda en este dispositivo y va en la copia de seguridad de El Libro Rojo (y en Dropbox, si lo usas).</p></div>${Object.values(TEMAS).map(t=>`<div class="card"><h2>${t.n}</h2>${Object.entries(t.c).map(([k,n])=>{const l=all.filter(q=>q.c===k),m=l.filter(q=>P[q.id]?.b>0).length;return`<div class="stat"><div><b>${n}</b><span class="mut">${l.length?`${m} de ${l.length}`:'Sin cartas cargadas'}</span></div><div class="bar"><i style="width:${l.length?m/l.length*100:0}%"></i></div></div>`}).join('')}</div>`).join('')}
+ $('prog').innerHTML=`<div><p class="score">${r+w?Math.round(r/(r+w)*100)+' %':'0'}</p><h2 style="margin-top:8px">${r+w?`de aciertos en ${r+w} respuestas`:'respuestas todavía'}</h2><p class="mut" style="margin-top:6px">Cada pregunta cuenta en cuanto la aciertas. Si la fallas, se descuenta y vuelve en las próximas rondas. El progreso se guarda en este dispositivo y va en la copia de seguridad de El Libro Rojo (y en Dropbox, si lo usas).</p></div>${Object.values(TEMAS).map(t=>`<div class="card"><h2>${t.n}</h2>${Object.entries(t.c).map(([k,n])=>{const l=all.filter(q=>q.c===k),m=l.filter(q=>P[q.id]?.b>0).length,f=l.filter(q=>P[q.id]&&!P[q.id].b).length;return`<div class="stat"><div><b>${n}</b><span class="mut">${l.length?`${m} de ${l.length}`:'Sin cartas cargadas'}</span></div><div class="bar"><i style="width:${l.length?m/l.length*100:0}%"></i></div>${f?`<span class="mut rep">${f} por repasar</span>`:''}</div>`}).join('')}</div>`).join('')}
  <div class="card"><h2>Ilustraciones sin conexión</h2><p class="mut" id="dst">Se guardan solas a medida que juegas.</p><div class="bar" id="dbar" hidden><i></i></div><div class="go"><button id="dl" ${rdb==='ok'?'':'disabled'}>Descargar ilustraciones</button><button id="dx">Borrar ilustraciones</button></div></div>
  <div class="card"><h2>Borrar progreso</h2><p class="mut">Borra tus aciertos, fallos y repasos. No toca partidas, campañas ni mazos.</p><div class="go"><button id="px" class="dng" ${v.length?'':'disabled'}>Borrar progreso</button></div></div>`;dState()};
 // Descarga opcional: las ilustraciones de las cartas que entran ahora mismo, y las de los libros
