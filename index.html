@@ -1143,7 +1143,9 @@ function turnForm(){
   <p class="sub">Al elegir un mazo, la amenaza se pone en su amenaza inicial.</p><label for="tel">Límite de eliminación por amenaza</label><input id="tel" name="tel" type="number" inputmode="numeric" placeholder="${DIRE.has(T.scn)?'99 (Dire)':'50'}" value="${esc(T.elim||'')}"><p class="sub">Déjalo vacío para usar el normal: 50, o 99 en escenarios con la palabra clave Dire. Cámbialo si un escenario o una carta lo modifica.</p>${foot}`,'turn');
 }
 const RDB='https://ringsdb.com';let CARDDB=null;
-async function cardsDB(fresh){if(CARDDB&&!fresh)return CARDDB;const r=await fetch(RDB+'/api/public/cards/',fresh?{cache:'reload'}:{});if(!r.ok)throw new Error('cards');const a=await r.json();CARDDB=new Map(a.map(c=>[c.code,c]));try{localStorage.setItem('lcg-cardsAt',String(Date.now()))}catch(e){}return CARDDB}
+// Nombres impresos en español, para buscar héroes en los dos idiomas
+let NES=null;const nomEs=c=>NES&&NES[c.name]||'';async function nesLoad(){if(!NES)try{const r=await fetch('nombres-es.json');NES=r.ok?await r.json():null}catch(e){}}
+async function cardsDB(fresh){if(CARDDB&&!fresh)return CARDDB;const r=await fetch(RDB+'/api/public/cards/',fresh?{cache:'reload'}:{});if(!r.ok)throw new Error('cards');const a=await r.json();await nesLoad();CARDDB=new Map(a.map(c=>[c.code,c]));try{localStorage.setItem('lcg-cardsAt',String(Date.now()))}catch(e){}return CARDDB}
 setTimeout(async()=>{try{if(!navigator.onLine)return;let have=false;try{have=!!(window.caches&&await caches.match(RDB+'/api/public/cards/'))}catch(e){}if(!have||Date.now()-(+localStorage.getItem('lcg-cardsAt')||0)>7*864e5)cardsDB(true).catch(()=>{})}catch(e){}},6000);
 const CTYP={hero:'Héroe',ally:'Aliado',attachment:'Vinculada',event:'Evento','player-side-quest':'Misión secundaria',contract:'Contrato',treasure:'Tesoro'};
 const CTOK={willpower:'Willpower',attack:'Attack',defense:'Defense',threat:'Threat',health:'Hit points',unique:'Unique'};
@@ -1218,10 +1220,10 @@ function heroCode(h){if(h.code)return h.code;if(!CARDDB)return'';const c=findHer
 const normN=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 let HEROIX=null;const HEROFIND=new Map();
-function heroIndex(){if(HEROIX||!CARDDB)return HEROIX||[];const seen=new Set();HEROIX=[];for(const c of CARDDB.values()){if(c.type_code!=='hero')continue;const k=c.name+'|'+c.sphere_code;if(seen.has(k))continue;seen.add(k);HEROIX.push({c,n:normN(c.name)})}return HEROIX}
+function heroIndex(){if(HEROIX||!CARDDB)return HEROIX||[];const seen=new Set();HEROIX=[];for(const c of CARDDB.values()){if(c.type_code!=='hero')continue;const k=c.name+'|'+c.sphere_code;if(seen.has(k))continue;seen.add(k);HEROIX.push({c,n:normN(c.name)});if(nomEs(c))HEROIX.push({c,n:normN(nomEs(c))})}return HEROIX}
 function searchHeroes(q,max=8){const n=normN(q);if(!n)return[];const ix=heroIndex();const out=[];
   for(const h of ix){let sc=null;if(h.n===n)sc=0;else if(h.n.startsWith(n))sc=1;else if(h.n.includes(n))sc=2;else{const w=h.n.split(' ');const d=Math.min(lev(n,h.n),...w.map(x=>lev(n,x)));if(d<=Math.max(1,Math.floor(n.length/4)))sc=3+d}
-    if(sc!=null)out.push([sc,h.c])}
+    if(sc!=null){const y=out.find(o=>o[1]===h.c);if(y)y[0]=Math.min(y[0],sc);else out.push([sc,h.c])}}
   return out.sort((a,b)=>a[0]-b[0]||a[1].name.localeCompare(b[1].name)).slice(0,max).map(x=>x[1])}
 function findHero(name,sphere){const k=normN(name)+'|'+(sphere||'');if(HEROFIND.has(k))return HEROFIND.get(k);if(!CARDDB)return null;
   const r=searchHeroes(name,20);const best=r.length?(r.filter(c=>normN(c.name)===normN(r[0].name)).find(c=>!sphere||c.sphere_code===sphere)||r[0]):null;HEROFIND.set(k,best);return best}
@@ -1241,7 +1243,7 @@ function dhResults(){const q=$('#hq')?.value||'',box=$('#hres');if(!box)return;
   if(!q.trim()){box.innerHTML='';return}
   if(!CARDDB){box.innerHTML='<p class="mut">Cargando cartas de RingsDB…</p>';cardsDB().then(dhResults).catch(()=>{box.innerHTML='<p class="loss">Sin conexión: no puedo buscar héroes ahora.</p>'});return}
   const r=searchHeroes(q);
-  box.innerHTML=r.length?r.map(c=>`<button type="button" class="hres" data-act="dh-pick" data-code="${esc(c.code)}"><span class="ph2" style="--sp:${SPH[c.sphere_code]||'var(--line)'};background-image:url('${esc(cardImg(c))}')"></span><span><b>${esc(c.name)}</b><br><span class="mut">${esc(c.sphere_name||c.sphere_code||'')} · amenaza ${esc(c.threat??'?')}${c.pack_name?' · '+esc(c.pack_name):''}</span></span></button>`).join(''):'<p class="mut">Ningún héroe se parece a eso.</p>'}
+  box.innerHTML=r.length?r.map(c=>`<button type="button" class="hres" data-act="dh-pick" data-code="${esc(c.code)}"><span class="ph2" style="--sp:${SPH[c.sphere_code]||'var(--line)'};background-image:url('${esc(cardImg(c))}')"></span><span><b>${esc(c.name)}</b><br><span class="mut">${nomEs(c)?esc(nomEs(c))+' · ':''}${esc(c.sphere_name||c.sphere_code||'')} · amenaza ${esc(c.threat??'?')}${c.pack_name?' · '+esc(c.pack_name):''}</span></span></button>`).join(''):'<p class="mut">Ningún héroe se parece a eso.</p>'}
 let heroLookup=false;
 function heroPortraits(d,dead,still,pick,act){
   const hs=d.heroes&&d.heroes.length?d.heroes:splitH(d.heroesText).map(n=>({name:n}));if(!hs.length)return'';
@@ -1292,8 +1294,9 @@ function editCustom(type,name,to,toType){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='4.2.1';
+const APP_VERSION='4.2.2';
 const CHANGELOG=[
+["4.2.2", "01/01/2027", ["Constructor de mazos: ya puedes buscar las cartas y los héroes por su nombre en español o en inglés. Los nombres en español son los de las cartas impresas y aparecen también en los resultados y en la ficha de cada carta.", "Al editar los héroes de un mazo también vale el nombre en español.", "El botón de Acertijos y las pestañas siguen los colores del tema."]],
 ["4.2.1", "01/01/2027", ["Acertijos: 118 preguntas nuevas de reglas, sacadas del FAQ oficial. Cada una lleva su número para consultarla en el FAQ de la app.", "Acertijos: cada tema muestra cuántas preguntas te quedan sin contestar, y Progreso, cuántas tienes por repasar en cada apartado.", "Acertijos: corregidas las ilustraciones de Sméagol y Osbera, y la de los aliados ya no delata su esfera."]],
 ["4.2", "31/12/2026", ["Nuevo minijuego: Acertijos en las tinieblas, un rato de trivia para cuando no puedas sentarte a jugar. Se abre desde la cabecera. Tiene más de 4.600 preguntas, sobre el juego de cartas (reglas, héroes, cartas, escenarios e ilustraciones) y sobre la obra de Tolkien (El Hobbit, El Señor de los Anillos y sus Apéndices, El Silmarillion y Cuentos inconclusos). Eliges temas, libros, ciclos y dificultad.", "Acertijos: las preguntas falladas vuelven primero y cada una cuenta en cuanto la aciertas. Tu progreso va en la copia de seguridad y en Dropbox, y se puede jugar sin conexión.", "Ajustes: en «Cuánto ocupa» puedes borrar las ilustraciones y el progreso de Acertijos.", "Cabecera más ligera: el nombre del juego aparece ahora justo debajo del título."]],
 ["4.1.1", "30/12/2026", ["Constructor: al terminar de ver las cartas, la app dice cómo seguir: decidir las de «Quizás», ver las que no tienen sinergia, recuperar las descartadas o cambiar los filtros. En Arquetipo también se pueden recuperar las descartadas.", "Constructor: «Copiar y abrir RingsDB» copia el mazo y abre la página de importación en un solo toque; allí solo hay que pegarlo.", "Notas en los mazos: escríbelas en el constructor (en Lista) o en «Nombre y datos», y léelas o cámbialas en Jugar.", "Todas las cartas en grande se pasan igual: la carta sigue el dedo, hay flechas a los lados y se detiene en la primera y en la última.", "Constructor: «Ver galería» en Lista muestra el mazo en imágenes, en mosaico o de una en una, sin tener que guardarlo antes."]],
@@ -2097,7 +2100,7 @@ function deckForm(d){
   <label for="dn">Nombre del mazo</label><input id="dn" name="name" value="${esc(d.name)}">
   <label for="dno">Notas <span class="mut" style="font-weight:400">(opcional)</span></label><textarea id="dno" name="notes" style="min-height:84px" placeholder="Qué buscar en la mano inicial, cómo se juega, qué cambiar según el escenario…">${esc(d.notes||'')}</textarea>
   <label for="hq">Héroes</label><div id="hpick"></div><p class="sub" id="hqtip" style="margin:4px 0 6px"></p>
-  <input id="hq" type="search" placeholder="Buscar héroe (vale con parte del nombre)…" autocomplete="off"><div id="hres"></div><div id="dhpen"></div>
+  <input id="hq" type="search" placeholder="Buscar héroe, en español o en inglés…" autocomplete="off"><div id="hres"></div><div id="dhpen"></div>
   <input id="dh" name="heroesText" type="hidden" value="${esc(d.heroesText||(d.heroes||[]).map(h=>h.name).join(', '))}">
   <p class="sub" style="margin:6px 0 0">Para sustituir a un héroe caído, toca su retrato y busca el nuevo. Ojo: «Actualizar» desde RingsDB volvería a poner los héroes de allí.</p>
   <label for="dt">Lista de cartas</label><textarea id="dt" name="listText" style="min-height:140px" placeholder="Pega aquí la exportación del mazo de RingsDB (texto o Markdown), por ejemplo:&#10;Hero (3)&#10;1x Aragorn (Core Set)&#10;Ally (20)&#10;3x Gandalf (Core Set)">${esc(d.listText)}</textarea>

@@ -34,7 +34,7 @@ Documento de arranque para desarrollar el constructor de mazos **en un chat apar
 - **Empezar por el arquetipo:** sin héroes, la pestaña Arquetipo enseña todos; al elegir uno, en Héroes salen primero los que encajan (`heroFit`, `D.guia`), empezando por los que lo potencian.
 - **Arquetipos de estrategia** (`STR`), además de los de rasgo: En secreto, Valor, Maldito, Pila de descartes, Daño directo, Trampas, Ataque al área de preparación, Misiones secundarias, Zona de victoria, Aguantar y curar, Entrar y salir del juego, Un héroe bien equipado, Control de Encuentros, Exploración de lugares, Apoyo a distancia y Una sola esfera. Cada uno tiene una regla para héroes y otra para cartas. Puntos de partida: la categoría Mechanics de Vision of the Palantir y el texto de las cartas. **Por revisar (Hernán):** los resúmenes.
 - **Contratos** (decisión de Hernán, 29/12/2026): se pueden añadir, pero la app no valida sus reglas; lo dice en la ficha y en Lista, y los avisos siguen siendo los de un mazo normal.
-- **Buscador** (`qDlg`, lupa en Cartas y botón en Lista): nombre en inglés, rasgo, texto en español, tipo y coste; añade copias sin salir.
+- **Buscador** (`qDlg`, lupa en Cartas y botón en Lista): nombre en español o en inglés, rasgo, texto en español, tipo y coste; añade copias sin salir.
 - **Equilibrio** (`equilibrio`, `habitual`, `EJES`): gráfica radial de cartas por función (`fns`). Cada eje se mide contra lo habitual en mazos con esos héroes, estimado con `estadisticas.json`; lo habitual cae a media distancia.
 - **Compartir como imagen:** guarda y abre `index.html#carta=ID`, que muestra la «Carta del mazo».
 - **Descartado:** «qué te falta comprar» (el juego está descontinuado).
@@ -136,7 +136,7 @@ Array de ids de producto (por ejemplo `core`, ids de ciclos y expansiones, `alep
 ### Cartas
 - Base de cartas: `https://ringsdb.com/api/public/cards/` (CORS abierto). El service worker la guarda en la caché `lcg-data`; la app la refresca cada semana. Campos útiles: `code`, `name`, `type_code`, `sphere_code`, `traits`, `text`, `cost`, `threat`, `willpower`, `attack`, `defense`, `health`, `pack_code`, `pack_name`, `is_unique`, `deck_limit`, `imagesrc`.
 - Imagen: `https://ringsdb.com` + `imagesrc`, o `https://ringsdb.com/bundles/cards/{code}.png`. El service worker las guarda en la caché `lcg-img`.
-- Textos en español: `cartas-es.json`, `{code: [rasgos, texto]}` (1315 cartas). Nombres de carta en inglés; la traducción es no oficial, hecha por The HAVEN, con enlace para reportar errores.
+- Textos en español: `cartas-es.json`, `{code: [rasgos, texto]}` (1315 cartas). Nombres de carta en español en `nombres-es.json`, `{nombre en inglés: nombre impreso}` (781; solo los que cambian), leídos uno a uno de las cartas impresas con `herramientas/nombres.html`; faltan las que no tienen imagen en español, como las de The Brandywine Pursuit. La app los usa para buscar y como segunda línea: el nombre principal sigue en inglés. La traducción de los textos es no oficial, hecha por The HAVEN, con enlace para reportar errores.
 - Esferas: colores `{leadership:'#8a4fb0', tactics:'#c0392b', spirit:'#2a83c9', lore:'#3a9a46', neutral:'#8a8a8a', baggins:'#d4a82a', fellowship:'#e08a2e'}`; iconos con textura en `esferas/{liderazgo|tactica|espiritu|saber|neutral|bolson|comunidad}.png` (usarlos sin teñir).
 - Icono de amenaza: el de la app (`iconos/`), o el personalizado del usuario.
 
