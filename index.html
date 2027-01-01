@@ -632,7 +632,7 @@ const campGames=cid=>gamesSorted().filter(g=>g.campaignId===cid).reverse();
 function heroChips(p,deadSet){
   const d=p.deckId&&S.decks[p.deckId];
   const list=d&&d.heroes&&d.heroes.length?d.heroes:splitH(p.heroes).map(n=>({name:n}));
-  return list.map(h=>`<span class="chip${deadSet&&deadSet.has((h.name||'').toLowerCase())?' dead':''}" style="--sp:${SPH[h.sphere]||'transparent'}">${esc(h.name)}${h.threat!=null?`<small>${esc(h.threat)}</small>`:''}</span>`).join('');
+  return list.map(h=>`<span class="chip${deadSet&&deadSet.has((h.name||'').toLowerCase())?' dead':''}" style="--sp:${SPH[h.sphere]||'transparent'}">${esc(nT(h.name))}${h.threat!=null?`<small>${esc(h.threat)}</small>`:''}</span>`).join('');
 }
 function deckHeroes(d){return d?(d.heroes&&d.heroes.length?d.heroes:splitH(d.heroesText).map(n=>({name:n}))):[]}
 function gameHeroes(p,g){
@@ -703,7 +703,7 @@ function campDetail(id){
   ${prod?(()=>{const nx=prod[1].find(x=>!done.has(x));return `<div class="card" style="margin-bottom:12px"><h4 class="mut" style="margin:0 0 6px">Ruta de la campaña</h4>${prod[1].some(x=>MPOS[x])?mapAll(prod[1].map(x=>({p:MPOS[x],c:done.has(x)?'won':x===nx?'foc':''})).filter(q=>q.p),true,'map-camp',`data-id="${esc(id)}"`):''}<div class="heroes">${prod[1].map(s=>`<span class="chip" style="--sp:${done.has(s)?'var(--moss)':s===nx?'var(--gold)':'var(--line)'}">${done.has(s)?'✓ ':''}${esc(esName(s)||s)}</span>`).join('')}</div>${nx?`<h4 style="margin:12px 0 0">Siguiente: ${esc(esName(nx)||nx)}</h4>${SDATA[nx]||ESD[nx]?sinfo(nx):''}<button class="pri" data-act="play-next" data-id="${esc(id)}" style="margin-top:10px;width:100%">Jugar el siguiente escenario</button>`:''}</div>`})():''}
   <div class="card">${playersBlock(c.players,c.fallen)||'<span class="mut">Sin jugadores anotados</span>'}</div>
   <h3 class="rsv">Reserva de campaña</h3><div class="sec" style="margin-top:6px">${[['boon','Ayudas'],['burden','Cargas']].map(([t,tt])=>{const l=cards.filter(x=>(x.type==='burden')===(t==='burden'));return `<div class="card"><h4>${tt}${t==='boon'?' (por jugador)':' (mazo de encuentros)'}</h4>${l.length?`<div class="clist">${l.map(x=>`<div>${cardTag(x)}${cardLnk(x)}${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}${x.from?`<span class="mut">· ${esc(esName(x.from)||x.from)}</span>`:''}</div>`).join('')}</div>`:'<p class="mut">Ninguna todavía</p>'}</div>`}).join('')}
-  ${box('Héroes caídos',c.fallen)}${box('Notas de campaña',[c.boons,c.burdens,c.notes].filter(Boolean).join('\n'))}</div>
+  ${box('Héroes caídos',nL(c.fallen||''))}${box('Notas de campaña',[c.boons,c.burdens,c.notes].filter(Boolean).join('\n'))}</div>
   ${(()=>{const list=prod?prod[1]:[...new Set(gs.map(g=>g.scenario).filter(Boolean))];if(!list.length)return'';const sn=c.snotes||{},withN=list.filter(x=>sn[x]),rest=list.filter(x=>!sn[x]);
     const row=x=>`<div class="snl"><div><b>${esc(esName(x)||x)}</b>${sn[x]?`<p>${esc(sn[x])}</p>`:''}</div><button class="snb" data-act="nt-open" data-scn="${esc(x)}" data-id="${esc(id)}" aria-label="${sn[x]?'Editar':'Añadir'} nota de ${esc(esName(x)||x)}">${sn[x]?'Editar':'Añadir nota'}</button></div>`;
     return `<h3 class="rsv">Notas por escenario</h3><div class="card" style="margin-top:6px">${withN.length?withN.map(row).join(''):'<p class="mut" style="margin:0 0 4px">Apunta lo que quieras recordar de cada escenario: decisiones, cartas peligrosas, qué mazo llevar. También desde Jugar con «Notas».</p>'}${rest.length?`<details${withN.length?'':' open'}><summary class="mut" style="cursor:pointer;margin-top:6px">${withN.length?'Añadir nota a otro escenario':'Escenarios'}</summary>${rest.map(row).join('')}</details>`:''}</div>`})()}
@@ -787,7 +787,7 @@ function parseList(t){
     const lk=rest.match(/\[([^\]]+)\]\((https:\/\/ringsdb\.com\/[^)\s]+)\)/);
     let name=lk?lk[1]:rest.replace(/_?\([^)]*\)_?\s*$/,'').replace(/[_*]/g,'');
     if(lk)url=lk[2];
-    name=name.trim();if(!name)continue;const it={n:+m[1],name,type:type||'other',url};
+    name=nEn(name.trim());if(!name)continue;const it={n:+m[1],name,type:type||'other',url};
     /* héroes: la esfera entre paréntesis distingue a los que se llaman igual */
     if(type==='hero'){const e=(rest.match(/\(([^)]*)\)_?\s*$/)||[])[1],k=e&&Object.keys(SPH_ES).find(x=>x===e.toLowerCase()||normN(SPH_ES[x])===normN(e));if(k)it.sphere=k}
     out.push(it);
@@ -802,7 +802,7 @@ function listHtml(list){
   if(!list||!list.length)return'';
   const total=list.filter(c=>c.type!=='side'&&c.type!=='hero').reduce((a,c)=>a+c.n,0);
   const groups=[...TYPES.map(t=>[t[0],t[1]]),['other','Otras']].map(([k,lab])=>{const cs=list.filter(c=>c.type===k);if(!cs.length)return'';
-    return `<h4 class="lt">${lab} (${cs.reduce((a,c)=>a+c.n,0)})</h4>${cs.map(c=>`<button class="lc" data-act="card" data-code="${esc(c.code||(c.url||'').split('/card/')[1]||'')}" data-name="${esc(c.name)}"><b>${esc(c.n)}×</b> ${esc(c.name)}</button>`).join('')}`}).join('');
+    return `<h4 class="lt">${lab} (${cs.reduce((a,c)=>a+c.n,0)})</h4>${cs.map(c=>`<button class="lc" data-act="card" data-code="${esc(c.code||(c.url||'').split('/card/')[1]||'')}" data-name="${esc(c.name)}"><b>${esc(c.n)}×</b> ${esc(nT(c.name))}</button>`).join('')}`}).join('');
   return `<details class="dl"><summary>Lista de cartas · ${total} en el mazo</summary>${groups}<p class="mut" style="margin:6px 0 0">Toca una carta para ver su imagen.</p></details>`;
 }
 const STEPS=[
@@ -940,7 +940,7 @@ function campSteps(c){const cards=campCards(c),pl=c.players||[];
   const li=a=>a.length?'<br>'+a.map(x=>'· '+cardLnk(x)+(x.player?` <span class="mut">→ ${esc(x.player)}</span>`:'')).join('<br>'):'';
   const plc=cards.filter(x=>x.player),enc=cards.filter(x=>!x.player&&x.type==='burden');
   return [
-  ['Campaña: comprueba los héroes','Cada jugador usa los héroes anotados en la campaña. Ninguno puede estar en la lista de héroes caídos'+(c.fallen?` (<b>${esc(c.fallen)}</b>)`:'')+'. Si un jugador cambia de héroe, voluntariamente o por uno caído, suma +1 a la penalización de amenaza por cada cambio.'],
+  ['Campaña: comprueba los héroes','Cada jugador usa los héroes anotados en la campaña. Ninguno puede estar en la lista de héroes caídos'+(c.fallen?` (<b>${esc(nL(c.fallen))}</b>)`:'')+'. Si un jugador cambia de héroe, voluntariamente o por uno caído, suma +1 a la penalización de amenaza por cada cambio.'],
   ['Campaña: amenaza inicial',`Cada jugador suma la penalización de amenaza de la campaña (<b>+${num(c.threatPenalty)}</b>) a su amenaza inicial. La app ya la incluye en la amenaza que ves arriba.`],
   ['Campaña: ayudas y cargas Permanentes','Vincula cada ayuda o carga con la palabra clave <b>Permanente</b> al héroe que la ganó. Si ese héroe cayó, retírala de la reserva de campaña. Las Permanentes no se pueden quitar del juego por ningún efecto.'],
   ['Campaña: cartas de Preparación','Pon en la mesa las ayudas y cargas que tengan la palabra clave <b>Preparación</b>, siguiendo lo que diga cada una.'],
@@ -949,7 +949,7 @@ function campSteps(c){const cards=campCards(c),pl=c.players||[];
   ['Campaña: modo experto (si lo jugáis)','Los héroes no se curan entre escenarios: pon a cada héroe el daño anotado al final del anterior. Por cada héroe que prefieras curar, +1 permanente a la amenaza inicial.']]}
 function startThreat(i){const p=T.pl[i];const d=p.deckId&&S.decks[p.deckId];const c=T.camp&&S.camps[T.camp];return (d&&d.threat?num(d.threat):num(p.threat))+(c?num(c.threatPenalty):0)}
 function nextScn(c){const r=c&&ROUTES.find(x=>x[0]===c.cycle);if(!r)return'';const done=new Set(campGames(c.id).filter(g=>g.result==='win').map(g=>g.scenario));return r[1].find(x=>!done.has(x))||''}
-function fallenSet(c){return new Set(splitH(c&&c.fallen||'').map(x=>normN(x)).filter(Boolean))}
+function fallenSet(c){return new Set(splitH(c&&c.fallen||'').map(x=>normN(nEn(x))).filter(Boolean))}
 function setCampT(id){T.camp=id;const c=S.camps[id];T.diff=(c&&c.diff)||'Normal';T.schk=[];if(c&&(c.players||[]).length){T.n=Math.min(4,c.players.length);T.th=!!c.twoHanded&&T.n===2;c.players.slice(0,4).forEach((p,i)=>{T.pl[i]={...T.pl[i],name:p.name||'',deckId:p.deckId||''}});T.first=Math.min(T.first,T.n-1)}const nx=nextScn(c);if(nx)T.scn=nx}
 const ICP={notas:'<path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/>',mapa:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',correo:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',guia:'<path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5z"/><path d="M12 6v14"/>',faq:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>',ayuda:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',victoria:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v3M8 21h8M9 21l1-4h4l1 4"/>',carta:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M12 10l1.5 3-1.5 3-1.5-3z"/>',foto:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',copiar:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/>',fallo:'<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 8v12M9 5l1.5 3M15 5l-1.5 3M3 12h4M17 12h4M4 7l3 2M20 7l-3 2M4 18l3-2M20 18l-3-2"/>',comentario:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',abandono:'<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',instalar:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3M11 18h2"/>',imagen:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 18l6-5 4 3 3-2 5 4"/>',documento:'<path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',musica:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'};
 const I=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
@@ -1037,8 +1037,8 @@ function offLine(){const ok=OFF?OFF.done>=OFF.total:!!localStorage.getItem('lcg-
   return `<li id="offst" class="${ok?'ok':'no'}"><span>${ok?'✓':'!'}</span>${txt}</li>`}
 function heroClash(){if(T.n<2)return'';const hs=[],al=[];
   T.pl.slice(0,T.n).forEach((p,i)=>{const d=p.deckId&&S.decks[p.deckId];if(!d)return;(d.heroes||[]).forEach(h=>hs.push({k:normN(h.name),n:h.name,i}));(d.list||[]).filter(x=>x.type==='ally').forEach(x=>al.push({k:normN(x.name),n:x.name,i}))});
-  const rep=[],seen=new Set();hs.forEach((a,x)=>hs.slice(x+1).forEach(b=>{if(a.k===b.k&&a.i!==b.i&&!seen.has(a.k)){seen.add(a.k);rep.push(`<b>${esc(a.n)}</b> está en los mazos de ${esc(tName(a.i))} y ${esc(tName(b.i))}`)}}));
-  const all=[],sa=new Set();al.forEach(a=>{const h=hs.find(h=>h.k===a.k);if(h&&!sa.has(a.k+a.i)){sa.add(a.k+a.i);all.push(`el aliado <b>${esc(a.n)}</b> de ${esc(tName(a.i))} no podrá entrar en juego mientras esté el héroe de ${esc(tName(h.i))}`)}});
+  const rep=[],seen=new Set();hs.forEach((a,x)=>hs.slice(x+1).forEach(b=>{if(a.k===b.k&&a.i!==b.i&&!seen.has(a.k)){seen.add(a.k);rep.push(`<b>${esc(nT(a.n))}</b> está en los mazos de ${esc(tName(a.i))} y ${esc(tName(b.i))}`)}}));
+  const all=[],sa=new Set();al.forEach(a=>{const h=hs.find(h=>h.k===a.k);if(h&&!sa.has(a.k+a.i)){sa.add(a.k+a.i);all.push(`el aliado <b>${esc(nT(a.n))}</b> de ${esc(tName(a.i))} no podrá entrar en juego mientras esté el héroe de ${esc(tName(h.i))}`)}});
   if(!rep.length&&!all.length)return'';
   return `<div class="sinfo" style="margin:0 0 12px;border:1px solid #c0392b;background:rgba(192,57,43,.13)"><b style="color:#c0392b">⚠ Héroes repetidos</b>${rep.length?`<p class="sub" style="margin:2px 0 0">${rep.join('; ')}. Dos jugadores no pueden llevar el mismo héroe (aunque sea de otra esfera): cambiad uno antes de empezar.</p>`:''}${all.length?`<p class="sub" style="margin:4px 0 0">Ojo: ${all.join('; ')}. Una carta única no puede estar en juego dos veces.</p>`:''}</div>`}
 function setupView(){
@@ -1055,7 +1055,7 @@ function setupView(){
     <label for="tc">Campaña</label><select id="tc" name="tcamp"><option value="">Partida suelta</option>${Object.values(S.camps).map(x=>`<option value="${esc(x.id)}"${T.camp===x.id?' selected':''}>${esc(x.name||'Sin nombre')}</option>`).join('')}</select>
     ${c?`<div class="sinfo"><b>Reserva de campaña</b>${cards.length?`<div class="clist" style="margin-top:6px">${cards.map(x=>`<div>${cardTag(x)}${cardLnk(x)}${x.player?`<span class="mut">→ ${esc(x.player)}</span>`:''}</div>`).join('')}</div>`:'<p class="mut" style="margin:4px 0 0">Sin ayudas ni cargas todavía.</p>'}<p style="margin:6px 0 0">Penalización de amenaza: <b>+${num(c.threatPenalty)}</b></p></div>`:''}
   </div>
-  ${(()=>{const fs=fallenSet(c);if(!fs.size)return'';const bad=[],badD=[];T.pl.slice(0,T.n).forEach((p,i)=>{const d=p.deckId&&S.decks[p.deckId];(d&&d.heroes||[]).forEach(h=>{if(fs.has(normN(h.name))){bad.push(`${h.name} (${tName(i)})`);badD.push(p.deckId)}})});return bad.length?`<div class="sinfo" style="margin:0 0 12px;border:1px solid #c0392b;background:rgba(192,57,43,.13)"><b style="color:#c0392b">⚠ Héroes caídos en esta campaña</b><p class="sub" style="margin:2px 0 0">${esc(bad.join(', '))} ${bad.length===1?'cayó':'cayeron'} en esta campaña y no ${bad.length===1?'puede':'pueden'} volver a usarse. Cámbia${bad.length===1?'lo':'los'} en el mazo: al guardar el cambio, la app te propone sumar +1 a la penalización de amenaza de la campaña por cada uno.</p><div class="bar" style="margin:8px 0 0">${[...new Set(badD)].map(id=>`<button type="button" data-act="edit-deck" data-id="${esc(id)}">Cambiar héroe en «${esc(S.decks[id].name||'mazo')}»</button>`).join('')}<button type="button" data-act="edit-camp" data-id="${esc(c.id)}">Editar campaña</button></div></div>`:''})()}
+  ${(()=>{const fs=fallenSet(c);if(!fs.size)return'';const bad=[],badD=[];T.pl.slice(0,T.n).forEach((p,i)=>{const d=p.deckId&&S.decks[p.deckId];(d&&d.heroes||[]).forEach(h=>{if(fs.has(normN(h.name))){bad.push(`${nT(h.name)} (${tName(i)})`);badD.push(p.deckId)}})});return bad.length?`<div class="sinfo" style="margin:0 0 12px;border:1px solid #c0392b;background:rgba(192,57,43,.13)"><b style="color:#c0392b">⚠ Héroes caídos en esta campaña</b><p class="sub" style="margin:2px 0 0">${esc(bad.join(', '))} ${bad.length===1?'cayó':'cayeron'} en esta campaña y no ${bad.length===1?'puede':'pueden'} volver a usarse. Cámbia${bad.length===1?'lo':'los'} en el mazo: al guardar el cambio, la app te propone sumar +1 a la penalización de amenaza de la campaña por cada uno.</p><div class="bar" style="margin:8px 0 0">${[...new Set(badD)].map(id=>`<button type="button" data-act="edit-deck" data-id="${esc(id)}">Cambiar héroe en «${esc(S.decks[id].name||'mazo')}»</button>`).join('')}<button type="button" data-act="edit-camp" data-id="${esc(c.id)}">Editar campaña</button></div></div>`:''})()}
   ${heroClash()}
   <div class="bar"><h2 style="font-size:20px">Jugadores</h2><button data-act="t-setup">Editar</button></div>
   <div class="card" style="margin-bottom:12px">${T.pl.slice(0,T.n).map((p,i)=>{const d=p.deckId&&S.decks[p.deckId];return `<div class="pdeck" style="border-left-color:${PCOL[i]}"><b>${i===T.first?FPT:''}${esc(tName(i))}</b>${d&&d.name!==tName(i)?` · <span class="mut">${esc(d.name)}</span>`:''}${d?`<div class="pprev">${heroPortraits(d,fallenSet(c))}</div>`:''}<span class="mut">Amenaza inicial: <b>${startThreat(i)}</b></span></div>`}).join('')}</div>
@@ -1144,7 +1144,11 @@ function turnForm(){
 }
 const RDB='https://ringsdb.com';let CARDDB=null;
 // Nombres impresos en español, para buscar héroes en los dos idiomas
-let NES=null;const nomEs=c=>(NES&&NES[c.name]||'').replace('~','');async function nesLoad(){if(!NES)try{const r=await fetch('nombres-es.json');NES=r.ok?await r.json():null}catch(e){}}
+let NES=null;const nomEs=c=>(NES&&NES[c.name]||'').replace('~','');
+// Idioma de los nombres de carta (lcg-nom: es | en). Los datos se guardan siempre con el nombre en inglés, como en RingsDB: nT solo cambia lo que se ve; nEn hace el camino contrario
+const nomGet=()=>{try{return localStorage.getItem('lcg-nom')||'es'}catch(e){return'es'}};let NOM=nomGet(),NREV=null;
+const nT=n=>{const k=String(n||'');if(NOM!=='es'||!NES)return k;const m=k.match(/^(\(MotK\)\s*)?([^]*)$/),v=NES[m[2]];return v?(m[1]||'')+v.replace('~',''):k},nL=s=>splitH(s).map(nT).join(', ');
+const nEn=n=>{if(!NES)return n;if(!NREV){NREV={};for(const k in NES){const v=normN(NES[k]);NREV[v]=v in NREV?'':k}}const m=String(n||'').match(/^(\(MotK\)\s*)?([^]*)$/),v=NREV[normN(m[2])];return v?(m[1]||'')+v:n},nS=n=>{const t=NES&&NES[n];return !t?'':NOM==='es'?n+(t[0]==='~'?' · nombre en español no oficial':''):t.replace('~','')+(t[0]==='~'?' (nombre no oficial)':'')};async function nesLoad(){if(!NES)try{const r=await fetch('nombres-es.json');NES=r.ok?await r.json():null}catch(e){}}
 async function cardsDB(fresh){if(CARDDB&&!fresh)return CARDDB;const r=await fetch(RDB+'/api/public/cards/',fresh?{cache:'reload'}:{});if(!r.ok)throw new Error('cards');const a=await r.json();await nesLoad();CARDDB=new Map(a.map(c=>[c.code,c]));try{localStorage.setItem('lcg-cardsAt',String(Date.now()))}catch(e){}return CARDDB}
 setTimeout(async()=>{try{if(!navigator.onLine)return;let have=false;try{have=!!(window.caches&&await caches.match(RDB+'/api/public/cards/'))}catch(e){}if(!have||Date.now()-(+localStorage.getItem('lcg-cardsAt')||0)>7*864e5)cardsDB(true).catch(()=>{})}catch(e){}},6000);
 const CTYP={hero:'Héroe',ally:'Aliado',attachment:'Vinculada',event:'Evento','player-side-quest':'Misión secundaria',contract:'Contrato',treasure:'Tesoro'};
@@ -1156,7 +1160,7 @@ function cardTextHtml(c,es){const t=x=>esc(String(x||'')).replace(/&lt;(\/?)(b|i
   const body=b=>`${b.traits?`<p class="ctr">${esc(b.traits)}</p>`:''}${b.text?`<p>${t(b.text)}</p>`:''}`;
   const enB=body({traits:c.traits,text:c.text})+(c.flavor?`<p class="cfl">${t(c.flavor)}</p>`:'');
   const mail=`mailto:haven.of.outcast@gmail.com?subject=${encodeURIComponent('Error en la traducción: '+c.name+' ('+c.code+')')}`;
-  return `<div class="ctxt"><div class="cth">${c.sphere_code?sphIco(c.sphere_code,'ctsp'):''}<div><b>${c.is_unique?'<span class="mut">✦</span> ':''}${esc(c.name)}</b><div class="mut">${esc([CTYP[c.type_code]||c.type_name,SPH_ES[c.sphere_code]||c.sphere_name].filter(Boolean).join(' · '))}</div></div></div>${st?`<div class="cst">${st}</div>`:''}${tr?`<div class="ctes">${body({traits:tr[0],text:tr[1]})}</div><details class="cten"><summary>Ver original en inglés</summary>${enB}</details><p class="ctnote">Traducción no oficial hecha por The HAVEN. Si ves un error, <a href="${mail}">repórtalo</a>.</p>`:enB}<p class="mut" style="font-size:13px;margin:6px 0 0">${tr?'Original de RingsDB':'Texto de RingsDB, en inglés'}${c.pack_name?' · '+esc(c.pack_name):''}. Se muestra porque la imagen no está disponible${navigator.onLine?'':' sin conexión'}.</p></div>`}
+  return `<div class="ctxt"><div class="cth">${c.sphere_code?sphIco(c.sphere_code,'ctsp'):''}<div><b>${c.is_unique?'<span class="mut">✦</span> ':''}${esc(nT(c.name))}</b><div class="mut">${esc([CTYP[c.type_code]||c.type_name,SPH_ES[c.sphere_code]||c.sphere_name].filter(Boolean).join(' · '))}</div></div></div>${st?`<div class="cst">${st}</div>`:''}${tr?`<div class="ctes">${body({traits:tr[0],text:tr[1]})}</div><details class="cten"><summary>Ver original en inglés</summary>${enB}</details><p class="ctnote">Traducción no oficial hecha por The HAVEN. Si ves un error, <a href="${mail}">repórtalo</a>.</p>`:enB}<p class="mut" style="font-size:13px;margin:6px 0 0">${tr?'Original de RingsDB':'Texto de RingsDB, en inglés'}${c.pack_name?' · '+esc(c.pack_name):''}. Se muestra porque la imagen no está disponible${navigator.onLine?'':' sin conexión'}.</p></div>`}
 const TMAP={hero:'hero',ally:'ally',attachment:'attachment',event:'event','player-side-quest':'quest',contract:'contract',treasure:'treasure'};
 async function importRDB(url){
   const m=(url||'').match(/ringsdb\.com\/(decklist|deck)\/view\/(\d+)/);if(!m)throw new Error('Enlace de RingsDB no válido.');
@@ -1188,7 +1192,7 @@ async function deckGal(id){const d=S.decks[id];if(!d)return;CVD=id;try{await car
   let el=$('#dg');if(!el){el=document.createElement('div');el.id='dg';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   let gi=0;const groups=[...new Set(CV.map(x=>x.g))];
   el.innerHTML=`<div class="dgh"><b>${esc(d.name||'Mazo')}</b><button data-act="dg-close" aria-label="Cerrar">✕</button></div><div class="dgb">${groups.map(g=>{const its=CV.map((x,i)=>[x,i]).filter(([x])=>x.g===g);
-    return `<h4>${esc(g)} (${its.reduce((a,[x])=>a+x.n,0)})</h4><div class="dgg">${its.map(([x,i])=>`<button class="dgc" data-act="cv-open" data-i="${i}" aria-label="${esc(x.name)}">${x.code?`<img loading="lazy" ${imgEs(cvEs(x),cvSrc(x),'this.remove()')} alt="">`:''}<span class="dgn">${esc(x.name)}</span>${x.n>1?`<span class="dgx">×${x.n}</span>`:''}</button>`).join('')}</div>`}).join('')}
+    return `<h4>${esc(g)} (${its.reduce((a,[x])=>a+x.n,0)})</h4><div class="dgg">${its.map(([x,i])=>`<button class="dgc" data-act="cv-open" data-i="${i}" aria-label="${esc(nT(x.name))}">${x.code?`<img loading="lazy" ${imgEs(cvEs(x),cvSrc(x),'this.remove()')} alt="">`:''}<span class="dgn">${esc(nT(x.name))}</span>${x.n>1?`<span class="dgx">×${x.n}</span>`:''}</button>`).join('')}</div>`}).join('')}
     <p class="mut" style="text-align:center;margin:14px 0 4px">Toca una carta para verla en grande y desliza para pasar a la siguiente.</p></div>`;
   el.hidden=false;el.scrollTop=0;document.body.style.overflow='hidden'}
 function cvText(img){const it=CV[+img.closest('.sc').dataset.k],c=CARDDB&&it&&CARDDB.get(it.code);
@@ -1200,14 +1204,14 @@ function dgClose(){const el=$('#dg');if(el)el.hidden=true;cvClose();document.bod
 /* deslizar.js: mismo gesto, flechas y tope que en el constructor */
 function verEn(id,cls,o){let el=$('#'+id);if(!el){el=document.createElement('div');el.id=id;el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.innerHTML=`<button class="lbx" data-act="${cls}-close" aria-label="Cerrar">✕</button><div class="vst"></div>`;document.body.appendChild(el);visor(el.querySelector('.vst'),o)}return el}
 const CVO={zoom:true,i:()=>CVI,fin:()=>CV.length-1,clave:i=>i,ir:(i,d)=>cvShow(i,d),pon(e,i,neu){if(!neu)return;const it=CV[i];
-  e.innerHTML=`<div class="cvw">${it.code?`<img draggable="false" ${imgEs(cvEs(it),cvSrc(it),"cvText(this)")} alt="${esc(it.name)}">`:`<p class="lbw">${esc(it.name)}<br><span class="sub">Sin imagen en RingsDB</span></p>`}<div class="lbc"><b>${esc(it.name)}</b>${it.n>1?` · ×${it.n}`:''}<div class="sub">${esc(it.g)} · ${i+1} de ${CV.length}</div>${it.code?`<a href="${RDB}/card/${esc(it.code)}" target="_blank" rel="noopener">Ver en RingsDB</a> <span class="sub">· en español si existe; si no, en inglés</span>`:''}</div></div>`}};
+  e.innerHTML=`<div class="cvw">${it.code?`<img draggable="false" ${imgEs(cvEs(it),cvSrc(it),"cvText(this)")} alt="${esc(nT(it.name))}">`:`<p class="lbw">${esc(nT(it.name))}<br><span class="sub">Sin imagen en RingsDB</span></p>`}<div class="lbc"><b>${esc(nT(it.name))}</b>${it.n>1?` · ×${it.n}`:''}<div class="sub">${esc(it.g)} · ${i+1} de ${CV.length}</div>${it.code?`<a href="${RDB}/card/${esc(it.code)}" target="_blank" rel="noopener">Ver en RingsDB</a> <span class="sub">· en español si existe; si no, en inglés</span>`:''}</div></div>`}};
 function cvShow(i,dir=0){if(i<0||i>=CV.length)return;CVI=i;const el=verEn('cv','cv',CVO),st=el.querySelector('.vst');if(!dir)st.innerHTML='';el.hidden=false;visorPinta(st,dir)}
 function cvClose(){const el=$('#cv');if(el)el.hidden=true}
 document.addEventListener('keydown',e=>{const el=$('#cv');if(el&&!el.hidden){if(e.key==='Escape')cvClose();else if(e.key==='ArrowRight')cvShow(CVI+1,1);else if(e.key==='ArrowLeft')cvShow(CVI-1,-1);return}const g=$('#dg');if(g&&!g.hidden&&e.key==='Escape')dgClose()});
 function cardImg(c){return c&&c.imagesrc?RDB+c.imagesrc:(c&&c.code?`${RDB}/bundles/cards/${c.code}.png`:'')}
 async function showCard(code,name){
   if(!code&&name&&CARDES.has(slugC(cBase(name)))){openSheet(`<h2>${esc(esCard(name))}</h2><div class="cimg"><img alt="${esc(esCard(name))}" src="campana/c-${slugC(cBase(name))}.jpg"><p class="mut">Carta en español (archivos de campaña liberados por FFG)</p></div><div class="foot"><button type="button" class="pri" data-act="close">Cerrar</button></div>`,'card');return}
-  openSheet(`<h2>${esc(name)}</h2><div class="cimg"><p class="mut">Cargando imagen…</p></div><div class="foot"><button type="button" class="pri" data-act="close">Cerrar</button></div>`,'card');
+  await nesLoad();openSheet(`<h2>${esc(nT(name))}</h2>${nS(name)?`<p class="mut" style="margin:6px 0 10px">${esc(nS(name))}</p>`:''}<div class="cimg"><p class="mut">Cargando imagen…</p></div><div class="foot"><button type="button" class="pri" data-act="close">Cerrar</button></div>`,'card');
   let c=null,fail=false;try{const db=await cardsDB();if(code)c=db.get(code);else{const k=normN(name),all=[...db.values()];c=all.find(x=>x.name===name)||all.find(x=>normN(x.name)===k)}}catch(e){fail=true}
   if(!c&&code)c={code,name};
   const box=$('.cimg');if(!box)return;
@@ -1231,19 +1235,19 @@ function findHero(name,sphere){const k=normN(name)+'|'+(sphere||'');if(HEROFIND.
 const DH={list:[],sel:null,pend:null};
 function dhRender(){const box=$('#hpick');if(!box)return;
   box.innerHTML=DH.list.length?`<div class="hport">${DH.list.map((h,i)=>{const c=h.code&&CARDDB&&CARDDB.get(h.code);const img=h.code?cardImg(c||{code:h.code}):'';
-    return `<button type="button" class="hp${DH.sel===i?' sel':''}" data-act="dh-sel" data-i="${i}" style="--sp:${SPH[h.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((h.name||'?')[0])}</span><span class="hn">${esc(h.name)}</span>${h.threat!=null?`<span class="ht">${esc(h.threat)}</span>`:''}</button>`}).join('')}</div>`:'';
+    return `<button type="button" class="hp${DH.sel===i?' sel':''}" data-act="dh-sel" data-i="${i}" style="--sp:${SPH[h.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((h.name||'?')[0])}</span><span class="hn">${esc(nT(h.name))}</span>${h.threat!=null?`<span class="ht">${esc(h.threat)}</span>`:''}</button>`}).join('')}</div>`:'';
   const tip=$('#hqtip');if(tip)tip.textContent=DH.sel!=null?`Busca el héroe que sustituye a ${DH.list[DH.sel].name}. Toca otra vez su retrato para cancelar.`:DH.list.length<3?'Busca un héroe para añadirlo, o toca un retrato para sustituirlo.':'Busca el nuevo héroe y elige a quién sustituye.';
   const dh=$('#dh');if(dh)dh.value=DH.list.map(h=>h.name).join(', ');
   const pb=$('#dhpen');if(pb){const did=F.dataset.id;const now=new Set(DH.list.map(h=>normN(h.name)));const gone=(DH.orig||[]).filter(n=>!now.has(normN(n)));
     const cs=did?Object.values(S.camps).filter(c=>(c.players||[]).some(p=>p.deckId===did)):[];
     const rows=cs.map(c=>{const done=new Set((c.replaced||[]).map(normN)),fs=fallenSet(c);const pen=gone.filter(n=>!done.has(normN(n)));if(!pen.length)return'';
-      return `<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0 0"><input type="checkbox" name="pen" value="${esc(c.id)}" checked style="width:auto;min-height:0;margin-top:4px"><span>«${esc(c.name||'Campaña')}»: <b>+${pen.length}</b> a la penalización de amenaza (${pen.map(n=>esc(n)+(fs.has(normN(n))?' — caído':' — cambio voluntario')).join(', ')})</span></label>`}).filter(Boolean);
+      return `<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0 0"><input type="checkbox" name="pen" value="${esc(c.id)}" checked style="width:auto;min-height:0;margin-top:4px"><span>«${esc(c.name||'Campaña')}»: <b>+${pen.length}</b> a la penalización de amenaza (${pen.map(n=>esc(nT(n))+(fs.has(normN(n))?' — caído':' — cambio voluntario')).join(', ')})</span></label>`}).filter(Boolean);
     pb.innerHTML=rows.length?`<div class="sinfo" style="margin-top:10px"><b>Modo campaña</b><p class="sub" style="margin:2px 0 0">Cada héroe sustituido, haya caído o no, suma +1 a la penalización de amenaza de la campaña. Desmarca una campaña si el cambio no es para ella.</p>${rows.join('')}</div>`:''}}
 function dhResults(){const q=$('#hq')?.value||'',box=$('#hres');if(!box)return;
   if(!q.trim()){box.innerHTML='';return}
   if(!CARDDB){box.innerHTML='<p class="mut">Cargando cartas de RingsDB…</p>';cardsDB().then(dhResults).catch(()=>{box.innerHTML='<p class="loss">Sin conexión: no puedo buscar héroes ahora.</p>'});return}
   const r=searchHeroes(q);
-  box.innerHTML=r.length?r.map(c=>`<button type="button" class="hres" data-act="dh-pick" data-code="${esc(c.code)}"><span class="ph2" style="--sp:${SPH[c.sphere_code]||'var(--line)'};background-image:url('${esc(cardImg(c))}')"></span><span><b>${esc(c.name)}</b><br><span class="mut">${nomEs(c)?esc(nomEs(c))+' · ':''}${esc(c.sphere_name||c.sphere_code||'')} · amenaza ${esc(c.threat??'?')}${c.pack_name?' · '+esc(c.pack_name):''}</span></span></button>`).join(''):'<p class="mut">Ningún héroe se parece a eso.</p>'}
+  box.innerHTML=r.length?r.map(c=>`<button type="button" class="hres" data-act="dh-pick" data-code="${esc(c.code)}"><span class="ph2" style="--sp:${SPH[c.sphere_code]||'var(--line)'};background-image:url('${esc(cardImg(c))}')"></span><span><b>${esc(nT(c.name))}</b><br><span class="mut">${nS(c.name)?esc(nS(c.name))+' · ':''}${esc(c.sphere_name||c.sphere_code||'')} · amenaza ${esc(c.threat??'?')}${c.pack_name?' · '+esc(c.pack_name):''}</span></span></button>`).join(''):'<p class="mut">Ningún héroe se parece a eso.</p>'}
 let heroLookup=false;
 function heroPortraits(d,dead,still,pick,act){
   const hs=d.heroes&&d.heroes.length?d.heroes:splitH(d.heroesText).map(n=>({name:n}));if(!hs.length)return'';
@@ -1252,7 +1256,7 @@ function heroPortraits(d,dead,still,pick,act){
     const rip=dead&&(dead.has((h.name||'').toLowerCase())||dead.has(normN(h.name)));
     const tg=still?'span':'button';
     const pk=pick!=null?` type="button" data-act="${act||'dead-h'}" data-i="${pick}" data-name="${esc(h.name)}" data-th="${esc(h.threat??'')}" aria-pressed="${!!rip}"`:'';
-    return `<${tg} class="hp${rip?' dead':''}"${still?'':pk||` data-act="card" data-code="${esc(code)}" data-name="${esc(h.name)}"`} style="--sp:${SPH[h.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((h.name||'?')[0])}</span><span class="hn">${rip&&pick!=null&&act!=='t-dead'?'☠ ':''}${esc(h.name)}</span>${h.threat!=null?`<span class="ht">${esc(h.threat)}</span>`:''}</${tg}>`}).join('')}</div>`}
+    return `<${tg} class="hp${rip?' dead':''}"${still?'':pk||` data-act="card" data-code="${esc(code)}" data-name="${esc(h.name)}"`} style="--sp:${SPH[h.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((h.name||'?')[0])}</span><span class="hn">${rip&&pick!=null&&act!=='t-dead'?'☠ ':''}${esc(nT(h.name))}</span>${h.threat!=null?`<span class="ht">${esc(h.threat)}</span>`:''}</${tg}>`}).join('')}</div>`}
 /* ---- constructor de mazos (constructor.html) ---- */
 function cbGo(h){try{history.replaceState(null,'','#mazos')}catch(e){}location.href='constructor.html'+(h||'')}
 function cbDraft(){let o;try{o=JSON.parse(localStorage.getItem('lcg-constructor-v1')||'{}')}catch(e){return''}
@@ -1294,8 +1298,9 @@ function editCustom(type,name,to,toType){
   Object.values(S.camps).forEach(c=>{const r=fix(c.cards);if(r)put('camps',{...c,cards:r},true)});
   Object.values(S.games).forEach(g=>{const r=fix(g.earned);if(r)put('games',{...g,earned:r},true)});render();
 }
-const APP_VERSION='4.2.2';
+const APP_VERSION='4.3';
 const CHANGELOG=[
+["4.3", "01/01/2027", ["Los nombres de las cartas aparecen ahora en español, tal como están impresos, en los mazos, las partidas, las galerías, las imágenes para compartir y el constructor. Si los prefieres en inglés, cámbialo en Ajustes → Apariencia → Nombres de las cartas. El texto para RingsDB sigue en inglés.", "Constructor de mazos: el buscador perdona errores al escribir. Si no hay ningún nombre igual, muestra los que se parecen."]],
 ["4.2.2", "01/01/2027", ["Constructor de mazos: ya puedes buscar las cartas y los héroes por su nombre en español o en inglés. Los nombres en español son los de las cartas impresas (salvo 9 que no están publicadas en español, marcadas como «nombre no oficial») y aparecen también en los resultados y en la ficha de cada carta. Si buscas un héroe entre las cartas, te lleva a él.", "Al editar los héroes de un mazo también vale el nombre en español.", "El botón de Acertijos y las pestañas siguen los colores del tema."]],
 ["4.2.1", "01/01/2027", ["Acertijos: 118 preguntas nuevas de reglas, sacadas del FAQ oficial. Cada una lleva su número para consultarla en el FAQ de la app.", "Acertijos: cada tema muestra cuántas preguntas te quedan sin contestar, y Progreso, cuántas tienes por repasar en cada apartado.", "Acertijos: corregidas las ilustraciones de Sméagol y Osbera, y la de los aliados ya no delata su esfera."]],
 ["4.2", "31/12/2026", ["Nuevo minijuego: Acertijos en las tinieblas, un rato de trivia para cuando no puedas sentarte a jugar. Se abre desde la cabecera. Tiene más de 4.600 preguntas, sobre el juego de cartas (reglas, héroes, cartas, escenarios e ilustraciones) y sobre la obra de Tolkien (El Hobbit, El Señor de los Anillos y sus Apéndices, El Silmarillion y Cuentos inconclusos). Eliges temas, libros, ciclos y dificultad.", "Acertijos: las preguntas falladas vuelven primero y cada una cuenta en cuanto la aciertas. Tu progreso va en la copia de seguridad y en Dropbox, y se puede jugar sin conexión.", "Ajustes: en «Cuánto ocupa» puedes borrar las ilustraciones y el progreso de Acertijos.", "Cabecera más ligera: el nombre del juego aparece ahora justo debajo del título."]],
@@ -1429,9 +1434,9 @@ async function gameCard(g){
       if(rip){x.fillStyle='rgba(0,0,0,.35)';x.fillRect(cx-r,cy-r,2*r,2*r)}
       x.restore();x.strokeStyle=rip?'#8a8f86':(SPH[h.sphere]||GOLD);x.lineWidth=4;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
       if(rip){const br=Math.max(14,r*.42),bx=cx+r*.72,by=cy-r*.72;x.fillStyle='#1b1b1b';x.beginPath();x.arc(bx,by,br,0,7);x.fill();x.strokeStyle='#8a8f86';x.lineWidth=2;x.stroke();x.font=`${Math.round(br*1.25)}px system-ui,'Apple Color Emoji',sans-serif`;x.textAlign='center';x.fillStyle='#fff';x.fillText('☠',bx,by+br*.45);x.textAlign='left'}
-      if(big){x.font=`400 22px ${AS}`;x.fillStyle=CREAM;x.textAlign='center';let hn=h.name||'';if(x.measureText(hn).width>colW-12){while(x.measureText(hn+'…').width>colW-12&&hn.length>3)hn=hn.slice(0,-1);hn+='…'}x.fillStyle=rip?'#9aa39a':CREAM;x.fillText(hn,cx,cy+r+28);if(rip){const tw=x.measureText(hn).width;x.strokeStyle='#9aa39a';x.lineWidth=2;x.beginPath();x.moveTo(cx-tw/2,cy+r+20);x.lineTo(cx+tw/2,cy+r+20);x.stroke()}x.textAlign='left'}
+      if(big){x.font=`400 22px ${AS}`;x.fillStyle=CREAM;x.textAlign='center';let hn=nT(h.name);if(x.measureText(hn).width>colW-12){while(x.measureText(hn+'…').width>colW-12&&hn.length>3)hn=hn.slice(0,-1);hn+='…'}x.fillStyle=rip?'#9aa39a':CREAM;x.fillText(hn,cx,cy+r+28);if(rip){const tw=x.measureText(hn).width;x.strokeStyle='#9aa39a';x.lineWidth=2;x.beginPath();x.moveTo(cx-tw/2,cy+r+20);x.lineTo(cx+tw/2,cy+r+20);x.stroke()}x.textAlign='left'}
       hx+=colW}
-    if(!hs.length&&p.heroes){x.font=`400 26px ${AS}`;x.fillStyle=MUT;x.fillText(p.heroes,118,ry+86)}
+    if(!hs.length&&p.heroes){x.font=`400 26px ${AS}`;x.fillStyle=MUT;x.fillText(nL(p.heroes),118,ry+86)}
     x.textAlign='center'}
   // pie
   x.font=`400 26px ${AS}`;x.fillStyle=MUT;x.fillText([phb?'':fdate(g.date),'librorojo.quest'].filter(Boolean).join('  ·  '),W/2,H-78);
@@ -1482,7 +1487,7 @@ async function deckCard(d){
       if(im){const s=im.width*.68,sx=im.width*.64-s/2,sy=im.height*.30-s/2;x.drawImage(im,sx,sy,s,s,cx-r,cy-r,2*r,2*r)}
       else{miss=true;x.fillStyle='rgba(255,255,255,.92)';x.font=`700 ${Math.round(r*.9)}px ${CZ}`;x.fillText((h.name||'?')[0],cx,cy+r*.32)}
       x.restore();x.strokeStyle=SPH[h.sphere]||GOLD;x.lineWidth=5;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
-      x.font=`700 24px ${AS}`;x.fillStyle=CREAM;wrapText(x,h.name||'',colW-12).slice(0,2).forEach((l,k)=>x.fillText(l,cx,cy+r+34+k*26))}
+      x.font=`700 24px ${AS}`;x.fillStyle=CREAM;wrapText(x,nT(h.name),colW-12).slice(0,2).forEach((l,k)=>x.fillText(l,cx,cy+r+34+k*26))}
     y=cy+r+34+26+36}
   // amenaza
   const thr=d.threat||hs.reduce((a,h)=>a+(+h.threat||0),0);
@@ -1520,7 +1525,7 @@ async function deckCard(d){
       if(o.h){if(!first)yy+=fs*.35;z.font=`700 ${fs*.82}px ${CZ}`;z.fillStyle=o.h.startsWith('Banquillo')?'#f08a63':o.sub?'rgba(233,184,92,.7)':GOLD;z.fillText(o.h.toUpperCase(),x0,yy+fs*1.05);yy+=fs*1.4}
       else{const c=o.c,xx=c.code&&CARDDB&&CARDDB.get(c.code),s=xx&&xx.sphere_code;if(SIC[s])z.drawImage(SIC[s],x0-fs*.28,yy-fs*.12,fs*1.36,fs*1.36);else{z.fillStyle=SPH[s]||'rgba(244,234,211,.4)';z.beginPath();z.arc(x0+fs*.32,yy+fs*.6,fs*.22,0,7);z.fill()}
         z.font=`700 ${fs}px ${AS}`;z.fillStyle=GOLD;z.textAlign='right';z.fillText(c.n+'×',x0+fs*2.4,yy+fs*.95);z.textAlign='left';const nx=x0+fs*2.7;z.font=`400 ${fs}px ${AS}`;z.fillStyle=CREAM;
-        let t=c.name||'';const mw=cw-(nx-x0)-4;if(z.measureText(t).width>mw){while(z.measureText(t+'…').width>mw&&t.length>3)t=t.slice(0,-1);t=t.trim()+'…'}z.fillText(t,nx,yy+fs*.95);yy+=fs*1.32}
+        let t=nT(c.name);const mw=cw-(nx-x0)-4;if(z.measureText(t).width>mw){while(z.measureText(t+'…').width>mw&&t.length>3)t=t.slice(0,-1);t=t.trim()+'…'}z.fillText(t,nx,yy+fs*.95);yy+=fs*1.32}
       first=false}});
     z.textAlign='center';foot(z)}
   return{front:cv,back,miss};
@@ -1630,7 +1635,7 @@ async function campCard(c){
       x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();x.fillStyle=SPH[h.sphere]||'#8a7a5a';x.fill();x.clip();const im=await heroImgFor(h);
       if(im){const s=im.width*.68;if(dead)x.filter='grayscale(1)';x.drawImage(im,im.width*.64-s/2,im.height*.30-s/2,s,s,cx-r,cy-r,2*r,2*r);x.filter='none'}else{x.fillStyle='#fff';x.font=`700 30px ${CZ}`;x.textAlign='center';x.fillText((h.name||'?')[0],cx,cy+10);x.textAlign='left'}
       x.restore();x.strokeStyle=dead?'#777':(SPH[h.sphere]||GOLD);x.lineWidth=3;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
-      x.font=`400 22px ${AS}`;x.fillStyle=dead?'#888':INK;let hn=(dead?'☠ ':'')+h.name;while(x.measureText(hn).width>150&&hn.length>4)hn=hn.slice(0,-1);x.fillText(hn,cx+r+10,cy+8);if(dead){const tw=x.measureText(hn).width;x.strokeStyle='#888';x.lineWidth=1.5;x.beginPath();x.moveTo(cx+r+10,cy+1);x.lineTo(cx+r+10+tw,cy+1);x.stroke()}
+      x.font=`400 22px ${AS}`;x.fillStyle=dead?'#888':INK;let hn=(dead?'☠ ':'')+nT(h.name);while(x.measureText(hn).width>150&&hn.length>4)hn=hn.slice(0,-1);x.fillText(hn,cx+r+10,cy+8);if(dead){const tw=x.measureText(hn).width;x.strokeStyle='#888';x.lineWidth=1.5;x.beginPath();x.moveTo(cx+r+10,cy+1);x.lineTo(cx+r+10+tw,cy+1);x.stroke()}
       hx+=Math.min(235,(IW-20)/Math.max(3,hs.length))}
     y+=150}
   y+=24;
@@ -1642,7 +1647,7 @@ async function campCard(c){
     if(el.length){x.textAlign='left';x.font=`400 22px ${AS}`;x.fillStyle=RED;let et=`☠ ${el.join(', ')} ${el.length>1?'quedaron':'quedó'} fuera de la partida`;while(x.measureText(et).width>IW-60&&et.length>5)et=et.slice(0,-2);x.fillText(et,P+38,y+38);y+=30}
     x.strokeStyle='rgba(110,80,40,.15)';x.lineWidth=1;x.beginPath();x.moveTo(P,y+22);x.lineTo(W-P,y+22);x.stroke();y+=46});
   x.textAlign='right';x.font=`700 28px ${CZ}`;x.fillStyle=RED;x.fillText(`Total: ${total}`,W-P,y+20);y+=60;
-  if(fallen.length){x.textAlign='left';x.font=`700 26px ${AS}`;x.fillStyle=RED;x.fillText('Héroes caídos: ',P,y);const fw=x.measureText('Héroes caídos: ').width;x.font=`400 26px ${AS}`;x.fillStyle=INK;x.fillText(fallen.join(', '),P+fw,y);
+  if(fallen.length){x.textAlign='left';x.font=`700 26px ${AS}`;x.fillStyle=RED;x.fillText('Héroes caídos: ',P,y);const fw=x.measureText('Héroes caídos: ').width;x.font=`400 26px ${AS}`;x.fillStyle=INK;x.fillText(fallen.map(nT).join(', '),P+fw,y);
     x.font=`700 26px ${AS}`;x.fillStyle=RED;x.fillText('Penalización de amenaza: ',P,y+38);const pw=x.measureText('Penalización de amenaza: ').width;x.font=`400 26px ${AS}`;x.fillStyle=INK;x.fillText('+'+num(c.threatPenalty),P+pw,y+38);y+=90}
   // reserva
   y=head('Reserva de campaña',y);x.textAlign='left';x.font=`700 24px ${AS}`;x.fillStyle=GREEN;x.fillText('AYUDAS',P,y-8);x.fillStyle=RED;x.fillText('CARGAS',P+IW/2+10,y-8);y+=24;
@@ -1693,7 +1698,9 @@ function appearHtml(){const t=thGet(),m=modeGet();
   return `<details class="card guide"${TOPEN.has('set-look')?' open':''} data-k="set-look"><summary><h3 style="font-size:18px;margin:0">Apariencia <span class="mut" style="font-family:inherit;font-weight:400;font-size:14px">· ${tn}, ${mn}</span></h3></summary><p class="mut" style="margin:8px 0 10px">Elige los colores de la app.</p>
   <div class="thg">${THEMES.map(([k,n,d,c])=>`<button type="button" class="thb${k===t?' on':''}" data-act="th-set" data-k="${k}" aria-pressed="${k===t}"><span class="thsw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
   <h4 class="seth" style="margin-top:12px">Modo</h4><div class="seg">${[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(([k,n])=>`<button type="button" class="${k===m?'on':''}" data-act="mode-set" data-k="${k}">${n}</button>`).join('')}</div>
-  <p class="sub" style="margin:6px 0 0">«Automático» sigue el modo claro u oscuro de tu dispositivo.</p></details>`}
+  <p class="sub" style="margin:6px 0 0">«Automático» sigue el modo claro u oscuro de tu dispositivo.</p>
+  <h4 class="seth" style="margin-top:12px">Nombres de las cartas</h4><div class="seg">${[['es','Español'],['en','Inglés']].map(([k,n])=>`<button type="button" class="${k===NOM?'on':''}" aria-pressed="${k===NOM}" data-act="nom-set" data-k="${k}">${n}</button>`).join('')}</div>
+  <p class="sub" style="margin:6px 0 0">En español son los de las cartas impresas. El otro nombre aparece debajo al ver una carta, y puedes buscar en los dos idiomas. Los nombres que escribes tú y el texto para RingsDB no cambian.</p></details>`}
 function appView(){setTimeout(loadVisits,0);setTimeout(()=>dbxUI(),0);
   const b=bk(),nMu=Object.keys(M.names).length;
   return `<div class="bar"><h2>Ajustes</h2></div>`+guideHtml()+
@@ -1708,7 +1715,7 @@ function appView(){setTimeout(loadVisits,0);setTimeout(()=>dbxUI(),0);
   ${iconsHtml()}</details>`+
   customHtml()+linksHtml()+
   `<details class="card guide"><summary><h3 style="font-size:18px;margin:0">Acerca de El Libro Rojo · v${APP_VERSION}</h3></summary>${[changelogHtml(),sizeHtml(),privacyHtml(),creditsHtml()].map(h=>h.replace('<details class="card guide">','<details class="guide inner">')).join('')}</details>`+
-  `<div class="card dev" style="margin-top:12px"><img src="haven.png" alt="Logo de The HAVEN" width="80" height="80"><div><div class="mut" style="font-size:14px">Desarrollado por</div><div class="devn">The HAVEN</div><a href="mailto:haven.of.outcast@gmail.com?subject=El%20Libro%20Rojo">haven.of.outcast@gmail.com</a><div class="sub" style="margin-top:2px">Fallos, ideas o sugerencias: escríbenos.</div><button type="button" class="pri" data-act="fb" style="margin-top:8px">${I('correo')} Enviar comentario</button><a class="btnlink" href="https://the-haven-rpg.itch.io/el-libro-rojo" target="_blank" rel="noopener" style="display:block;margin-top:8px;font-size:14px">El Libro Rojo en itch.io ↗</a><p class="sub" style="margin:6px 0 0;font-size:13px">¿Te gusta El Libro Rojo? Es y será gratis; si quieres, puedes <a href="https://the-haven-rpg.itch.io/el-libro-rojo/donate" target="_blank" rel="noopener">apoyar el proyecto en itch.io</a>.</p></div></div>`+
+  `<div class="card dev" style="margin-top:12px"><img src="haven.png" alt="Logo de The HAVEN" width="80" height="80"><div><div class="mut" style="font-size:14px">Desarrollado por</div><div class="devn">The HAVEN</div><a style="overflow-wrap:anywhere" href="mailto:haven.of.outcast@gmail.com?subject=El%20Libro%20Rojo">haven.of.outcast@gmail.com</a><div class="sub" style="margin-top:2px">Fallos, ideas o sugerencias: escríbenos.</div><button type="button" class="pri" data-act="fb" style="margin-top:8px">${I('correo')} Enviar comentario</button><a class="btnlink" href="https://the-haven-rpg.itch.io/el-libro-rojo" target="_blank" rel="noopener" style="display:block;margin-top:8px;font-size:14px">El Libro Rojo en itch.io ↗</a><p class="sub" style="margin:6px 0 0;font-size:13px">¿Te gusta El Libro Rojo? Es y será gratis; si quieres, puedes <a href="https://the-haven-rpg.itch.io/el-libro-rojo/donate" target="_blank" rel="noopener">apoyar el proyecto en itch.io</a>.</p></div></div>`+
   `<div class="card visits" id="visits" style="margin-top:12px"${VIS.n?'':' hidden'}>${visitsHtml()}</div>`+
   ((Object.keys(S.camps).length||Object.keys(S.games).length||Object.keys(S.decks).length||COL.size||SFAV.size)?`<div class="card danger" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:4px">Borrar el registro</h3><p class="mut" style="margin:0 0 8px">Elimina de este teléfono las campañas y partidas, los mazos, la colección y los escenarios favoritos, o todo, por ejemplo para empezar de cero. La música y los iconos se conservan.</p><button data-act="wipe">Borrar…</button></div>`:'');
 }
@@ -1795,7 +1802,7 @@ function guideHtml(){
   <li><b>Música (opcional):</b> sirve para ambientar la partida. Ajustes → Partida → Configurar música → «Elegir varias pistas» y selecciona canciones descargadas en el móvil (MP3, M4A…).</li>
   <li><b>Fotos de partidas:</b> solo vienen en la copia si marcaste «Incluir las fotos» al descargarla.</li>
   <li><b>Mazos:</b> ya vienen en la copia; si cambian en RingsDB, pulsa «Actualizar» en cada mazo.</li></ol>
-  <h4>Bueno saber</h4><ul>   <li><b>Idioma de las cartas:</b> al ver una carta en grande (galería del mazo, ayudas, cartas de campaña) la app usa la imagen en español de DragnCards si existe, y si no la inglesa de RingsDB. Hay versión en español sobre todo de la edición original (Caja básica, ciclos y sagas); las reediciones y los nombres de las cartas en los mazos aparecen en inglés.</li>
+  <h4>Bueno saber</h4><ul>   <li><b>Idioma de las cartas:</b> al ver una carta en grande (galería del mazo, ayudas, cartas de campaña) la app usa la imagen en español de DragnCards si existe, y si no la inglesa de RingsDB. Hay versión en español sobre todo de la edición original (Caja básica, ciclos y sagas); las reediciones aparecen en inglés. Los nombres salen en español; puedes ponerlos en inglés en Ajustes → Apariencia.</li>
   <li><b>⚠ Importante:</b> Si no usas Dropbox, tus datos viven solo dentro de la app en este teléfono. <b>Se pierden</b> si borras la app de la pantalla de inicio o la desinstalas, si borras los datos del navegador (en iPhone: Ajustes → Apps → Safari → Borrar historial y datos de sitios web; en Android: Chrome → Configuración → Privacidad → Borrar datos de navegación, o los datos de este sitio) o si el sistema libera espacio de una app que no usas en mucho tiempo. Por eso, <b>descarga una copia después de jugar</b> y guárdala en iCloud o Google Drive. Si conectas Dropbox (Ajustes → Copia de seguridad y sincronización), tus partidas, campañas, mazos y colección se guardan también en tu Dropbox y no se pierden aunque borres la app; las fotos y la música no se sincronizan, así que guarda de vez en cuando una copia con fotos.</li>
   <li>Funciona sin conexión, salvo importar mazos, ver cartas nuevas y los enlaces externos.</li>
   <li>Las actualizaciones llegan al abrir la app con internet (a veces hay que cerrarla y abrirla dos veces).</li>
@@ -1814,7 +1821,7 @@ function customHtml(){const cc=customCards();if(!cc.length)return'';
 function bars(rows,max){return rows.map(([k,n,v])=>`<div class="hb" title="${v} victorias en ${n} partidas"><span>${esc(k)}</span><b><i class="pl" style="width:${Math.max(4,n/max*100)}%"><i class="wn" style="width:${n?v/n*100:0}%"></i></i></b><span class="mut">${v} de ${n}</span></div>`).join('')}
 function barsK(rows,max,lbl){return rows.map(([k,n,v])=>`<div class="hb" title="${v} ${lbl} en ${n} partidas"><span>${esc(k)}</span><b><i class="pl" style="width:${Math.max(4,n/max*100)}%"><i class="dk" style="width:${n?v/n*100:0}%"></i></i></b><span class="mut">${v} de ${n}</span></div>`).join('')}
 function deathStats(gs,byH,byK,nK){if(!nK)return'';
-  const hr=Object.entries(byK).map(([k,v])=>[k,(byH[k]||[v])[0],v]).sort((a,b)=>b[2]-a[2]||b[2]/b[1]-a[2]/a[1]).slice(0,10);
+  const hr=Object.entries(byK).map(([k,v])=>[nT(k),(byH[k]||[v])[0],v]).sort((a,b)=>b[2]-a[2]||b[2]/b[1]-a[2]/a[1]).slice(0,10);
   const bs={};gs.forEach(g=>{const k=g.scenario||'Sin nombre',o=(bs[k]??=[0,0,0]);o[0]++;const c=(g.players||[]).reduce((a,p)=>a+(p.deadHeroes||[]).length,0);if(c){o[1]++;o[2]+=c}});
   const sr0=Object.entries(bs).filter(([,o])=>o[1]),sr=(sr0.filter(([,o])=>o[0]>=2).length>=3?sr0.filter(([,o])=>o[0]>=2):sr0).map(([k,o])=>[esName(k)||k,o[0],o[1],o[2]]).sort((a,b)=>b[3]/b[1]-a[3]/a[1]||b[3]-a[3]).slice(0,8);
   const lg='<p class="sub" style="margin:0 0 8px"><span class="lg pl"></span> partidas jugadas · <span class="lg dk"></span> ';
@@ -1858,7 +1865,7 @@ function stats(){
     (g.players||[]).forEach(p=>{const d=p.deckId&&S.decks[p.deckId];const hs=gameHeroes(p,g).map(x=>x.name);const dd=new Set((p.deadHeroes||[]).map(normN));
       hs.forEach(x=>{(byH[x]??=[0,0])[0]++;if(win)byH[x][1]++;if(dd.has(normN(x))){byK[x]=(byK[x]||0)+1;nK++}});const dn=p.deck||(d&&d.name);if(dn){(byD[dn]??=[0,0])[0]++;if(win)byD[dn][1]++}})});
   const top=o=>Object.entries(o).map(([k,[n,v]])=>[k,n,v]).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  const s=top(byS).map(([k,n,v])=>[esName(k)||k,n,v]),hr=top(byH),dk=top(byD);
+  const s=top(byS).map(([k,n,v])=>[esName(k)||k,n,v]),hr=top(byH).map(([k,n,v])=>[nT(k),n,v]),dk=top(byD);
   const blk=(t,r,e)=>`<div class="card"><h3 style="font-size:18px;margin-bottom:2px">${t}</h3>${r.length?'<p class="sub" style="margin:0 0 8px"><span class="lg pl"></span> partidas jugadas · <span class="lg wn"></span> victorias · «3 de 6» = 3 victorias en 6 partidas</p>'+bars(r,r[0][1]):`<p class="mut">${e}</p>`}</div>`;
   return h+`<div class="kpis"><div class="card"><div class="mut">Partidas</div><div class="big">${gs.length}</div></div>
   <div class="card"><div class="mut">Victorias</div><div class="big">${Math.round(w.length/gs.length*100)}%</div><div class="mut">${w.length} de ${gs.length}</div></div>
@@ -2175,7 +2182,7 @@ F.addEventListener('submit',e=>{
     o.players=readPlayers(F,true);o.twoHanded=npTH(F);o.earned=o.campaignId?readCards('e'):[];
     const s=calcScore({...o,score:''});o.score=o.result==='win'&&s!=null?s:'';
     const cmp=o.campaignId&&S.camps[o.campaignId];
-    if(cmp&&o.result==='win'){const add=o.players.flatMap(p=>p.deadHeroes||[]);if(add.length){const cur=splitH(cmp.fallen||'');const low=new Set(cur.map(x=>normN(x)));const nw=add.filter(x=>!low.has(normN(x)));if(nw.length){put('camps',{...cmp,fallen:[...cur,...nw].join(', ')},true);setTimeout(()=>status(`${nw.join(', ')} ${nw.length===1?'pasa':'pasan'} a héroes caídos de la campaña`),50)}}}
+    if(cmp&&o.result==='win'){const add=o.players.flatMap(p=>p.deadHeroes||[]);if(add.length){const cur=splitH(cmp.fallen||'');const low=new Set(cur.map(x=>normN(x)));const nw=add.filter(x=>!low.has(normN(x)));if(nw.length){put('camps',{...cmp,fallen:[...cur,...nw].join(', ')},true);setTimeout(()=>status(`${nw.map(nT).join(', ')} ${nw.length===1?'pasa':'pasan'} a héroes caídos de la campaña`),50)}}}
     if(PH.form!==undefined){if(PH.form){phPut(id,PH.form).then(render);o.photo=true}else{phDel(id);delete o.photo}PH.form=undefined;if(PH.formUrl){URL.revokeObjectURL(PH.formUrl);PH.formUrl=''}}
   }
   const PENSEL=new Set([...F.querySelectorAll('input[name=pen]:checked')].map(x=>x.value));
@@ -2271,6 +2278,7 @@ document.addEventListener('click',e=>{
   else if(a==='dbx-paste'){const c=$('#dbxc')?.value||'';if(!c.trim())return;closeSheet();dbxExchange(c).then(()=>{render();toast('Dropbox conectado');syncNow('conexión')}).catch(()=>toast('El código no es válido o ha caducado. Vuelve a intentarlo.'))}
   else if(a==='dbx-now')syncNow('manual');
   else if(a==='dbx-off')dbxOff();
+  else if(a==='nom-set'){NOM=b.dataset.k;try{localStorage.setItem('lcg-nom',NOM)}catch(e){}nesLoad().then(()=>render())}
   else if(a==='th-set'){try{localStorage.setItem('lcg-th',b.dataset.k);localStorage.setItem('lcg-thAt',String(Date.now()))}catch(e){}thApply();render();syncSoon()}
   else if(a==='mode-set'){try{localStorage.setItem('lcg-mode',b.dataset.k)}catch(e){}thApply();render()}
   else if(a==='heat-open'){const cnt={};Object.values(S.games).forEach(g=>{if(MPOS[g.scenario])cnt[g.scenario]=(cnt[g.scenario]||0)+1});mapOpen({title:'Dónde has jugado',pins:(()=>{const e=Object.entries(cnt),mx=Math.max(1,...e.map(x=>x[1]));return e.sort((a,b)=>a[1]-b[1]).map(([n,c])=>{const k=mx>1?Math.sqrt((c-1)/(mx-1)):0;return{n,p:MPOS[n],c:'won',num:c,bg:`hsl(${Math.round(120*(1-k))},70%,${Math.round(36+4*k)}%)`}})})(),legend:`<span class="hlg"><i class="hleg"></i></span><p class="hlt">El número es cuántas partidas has jugado en cada escenario: <b style="color:#5cbf5c">verde</b>, pocas; <b style="color:#f0704f">rojo</b>, muchas.</p>`})}
@@ -2334,10 +2342,10 @@ document.addEventListener('click',e=>{
     if(at==null&&DH.list.length>=3){const did=F.dataset.id;const fs=new Set();Object.values(S.camps).forEach(c=>{if((c.players||[]).some(p=>p.deckId===did))fallenSet(c).forEach(x=>fs.add(x))});
       const fi=DH.list.map((x,i)=>fs.has(normN(x.name))?i:-1).filter(i=>i>=0);
       if(fi.length===1)at=fi[0];
-      else{DH.pend=h;$('#hres').innerHTML=`<div class="sinfo" style="margin-top:8px"><b>¿A quién sustituye ${esc(h.name)}?</b><div class="hport" style="margin-top:6px">${DH.list.map((x,i)=>{const img=x.code?cardImg((CARDDB&&CARDDB.get(x.code))||{code:x.code}):'';return `<button type="button" class="hp" data-act="dh-rep" data-i="${i}" style="--sp:${SPH[x.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((x.name||'?')[0])}</span><span class="hn">${esc(x.name)}</span></button>`}).join('')}</div></div>`;$('#hres').scrollIntoView({block:'nearest',behavior:'smooth'});return}}
+      else{DH.pend=h;$('#hres').innerHTML=`<div class="sinfo" style="margin-top:8px"><b>¿A quién sustituye ${esc(nT(h.name))}?</b><div class="hport" style="margin-top:6px">${DH.list.map((x,i)=>{const img=x.code?cardImg((CARDDB&&CARDDB.get(x.code))||{code:x.code}):'';return `<button type="button" class="hp" data-act="dh-rep" data-i="${i}" style="--sp:${SPH[x.sphere]||'var(--line)'}"><span class="ph2"${img?` style="background-image:url('${esc(img)}')"`:''}>${img?'':esc((x.name||'?')[0])}</span><span class="hn">${esc(nT(x.name))}</span></button>`}).join('')}</div></div>`;$('#hres').scrollIntoView({block:'nearest',behavior:'smooth'});return}}
     const was=at!=null?DH.list[at].name:'';if(at!=null)DH.list[at]=h;else DH.list.push(h);
-    DH.sel=null;DH.pend=null;$('#hq').value='';$('#hres').innerHTML='';dhRender();toast(was?`${h.name} sustituye a ${was}. Pulsa Guardar.`:`${h.name} añadido al mazo. Pulsa Guardar.`)}
-  else if(a==='dh-rep'){if(!DH.pend)return;const i=+b.dataset.i,was=DH.list[i].name;DH.list[i]=DH.pend;const nm=DH.pend.name;DH.pend=null;DH.sel=null;$('#hq').value='';$('#hres').innerHTML='';dhRender();toast(`${nm} sustituye a ${was}. Pulsa Guardar.`)}
+    DH.sel=null;DH.pend=null;$('#hq').value='';$('#hres').innerHTML='';dhRender();toast(was?`${nT(h.name)} sustituye a ${nT(was)}. Pulsa Guardar.`:`${nT(h.name)} añadido al mazo. Pulsa Guardar.`)}
+  else if(a==='dh-rep'){if(!DH.pend)return;const i=+b.dataset.i,was=DH.list[i].name;DH.list[i]=DH.pend;const nm=DH.pend.name;DH.pend=null;DH.sel=null;$('#hq').value='';$('#hres').innerHTML='';dhRender();toast(`${nT(nm)} sustituye a ${nT(was)}. Pulsa Guardar.`)}
   else if(a==='dead-h'){const i=b.dataset.i,inp=F['p'+i+'k'];if(!inp)return;const set=new Set(inp.value?inp.value.split('|'):[]),nm=b.dataset.name;
     if(set.has(nm))set.delete(nm);else set.add(nm);inp.value=[...set].join('|');
     const on=set.has(nm);b.classList.toggle('dead',on);b.setAttribute('aria-pressed',on);b.querySelector('.hn').textContent=(on?'☠ ':'')+nm;
@@ -2463,6 +2471,7 @@ render();
 useLocal();
 if(CARTA&&S.decks[CARTA])shareDeckCard(CARTA);
 dbxBack();
+nesLoad().then(()=>{if(NES&&NOM==='es'&&S.view!=='app')render()});
 if(dbxOn())setTimeout(()=>syncNow('abrir'),800);
 /* al volver del constructor con «atrás», recargar para no pisar el mazo recién guardado */
 window.addEventListener('pageshow',e=>{try{const n=sessionStorage.getItem('lcg-cb');sessionStorage.removeItem('lcg-cb');if(e.persisted&&!n)syncSoon();if(e.persisted&&n){history.replaceState(null,'','#mazos');location.reload()}}catch(x){}});
