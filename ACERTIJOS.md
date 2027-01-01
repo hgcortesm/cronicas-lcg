@@ -9,7 +9,7 @@ Minijuego de preguntas de El Libro Rojo, en `acertijos.html`. Empezado el 30 de 
 - **Enlazado desde la 4.2** (31/12/2026) en la cabecera de `index.html` (`#acer`), aparte de las pestañas porque no es parte del compañero de juego. `render()` lo esconde solo en Jugar con una partida en curso (`T.started`).
 - **Nombre confirmado:** «Acertijos en las tinieblas», como el capítulo 5 de *El Hobbit*.
 - Dos temas que se activan por separado o juntos (si están los dos, la ronda se reparte a medias):
-  - **Juego de cartas:** cinco apartados: Reglas (136, del Glosario y de las aclaraciones de `faq-es.json`), Héroes (esfera, capacidad, coste de Amenaza, valores y rasgos), Cartas de jugador (texto, qué hace, esfera y coste), Escenarios (por su resumen y su ciclo; `ESCS`, generado desde `SCN` y `ESD` de `index.html`) y Adivina la ilustración. Salvo Reglas, se generan solas a partir de los datos: una carta nueva en RingsDB trae sus preguntas.
+  - **Juego de cartas:** cinco apartados: Reglas (254, del Glosario y del FAQ oficial, `faq-es.json`), Héroes (esfera, capacidad, coste de Amenaza, valores y rasgos), Cartas de jugador (texto, qué hace, esfera y coste), Escenarios (por su resumen y su ciclo; `ESCS`, generado desde `SCN` y `ESD` de `index.html`) y Adivina la ilustración. Salvo Reglas, se generan solas a partir de los datos: una carta nueva en RingsDB trae sus preguntas.
   - **Obra de Tolkien:** solo los libros. Las ilustraciones acompañan, pero nunca se pregunta por ellas: son del juego, no canónicas (decisión 30/12/2026).
 
 ## De dónde salen las preguntas
@@ -68,3 +68,7 @@ Los Apéndices (`ap`) y *Cuentos inconclusos* (`cu`) son apartados distintos, sa
 ## Imagen que acompaña a las preguntas de libros
 
 Se busca por nombre en `LIB`. Antes de añadir una pregunta, cuidado con los tocayos (Denethor de los Nandor, Mablung de Doriath, Boromir hijo de Denethor I, Thorin III…): se excluyen en la expresión de cada ficha o en `TOCAYOS`, que vale para *El Silmarillion*. Tras responder solo cambia la imagen si la respuesta es ese personaje (`isIt`), no si lo menciona. Lleva un pie con el nombre de lo que se ve, y se prefieren cartas oficiales a las de ALeP.
+
+## FAQ oficial (1/1/2027)
+
+118 preguntas de reglas más (`g137` a `g254`), cada una con su número del FAQ. Quedan fuera el 2.55 y el 2.79, que ALeP da por invalidados, y los que solo sirven para un escenario o una carta muy concreta (2.18, 2.22, 2.25, 2.31, 2.56, 2.57, 2.62, 2.64, 2.68, 2.69, 2.74, 2.76, 2.88, 2.89). Faltan los dictámenes 3.xxx, que aún no están traducidos.
