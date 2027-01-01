@@ -1,0 +1,21 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width"><title>Nombres en español</title>
+<style>body{font:12px sans-serif;margin:6px;background:#222;color:#eee}#g{display:flex;flex-wrap:wrap;gap:3px}#g .k{overflow:hidden;position:relative}#g .k i{display:block;overflow:hidden;position:relative}#g img{position:absolute;display:block}#g b{display:block;font-weight:400;font-size:11px;color:#ff0;white-space:nowrap}</style>
+<!-- Títulos de las cartas impresas en español (imágenes de DragnCards), para cartas-es-nombres. Sin parámetros: lista las cartas sin imagen en español. ?t=tipo&p=N&n=60: hoja N de títulos. ?c=código,código: cartas enteras -->
+<p id="s">Cargando…</p><pre id="o" style="white-space:pre-wrap"></pre><div id="g"></div>
+<script>
+// Franja del título por tipo de carta: [x0,y0,x1,y1,giro]
+const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),ES=c=>'https://dragncards-lotrlcg.s3.amazonaws.com/cards/Spanish/'+c.octgnid+'.jpg';
+const WT={hero:[.1,.5,.95,.64],ally:[.1,.5,.95,.64],attachment:[.1,.42,.95,.6],event:[0,.1,.2,.95,1],'player-side-quest':[0,0,1,1]};
+if(q.has('w'))WT[q.get('t')]=q.get('w').split(',').map(Number);
+(async()=>{const a=(await (await fetch('https://ringsdb.com/api/public/cards/')).json()).filter(c=>!/^\(MotK\)/.test(c.name));
+ const by=new Map;for(const c of a){const k=c.name+'|'+c.type_code;(by.get(k)||by.set(k,[]).get(k)).push(c)}
+ // por nombre: la primera copia que tenga imagen en español
+ const find=l=>new Promise(r=>{let i=0;const m=new Image,nx=()=>{while(i<l.length&&!l[i].octgnid)i++;if(i>=l.length)return r(null);m.src=ES(l[i])};m.onload=()=>r([l[i],m]);m.onerror=()=>{i++;nx()};nx()});
+ if(q.has('c')){for(const c of a.filter(c=>q.get('c').split(',').includes(c.code))){const i=new Image;i.src=ES(c);i.style.cssText='position:static;width:300px';const d=document.createElement('div');d.append(i,c.code+' '+c.name+' '+c.type_code);$('g').append(d)}$('s').textContent='listo';return}
+ const G=[...by.values()].filter(l=>!q.has('t')||l[0].type_code===q.get('t')).sort((x,y)=>x[0].code<y[0].code?-1:1);
+ if(!q.has('t')){const no=[],si={};let n=0,i=0;const w=async()=>{while(i<G.length){const l=G[i++],f=await find(l);if(f)si[l[0].type_code]=(si[l[0].type_code]||0)+1;else no.push(l[0].code+' '+l[0].name+' ('+l[0].type_code+', '+l[0].pack_name+')');$('s').textContent=++n+' / '+G.length}};await Promise.all(Array.from({length:10},w));$('s').textContent='listo '+n;$('o').textContent=JSON.stringify(si)+'\nSIN IMAGEN '+no.length+'\n'+no.sort().join('\n');return}
+ const p=+q.get('p')||0,n=+q.get('n')||60,l=G.slice(p*n,p*n+n),W=+q.get('px')||300;let k=0;$('o').textContent='total '+G.length;
+ for(const x of l){const d=document.createElement('div');d.className='k';const b=document.createElement('b');b.textContent=x[0].code+' '+x[0].name;const v=document.createElement('i');d.append(b,v);$('g').append(d);
+  find(x).then(f=>{if(f){const [c,m]=f,[a,y,e,h,r]=WT[c.type_code]||[0,0,1,1],H=m.naturalHeight/m.naturalWidth;if(r){const L=W/((h-y)*H);/* título vertical: se gira */m.style.cssText=`width:${L}px;transform-origin:0 0;transform:rotate(${r*90}deg) translate(${-a*L}px,${-h*L*H}px)`;m.style.transform=`rotate(${r*90}deg)`;m.style.left=h*H*L+'px';m.style.top=-a*L+'px';v.style.cssText=`width:${W}px;height:${(e-a)*L}px`}
+    else{const L=W/(e-a);m.style.cssText=`width:${L}px;left:${-a*L}px;top:${-y*L*H}px`;v.style.cssText=`width:${W}px;height:${(h-y)*L*H}px`}v.append(m)}else{b.textContent='— '+b.textContent;d.style.width=W+'px'}$('s').textContent=++k===l.length?'listo':k})}})();
+</script></html>
