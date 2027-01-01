@@ -1,7 +1,7 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width"><title>Nombres en español</title>
 <style>body{font:12px sans-serif;margin:6px;background:#222;color:#eee}#g{display:flex;flex-wrap:wrap;gap:3px}#g .k{overflow:hidden;position:relative}#g .k i{display:block;overflow:hidden;position:relative}#g img{position:absolute;display:block}#g b{display:block;font-weight:400;font-size:11px;color:#ff0;white-space:nowrap}</style>
 <!-- Títulos de las cartas impresas en español (imágenes de DragnCards), para cartas-es-nombres. Sin parámetros: lista las cartas sin imagen en español. ?t=tipo&p=N&n=60: hoja N de títulos. ?c=código,código: cartas enteras -->
-<p id="s">Cargando…</p><pre id="o" style="white-space:pre-wrap"></pre><div id="g"></div>
+<p id="s">Cargando…</p><pre id="o" style="white-space:pre-wrap"></pre><div id="g" aria-hidden="true"></div>
 <script>
 // Franja del título por tipo de carta: [x0,y0,x1,y1,giro]
 const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),ES=c=>'https://dragncards-lotrlcg.s3.amazonaws.com/cards/Spanish/'+c.octgnid+'.jpg';
