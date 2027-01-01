@@ -1874,6 +1874,14 @@ let COL=[];try{COL=JSON.parse(localStorage.getItem('lcg-col')||'[]')}catch{}
 const inPacks=()=>O.s==='col'?new Set(COL.flatMap(id=>PROD[id]||[id.replace(/^(ap|o|pod)-/,'')])):O.s==='cic'?new Set(O.y.flatMap(k=>CP[k]||[])):null;
 const packsOf=c=>(Array.isArray(c.packs)&&c.packs.length?c.packs.map(p=>p.pack_name):[c.pack_name]).map(slug);
 
+// ===== Nombres de las cartas: lcg-nom (Ajustes → Apariencia de la app), es o en. Por dentro (ids, filtros, tocayos) va siempre el nombre en inglés: N da el que se ve, nO el otro para la explicación
+// y nTx traduce los nombres que quedan en inglés dentro de un texto. Igual que en index.html y constructor.html
+let NES=null,NRX=null;const NOM=(()=>{try{return localStorage.getItem('lcg-nom')||'es'}catch{return'es'}})(),nEs=n=>(NES?.[n]||'').replace('~',''),N=n=>NOM==='es'&&nEs(n)||n;
+const nTx=(t=>{t=String(t||'');if(NOM!=='es'||!NES)return t;if(!NRX){const K=Object.keys(NES).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));if(!K.length)return t;NRX=new RegExp('(?<![\\p{L}-])(?:'+K.join('|')+')(?![\\p{L}])','gu')}return t.replace(NRX,m=>NES[m].replace('~',''))});
+const nO=n=>{const x=nEs(n);return!x?'':(NOM==='es'?'En inglés: '+n:'En español: '+x)+(NES[n][0]==='~'?' (nombre en español no oficial)':'')+'.'};
+// Nombres de carta que cita una pregunta de reglas: con el nombre en español, la explicación recuerda el inglés
+const cita=s=>{if(NOM!=='es'||!NES)return'';nTx('');const l=[...new Set(s.match(NRX)||[])];return l.length?l.map(n=>`${nEs(n)}: en inglés, ${n}`).join('. ')+'.':''};
+
 // ===== Cartas de RingsDB (el service worker de la app guarda la base y las imágenes)
 const RDB='https://ringsdb.com';
 // Ventana de la ilustración en cada tipo de carta, en fracciones de ancho y alto: x0, y0, x1, y1
@@ -1886,11 +1894,11 @@ const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // Tapa el nombre propio para que el texto no delate la respuesta
 const hide=(t,name,who)=>{const l=who==='este héroe'||who==='este aliado'?[name,name.split(' ')[0]]:[name];
  for(const n of l)if(n.length>2)t=t.replace(new RegExp('(?<![\\p{L}])'+rx(n)+'(?![\\p{L}])','gu'),who);
- return t.replace(/(^|[.:]\s+|\n)(est[ea])/g,(m,a,b)=>a+b[0].toUpperCase()+b.slice(1))};
+ return nTx(t.replace(/(^|[.:]\s+|\n)(est[ea])/g,(m,a,b)=>a+b[0].toUpperCase()+b.slice(1)))};
 const json=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
 const traits=t=>String(t||'').split('.').map(x=>x.trim()).filter(Boolean);
-const loadCards=async()=>{try{
-  const [all,es,est]=await Promise.all([json(RDB+'/api/public/cards/'),json('cartas-es.json').catch(()=>({})),json('estadisticas.json').catch(()=>null)]);
+const loadCards=async()=>{const nes=json('nombres-es.json').then(x=>{NES=x},()=>{});try{
+  const [all,es,est]=await Promise.all([json(RDB+'/api/public/cards/'),json('cartas-es.json').catch(()=>({})),json('estadisticas.json').catch(()=>null),nes]);
   const by={},off=c=>!/^\(MotK\)/.test(c.name)&&!/ALeP|MotK/.test(c.pack_name||''),img=c=>/^\/bundles\/cards\/[\w.-]+$/.test(c.imagesrc||'')&&WIN[c.type_code]?{s:c.imagesrc,t:c.type_code,k:off(c)?packsOf(c):[]}:null;
   for(const c of all){const p=img(c);if(p)(by[norm(c.name)]??=[]).push(p)}
   for(const e of LIB)e.pics=by[norm(e.n)]||[];
@@ -1930,30 +1938,30 @@ const litQ=q=>({id:q.id,t:'libros',c:q.b,l:q.l,mk(){const l=LIB.filter(e=>e.pics
  const b=mix(l.filter(e=>hits(e,q.q)&&!hits(e,opt)))[0],a=mix(l.filter(e=>isIt(e,q.o[0])))[0]||b,ofi=e=>{const o=e.pics.filter(p=>p.k.length);return mix(o.length?o:e.pics).slice(0,4)};
  return{q:q.q,o:mix(q.o),a:q.o[0],e:q.e,ref:q.ref,before:b&&{n:b.es,cap:1,p:ofi(b)},after:a&&a!==b?{n:a.es,p:ofi(a)}:null}}});
 // Reconocer ilustraciones es siempre del juego de cartas. Los héroes ya tienen la suya en heroQ; aquí, aliados y Vinculadas de LIB
-const libArt=e=>({id:e.id,t:'juego',c:'ilu',l:FAM.has(e.n)?1:2,art:1,mk(){const ty=e.inn[0].t,same=LIB.filter(x=>x!==e&&x.pics.some(p=>p.t===ty)&&x.g===e.g).map(x=>x.n);
- return{img:1,q:ty==='attachment'?'¿Qué carta Vinculada es?':'¿Qué aliado es?',o:four(e.n,same,CALL.filter(c=>c.t===ty&&c.name!==e.n).map(c=>c.name)),a:e.n,e:(norm(e.n)===norm(e.es)?'':e.es+'. ')+e.who,ref:CAT[e.b]+' · '+e.ref,before:{n:e.n,p:mix(e.inn).slice(0,4)}}}});
-const rule=q=>({id:q.id,t:'juego',c:'reg',l:q.l,mk:()=>({q:q.q,o:mix(q.o),a:q.o[0],e:q.e,ref:(/^(Aclar|FAQ)/.test(q.ref)?'':'Glosario: ')+q.ref})});
-const heroNames=(h,s)=>HALL.filter(x=>x!==h&&(!s||x.v.some(v=>v.s===s))).map(x=>x.name);
+const libArt=e=>({id:e.id,t:'juego',c:'ilu',l:FAM.has(e.n)?1:2,art:1,mk(){const ty=e.inn[0].t,same=LIB.filter(x=>x!==e&&x.pics.some(p=>p.t===ty)&&x.g===e.g).map(x=>N(x.n));
+ return{img:1,q:ty==='attachment'?'¿Qué carta Vinculada es?':'¿Qué aliado es?',o:four(N(e.n),same,CALL.filter(c=>c.t===ty&&c.name!==e.n).map(c=>N(c.name))),a:N(e.n),k:e.n,e:([e.n,nEs(e.n)].some(x=>norm(x)===norm(e.es))?'':e.es+'. ')+e.who,ref:CAT[e.b]+' · '+e.ref,before:{n:N(e.n),p:mix(e.inn).slice(0,4)}}}});
+const rule=q=>({id:q.id,t:'juego',c:'reg',l:q.l,mk:()=>({q:nTx(q.q),o:mix(q.o.map(nTx)),a:nTx(q.o[0]),e:nTx(q.e),x:cita([q.q,...q.o,q.e].join(' | ')),ref:(/^(Aclar|FAQ)/.test(q.ref)?'':'Glosario: ')+nTx(q.ref)})});
+const heroNames=(h,s)=>HALL.filter(x=>x!==h&&(!s||x.v.some(v=>v.s===s))).map(x=>N(x.name));
 const heroQ=()=>HER.flatMap(h=>{const out=[],pics=h.v.map(v=>v.p).filter(Boolean),sp=[...new Set(h.all.map(v=>v.s))];
- if(pics.length)out.push({id:'hi-'+h.name,t:'juego',c:'ilu',l:FAM.has(h.name)?1:2,mk:()=>({img:1,q:'¿Qué héroe es?',o:four(h.name,heroNames(h,sp[0]),heroNames(h)),a:h.name,e:(sp.map(s=>SPN[s]).filter(Boolean).length?'Esfera: '+sp.map(s=>SPN[s]).filter(Boolean).join(', ')+'.':'')+(h.all.length>1?` Tiene ${h.all.length} versiones.`:` Coste de Amenaza: ${h.v[0].th}.`),ref:h.v[0].pack,before:{n:h.name,p:mix(pics)}})});
- if(sp.length===1&&SPN[sp[0]])out.push({id:'he-'+h.name,t:'juego',c:'her',l:2,mk:()=>({q:`¿De qué esfera es ${h.name}?`,o:Object.values(SPN),a:SPN[sp[0]],e:h.all.length>1?`Sus ${h.all.length} versiones son de esa esfera.`:`Su coste de Amenaza es ${h.v[0].th}.`,ref:h.v[0].pack,before:pics.length?{n:h.name,p:mix(pics)}:null})});
- h.v.forEach(v=>{const i=h.all.indexOf(v);if(v.x.length>30)out.push({id:'ht-'+h.name+(i?'-'+v.s+i:''),t:'juego',c:'her',l:3,mk:()=>({q:'¿Qué héroe tiene esta capacidad?',tx:hide(v.x,h.name,'este héroe'),o:four(h.name,heroNames(h,v.s),heroNames(h)),a:h.name,e:SPN[v.s]?`Es su versión de ${SPN[v.s]}, con ${v.th} de Amenaza.`:`Su coste de Amenaza es ${v.th}.`,ref:v.pack,after:v.p?{n:h.name,p:[v.p]}:null})})});return out});
+ if(pics.length)out.push({id:'hi-'+h.name,t:'juego',c:'ilu',l:FAM.has(h.name)?1:2,mk:()=>({img:1,q:'¿Qué héroe es?',o:four(N(h.name),heroNames(h,sp[0]),heroNames(h)),a:N(h.name),k:h.name,e:(sp.map(s=>SPN[s]).filter(Boolean).length?'Esfera: '+sp.map(s=>SPN[s]).filter(Boolean).join(', ')+'.':'')+(h.all.length>1?` Tiene ${h.all.length} versiones.`:` Coste de Amenaza: ${h.v[0].th}.`),ref:h.v[0].pack,before:{n:N(h.name),p:mix(pics)}})});
+ if(sp.length===1&&SPN[sp[0]])out.push({id:'he-'+h.name,t:'juego',c:'her',l:2,mk:()=>({q:`¿De qué esfera es ${N(h.name)}?`,k:h.name,o:Object.values(SPN),a:SPN[sp[0]],e:h.all.length>1?`Sus ${h.all.length} versiones son de esa esfera.`:`Su coste de Amenaza es ${h.v[0].th}.`,ref:h.v[0].pack,before:pics.length?{n:N(h.name),p:mix(pics)}:null})});
+ h.v.forEach(v=>{const i=h.all.indexOf(v);if(v.x.length>30)out.push({id:'ht-'+h.name+(i?'-'+v.s+i:''),t:'juego',c:'her',l:3,mk:()=>({q:'¿Qué héroe tiene esta capacidad?',tx:hide(v.x,h.name,'este héroe'),o:four(N(h.name),heroNames(h,v.s),heroNames(h)),a:N(h.name),k:h.name,e:SPN[v.s]?`Es su versión de ${SPN[v.s]}, con ${v.th} de Amenaza.`:`Su coste de Amenaza es ${v.th}.`,ref:v.pack,after:v.p?{n:N(h.name),p:[v.p]}:null})})});return out});
 const TN={ally:['¿Qué aliado tiene este texto?','este aliado'],attachment:['¿Qué carta Vinculada tiene este texto?','esta carta'],event:['¿Qué Evento tiene este texto?','esta carta']};
-const cardQ=c=>({id:'ct-'+c.code,t:'juego',c:'car',l:c.top<80?2:3,mk:()=>({q:TN[c.t][0],tx:hide(c.x,c.name,TN[c.t][1]),o:four(c.name,CALL.filter(x=>x!==c&&x.t===c.t&&x.s===c.s).map(x=>x.name),CALL.filter(x=>x!==c&&x.t===c.t).map(x=>x.name)),a:c.name,e:(SPN[c.s]?`Es de ${SPN[c.s]}.`:c.s==='neutral'?'Es neutral.':'Es de una esfera de saga.')+(c.top<160?' Está entre las más jugadas en los mazos de RingsDB.':''),ref:c.pack,after:c.p?{n:c.name,p:[c.p]}:null})});
+const cardQ=c=>({id:'ct-'+c.code,t:'juego',c:'car',l:c.top<80?2:3,mk:()=>({q:TN[c.t][0],tx:hide(c.x,c.name,TN[c.t][1]),o:four(N(c.name),CALL.filter(x=>x!==c&&x.t===c.t&&x.s===c.s).map(x=>N(x.name)),CALL.filter(x=>x!==c&&x.t===c.t).map(x=>N(x.name))),a:N(c.name),k:c.name,e:(SPN[c.s]?`Es de ${SPN[c.s]}.`:c.s==='neutral'?'Es neutral.':'Es de una esfera de saga.')+(c.top<160?' Está entre las más jugadas en los mazos de RingsDB.':''),ref:c.pack,after:c.p?{n:N(c.name),p:[c.p]}:null})});
 const nums=n=>{const s=mix([n-3,n-2,n-1,n+1,n+2,n+3].filter(x=>x>=0)).slice(0,3);return[n,...s].sort((a,b)=>a-b).map(String)};
 // Héroes: coste de Amenaza, valores impresos y rasgos de cada versión
 const sig=v=>v.st.join(),STN=['Voluntad','Ataque','Defensa','Puntos de impacto'];
-const heroX=()=>HER.flatMap(h=>h.v.flatMap(v=>{const i=h.all.indexOf(v),k=h.name+(i?'-'+v.s+i:''),who=h.name+(h.all.length>1&&SPN[v.s]?` (${SPN[v.s]})`:''),amb=h.all.filter(x=>x.s===v.s).length>1,af=v.p?{n:h.name,p:[v.p]}:null,out=[],b={t:'juego',c:'her'};
- if(!amb&&v.th>0)out.push({...b,id:'hm-'+k,l:3,mk:()=>({q:`¿Cuál es el coste de Amenaza de ${who}?`,o:nums(v.th),a:String(v.th),e:STN.map((n,j)=>`${n} ${v.st[j]}`).join(', ')+'.',ref:v.pack,before:af})});
- if(v.st.every(x=>typeof x==='number'))out.push({...b,id:'hs-'+k,l:3,mk:()=>{const no=HALL.filter(x=>x!==h&&!x.v.some(y=>sig(y)===sig(v)));return{q:'¿Qué héroe tiene estos valores?',tx:STN.map((n,j)=>`${n}: ${v.st[j]}`).join('\n')+`\nCoste de Amenaza: ${v.th}`,o:four(h.name,no.filter(x=>x.v.some(y=>y.s===v.s)).map(x=>x.name),no.map(x=>x.name)),a:h.name,e:SPN[v.s]?`Es de ${SPN[v.s]}.`:'',ref:v.pack,after:af}}});
- const all=new Set(h.all.flatMap(x=>x.tr));if(v.tr.length)out.push({...b,id:'hr-'+k,l:2,mk:()=>{const a=mix(v.tr)[0];return{q:`¿Qué rasgo tiene ${who}?`,o:four(a,[...new Set(HALL.flatMap(x=>x.v.flatMap(y=>y.tr)))].filter(x=>!all.has(x)),[]),a,e:'Sus rasgos: '+v.tr.join(', ')+'.',ref:v.pack,before:af}}});
+const heroX=()=>HER.flatMap(h=>h.v.flatMap(v=>{const i=h.all.indexOf(v),k=h.name+(i?'-'+v.s+i:''),who=N(h.name)+(h.all.length>1&&SPN[v.s]?` (${SPN[v.s]})`:''),amb=h.all.filter(x=>x.s===v.s).length>1,af=v.p?{n:N(h.name),p:[v.p]}:null,out=[],b={t:'juego',c:'her'};
+ if(!amb&&v.th>0)out.push({...b,id:'hm-'+k,l:3,mk:()=>({q:`¿Cuál es el coste de Amenaza de ${who}?`,k:h.name,o:nums(v.th),a:String(v.th),e:STN.map((n,j)=>`${n} ${v.st[j]}`).join(', ')+'.',ref:v.pack,before:af})});
+ if(v.st.every(x=>typeof x==='number'))out.push({...b,id:'hs-'+k,l:3,mk:()=>{const no=HALL.filter(x=>x!==h&&!x.v.some(y=>sig(y)===sig(v)));return{q:'¿Qué héroe tiene estos valores?',tx:STN.map((n,j)=>`${n}: ${v.st[j]}`).join('\n')+`\nCoste de Amenaza: ${v.th}`,o:four(N(h.name),no.filter(x=>x.v.some(y=>y.s===v.s)).map(x=>N(x.name)),no.map(x=>N(x.name))),a:N(h.name),k:h.name,e:SPN[v.s]?`Es de ${SPN[v.s]}.`:'',ref:v.pack,after:af}}});
+ const all=new Set(h.all.flatMap(x=>x.tr));if(v.tr.length)out.push({...b,id:'hr-'+k,l:2,mk:()=>{const a=mix(v.tr)[0];return{q:`¿Qué rasgo tiene ${who}?`,k:h.name,o:four(a,[...new Set(HALL.flatMap(x=>x.v.flatMap(y=>y.tr)))].filter(x=>!all.has(x)),[]),a,e:'Sus rasgos: '+v.tr.join(', ')+'.',ref:v.pack,before:af}}});
  return out}));
 // Cartas: además del texto, su esfera, su coste y la pregunta al revés
 const KIND={ally:'el aliado',attachment:'la Vinculada',event:'el Evento'};
-const cardX=c=>{const b={t:'juego',c:'car'},af=c.p?{n:c.name,p:[c.p]}:null,out=[],tx=x=>hide(x.x,x.name,TN[x.t][1]),short=x=>x.x.length>25&&x.x.length<171;
- if(c.us&&SPN[c.s])out.push({...b,id:'cs-'+c.code,l:2,mk:()=>({q:`¿De qué esfera es ${KIND[c.t]} ${c.name}?`,o:Object.values(SPN),a:SPN[c.s],e:c.x,ref:c.pack,[c.t==='ally'?'after':'before']:af})}); // en los aliados asoma el símbolo de la esfera: se enseña al contestar
- if(c.co!==null)out.push({...b,id:'cc-'+c.code,l:3,mk:()=>({q:`¿Cuánto cuesta ${KIND[c.t]} ${c.name}?`,o:nums(c.co),a:String(c.co),e:c.x,ref:c.pack,before:af})});
- if(short(c))out.push({...b,id:'cq-'+c.code,l:c.top<80?2:3,mk:()=>{const o=CALL.filter(x=>x!==c&&x.t===c.t&&x.name!==c.name&&short(x));return{q:`¿Qué hace ${KIND[c.t]} ${c.name}?`,o:four(tx(c),o.filter(x=>x.s===c.s).map(tx),o.map(tx)),a:tx(c),e:SPN[c.s]?`Es de ${SPN[c.s]}.`:'',ref:c.pack,before:af}}});
+const cardX=c=>{const b={t:'juego',c:'car'},af=c.p?{n:N(c.name),p:[c.p]}:null,out=[],tx=x=>hide(x.x,x.name,TN[x.t][1]),short=x=>x.x.length>25&&x.x.length<171;
+ if(c.us&&SPN[c.s])out.push({...b,id:'cs-'+c.code,l:2,mk:()=>({q:`¿De qué esfera es ${KIND[c.t]} ${N(c.name)}?`,k:c.name,o:Object.values(SPN),a:SPN[c.s],e:nTx(c.x),ref:c.pack,[c.t==='ally'?'after':'before']:af})}); // en los aliados asoma el símbolo de la esfera: se enseña al contestar
+ if(c.co!==null)out.push({...b,id:'cc-'+c.code,l:3,mk:()=>({q:`¿Cuánto cuesta ${KIND[c.t]} ${N(c.name)}?`,k:c.name,o:nums(c.co),a:String(c.co),e:nTx(c.x),ref:c.pack,before:af})});
+ if(short(c))out.push({...b,id:'cq-'+c.code,l:c.top<80?2:3,mk:()=>{const o=CALL.filter(x=>x!==c&&x.t===c.t&&x.name!==c.name&&short(x));return{q:`¿Qué hace ${KIND[c.t]} ${N(c.name)}?`,k:c.name,o:four(tx(c),o.filter(x=>x.s===c.s).map(tx),o.map(tx)),a:tx(c),e:SPN[c.s]?`Es de ${SPN[c.s]}.`:'',ref:c.pack,before:af}}});
  return out};
 // Escenarios: reconocerlo por su resumen y saber de qué ciclo es
 const escQ=([en,n,k,p,d])=>{const b={t:'juego',c:'esc'},nm=norm(n)===norm(en)?n:`${n} (${en})`,out=[{...b,id:'ed-'+en,l:2,mk:()=>({q:'¿Qué escenario es?',tx:d,o:four(n,ESCS.filter(x=>x[0]!==en&&x[2]===k).map(x=>x[1]),ESCS.filter(x=>x[0]!==en).map(x=>x[1])),a:n,e:`En inglés: ${en}.`+(k?` Ciclo: ${k}.`:''),ref:'Escenarios'})}];
@@ -1986,7 +1994,7 @@ const drawPlay=()=>{const el=$('play');document.body.classList.toggle('jugando',
  const q=items[i],done=pick!==null,c=done?q.after||q.before:q.before,im=c?art(c.p,done||c.cap?c.n:'Ilustración de la pregunta'):'',pic=im&&(done||c.cap)?`<div>${im}<p class="cap">${esc(c.n)}</p></div>`:im;
  el.innerHTML=`<div><div class="st"><span class="mut">Pregunta ${i+1} de ${items.length}</span><button id="out">Salir</button></div><div class="bar" style="margin-top:8px"><i style="width:${(i+(done?1:0))/items.length*100}%"></i></div></div>
  <div class="q ${pic?'pic':''}">${pic}<div><p class="k">${esc(CAT[q.c])}</p><h2>${esc(q.q)}</h2>${q.tx?`<p class="tx">${esc(q.tx)}</p>`:''}<div class="opts">${q.o.map((o,j)=>`<button data-o="${j}" ${done?'disabled':''} class="${done?o===q.a?'ok':j===pick?'no':'':''}">${esc(o)}</button>`).join('')}</div>
- ${done?`<div class="why" role="status"><h3>${q.o[pick]===q.a?'Correcto':'Respuesta correcta: '+esc(q.a)}</h3><p>${esc(q.e)}</p><p class="mut">${esc(q.ref)}</p><button class="pri" id="next">${i+1<items.length?'Siguiente':'Ver resultado'}</button></div>`:''}</div></div>`;
+ ${done?`<div class="why" role="status"><h3>${q.o[pick]===q.a?'Correcto':'Respuesta correcta: '+esc(q.a)}</h3><p>${esc(q.e)}</p>${(x=>x?`<p class="mut">${esc(x)}</p>`:'')(q.x||(q.k?nO(q.k):''))}<p class="mut">${esc(q.ref)}</p><button class="pri" id="next">${i+1<items.length?'Siguiente':'Ver resultado'}</button></div>`:''}</div></div>`;
  if(done)$('next').focus({preventScroll:true})};
 $('play').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{k,v,o}=b.dataset;
  if(k){if(k==='n')O.n=+v;else if(k==='s'){O.s=v;scope()}else{const x=k==='l'?+v:v;O[k]=O[k].includes(x)?O[k].filter(y=>y!==x):[...O[k],x];if(k==='y')scope();if(k==='t')O.t=Object.keys(TEMAS).filter(t=>O.t.includes(t))}save();drawPlay();$('play').querySelector(`[data-k="${k}"][data-v="${v}"]`)?.focus();return}

@@ -72,3 +72,8 @@ Se busca por nombre en `LIB`. Antes de añadir una pregunta, cuidado con los toc
 ## FAQ oficial (1/1/2027)
 
 118 preguntas de reglas más (`g137` a `g254`), cada una con su número del FAQ. Quedan fuera el 2.55 y el 2.79, que ALeP da por invalidados, y los que solo sirven para un escenario o una carta muy concreta (2.18, 2.22, 2.25, 2.31, 2.56, 2.57, 2.62, 2.64, 2.68, 2.69, 2.74, 2.76, 2.88, 2.89). Faltan los dictámenes 3.xxx, que aún no están traducidos.
+
+## Idioma de los nombres
+
+- Sigue el ajuste de la app (`lcg-nom`). Los ids, `LIB`, `FAM` y `TOCAYOS` usan siempre el nombre en inglés; `N()` da el que se ve y `k` (nombre en inglés de la carta) hace que la explicación añada el otro.
+- `nTx()` traduce los nombres de carta que quedan en inglés dentro de los textos y de las preguntas de reglas. En `REGLAS`, escribirlos en inglés tal como en RingsDB.

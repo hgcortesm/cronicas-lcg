@@ -262,7 +262,8 @@ const base=n=>String(n||'').replace(/\s*\(.*\)$/,'');
 /* nombre impreso en español (nombres-es.json), si es distinto del inglés; con ~ delante, traducción nuestra */
 let NES={};const nomX=c=>NES[String(c.name||'').replace(/^\(MotK\)\s*/,'')]||NES[base(c.name)]||'',nomEs=c=>nomX(c).replace('~',''),nomV=c=>nomEs(c)+(nomX(c)[0]==='~'?' (nombre no oficial)':'');
 /* idioma de los nombres (Ajustes → Apariencia de la app, lcg-nom): nT traduce un nombre, nP da el principal de una carta y nS el otro */
-const NOM=(()=>{try{return localStorage.getItem('lcg-nom')||'es'}catch(e){return'es'}})(),nT=n=>{const x=nomEs({name:n});return NOM==='es'&&x?(/^\(MotK\)/.test(n)?'(MotK) ':'')+x:n},nP=c=>nT(c.name),nS=c=>!nomEs(c)?'':NOM==='es'?c.name+(nomX(c)[0]==='~'?' · nombre en español no oficial':''):nomV(c);
+let NRX=null; /* nTx traduce los nombres de carta que quedan en inglés dentro de los textos en español */
+const NOM=(()=>{try{return localStorage.getItem('lcg-nom')||'es'}catch(e){return'es'}})(),nTx=(t=>{t=String(t||'');if(NOM!=='es'||!NES)return t;if(!NRX){const K=Object.keys(NES).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));if(!K.length)return t;NRX=new RegExp('(?<![\\p{L}-])(?:'+K.join('|')+')(?![\\p{L}])','gu')}return t.replace(NRX,m=>NES[m].replace('~',''))}),nT=n=>{const x=nomEs({name:n});return NOM==='es'&&x?(/^\(MotK\)/.test(n)?'(MotK) ':'')+x:n},nP=c=>nT(c.name),nS=c=>!nomEs(c)?'':NOM==='es'?c.name+(nomX(c)[0]==='~'?' · nombre en español no oficial':''):nomV(c);
 /* Facciones que dan un arquetipo, con resumen propio (borradores: los revisa Hernán) */
 const ARQ={
  dwarf:['Enanos','Fuerza en número: muchas cartas mejoran a todos los enanos a la vez o se activan al reunir cinco. Llena la mesa pronto con aliados baratos y prepara recursos para pagarlos; la amenaza inicial suele ser alta.'],
@@ -349,7 +350,7 @@ function syn(c){
   const p=plain(c),ct=trs(c),R=[];let s=0,bad='';
   const add=(w,l,en,es,h,y)=>{if(R.some(r=>r.l===l))return;s+=w;R.push({w,l,en,es,h,y})};
   X.H.forEach(h=>{const n=base(h.name),nrx=word(n),hp=plain(h);
-    if(nrx.test(p)&&fold(base(c.name))!==fold(n))add(10,`Combo con ${nT(n)}`,nrx,nrx);
+    if(nrx.test(p)&&fold(base(c.name))!==fold(n))add(10,`Combo con ${nT(n)}`,nrx,word(nT(n)));
     /* el texto del héroe pide un rasgo que esta carta tiene */
     const own=fold(n);const ht=hp.split(own).join(' ');
     const hit=ct.find(t=>mentions(ht,t));if(hit)add(6,`${nT(n)} la potencia`,null,null,{c:h,rx:trRx(hit),es:esRx(tName(hit))});
@@ -405,7 +406,7 @@ function rel1(a,b){const an=a.name,bn=b.name,pa=plain(a);
   if(q&&q.free&&/^\d+$/.test(b.cost)&&+b.cost>=4)return{w:3+(+b.cost>=5?1:0),y:`${nT(an)} pone en juego a ${nT(bn)} sin pagar su coste de ${b.cost}.`};
   if(/after an? ally[^.]*leaves play/.test(pa)){if(putIn(b)?.tmp)return{w:6,y:`Con ${nT(bn)} un aliado abandona el juego al final de la fase, y eso activa ${nT(an)}.`,en:EN,es:ESN};if(selfOut(b))return{w:4,y:`${nT(bn)} se descarta por su propio efecto, y eso activa ${nT(an)}.`,en:EN,es:ESN}}
   if(/attach to an enemy engaged/.test(pa)&&b.type_code==='ally'&&enters(b)&&/engage that enemy/.test(plain(b)))return{w:6,y:`${nT(bn)} trae al enemigo antes de que ataque, y ${nT(an)} se le puede vincular a tiempo.`,en:/engage\w*/,es:/enfrent\p{L}*/u};
-  if(word(base(bn)).test(pa)&&fold(base(an))!==fold(base(bn))&&base(bn).length>3)return{w:8,y:`El texto de ${nT(an)} nombra a ${nT(bn)}.`,en:word(base(bn)),es:word(base(bn))};
+  if(word(base(bn)).test(pa)&&fold(base(an))!==fold(base(bn))&&base(bn).length>3)return{w:8,y:`El texto de ${nT(an)} nombra a ${nT(bn)}.`,en:word(base(bn)),es:word(nT(base(bn)))};
   const t=trs(b).find(t=>ITEM.includes(t)&&wants(a,t));
   if(t&&!/attach to/.test((pa.match(new RegExp('[^.]*\\b'+t))||[''])[0]))return{w:4,y:`${nT(an)} aprovecha las cartas de ${tName(t)}, como ${nT(bn)}.`,en:trRx(t),es:esRx(tName(t))};
   return null}
@@ -949,7 +950,7 @@ async function boot(){
   try{COL=new Set(JSON.parse(localStorage.getItem('lcg-col')||'[]'))}catch(e){}
   OWNP=new Set([...COL].flatMap(prodPacks));/* «solo las que tengo»: sigue a la colección mientras no se cambie a mano (ownM) */if(!COL.size)O.own=false;else if(!O.ownM)O.own=true;
   $('#m').innerHTML='<div class="in"><p class="mut">Cargando cartas…</p></div>';
-  try{const [r,t,est,nes]=await Promise.all([fetch(RDB+'/api/public/cards/'),fetch('cartas-es.json').then(x=>x.ok?x.json():{}).catch(()=>({})),fetch('estadisticas.json').then(x=>x.ok?x.json():null).catch(()=>null),fetch('nombres-es.json').then(x=>x.ok?x.json():{}).catch(()=>({}))]);NES=nes;EST=est&&est.h?est:null;if(!EST&&O.sort==='pop:-1')O.sort='name';if(!r.ok)throw 0;guarda(r.clone());const a=await r.json();if(!Array.isArray(a)||!a.length)throw 0;ES=t;DB=new Map(a.map(c=>[c.code,c]))}
+  try{const [r,t,est,nes]=await Promise.all([fetch(RDB+'/api/public/cards/'),fetch('cartas-es.json').then(x=>x.ok?x.json():{}).catch(()=>({})),fetch('estadisticas.json').then(x=>x.ok?x.json():null).catch(()=>null),fetch('nombres-es.json').then(x=>x.ok?x.json():{}).catch(()=>({}))]);NES=nes;EST=est&&est.h?est:null;if(!EST&&O.sort==='pop:-1')O.sort='name';if(!r.ok)throw 0;guarda(r.clone());const a=await r.json();if(!Array.isArray(a)||!a.length)throw 0;ES=t;if(NOM==='es')for(const k in ES)if(ES[k][1])ES[k][1]=nTx(ES[k][1]);DB=new Map(a.map(c=>[c.code,c]))}
   catch(e){$('#m').innerHTML=`<div class="in"><h2>No he podido cargar las cartas</h2><p>${navigator.onLine?'RingsDB no responde ahora mismo.':'No hay conexión y la base de cartas aún no está guardada en este dispositivo.'}</p><button class="pri" data-act="retry">Reintentar</button></div>`;return}
   /* nombres de los rasgos en español, deducidos de cartas-es.json */
   const v={};for(const c of DB.values()){const e=ES[c.code];if(!e)continue;const x=trs(c),y=String(e[0]||'').split('.').map(s=>s.trim()).filter(Boolean);if(x.length!==y.length)continue;x.forEach((t,i)=>{(v[t]=v[t]||{})[y[i]]=(v[t][y[i]]||0)+1})}
