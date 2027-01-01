@@ -571,7 +571,7 @@ const saga=c=>c.type_code==='hero'&&['baggins','fellowship'].includes(c.sphere_c
 const HATR=[['threat','Amenaza'],['willpower','Voluntad'],['attack','Ataque'],['defense','Defensa'],['health','P. de impacto']];
 const HSORT=[['name','Por nombre'],['threat:1','Menor amenaza'],['threat:-1','Mayor amenaza'],['willpower:-1','Más voluntad'],['attack:-1','Más ataque'],['defense:-1','Más defensa'],['health:-1','Más impacto'],['pop:-1','Más jugados']];
 const fitS=c=>D.guia&&D.arq?(heroFit(c)||[0])[0]:0;
-const hcmp=(a,b)=>{const fa=fitS(a),fb=fitS(b);if(!fa!==!fb)return fa?-1:1;if(O.sort==='name'&&fa!==fb)return fb-fa;const [k,d]=O.sort.split(':');return (k==='threat'?saga(a)-saga(b):0)||(k==='name'?0:k==='pop'?popH(b)-popH(a):((+a[k]||0)-(+b[k]||0))*d)||a.name.localeCompare(b.name,'es')||(a.code<b.code?-1:1)};
+const hcmp=(a,b)=>{const fa=fitS(a),fb=fitS(b);if(!fa!==!fb)return fa?-1:1;if(O.sort==='name'&&fa!==fb)return fb-fa;const [k,d]=O.sort.split(':');return (k==='threat'?saga(a)-saga(b):0)||(k==='name'?0:k==='pop'?popH(b)-popH(a):((+a[k]||0)-(+b[k]||0))*d)||nP(a).localeCompare(nP(b),'es')||(a.code<b.code?-1:1)};
 const inR=c=>HATR.every(([k])=>{const x=U.r[k];if(!x)return true;const v=+c[k]||0;return (x[0]===''||x[0]==null||v>=+x[0])&&(x[1]===''||x[1]==null||v<=+x[1])});
 const nFil=()=>(U.q.trim()?1:0)+(U.sph.length?1:0)+(O.own?1:0)+(O.motk?1:0)+HATR.filter(([k])=>U.r[k]&&U.r[k].some(v=>v!==''&&v!=null)).length;
 function heroList(all){const r=heroList0(all,false),w=fold(U.q).split(/\s+/).filter(Boolean);return !w.length||r.some(c=>!all||!D.heroes.includes(c.code))?r:heroList0(all,w)}
